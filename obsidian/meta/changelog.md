@@ -8,6 +8,18 @@ updated: 2026-10-25
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-10-25 — Homepage palette: logo green + blue (ADR-0035)
+
+The homepage drops violet for the neon logo's green over ocean blues: hero
+gradient, glass leaf, final-block backdrop, corner aurora, particle sphere and
+the sphere card face (`--card-violet` → `--card-ivy`; unused `--loader-glow`
+removed). The hero's leaf card now rests right of the headline on landscape
+screens (`heroLeafXVw` in `GEO`, `--sr-hero-leaf-x` for the robot view) and
+its edges are feathered into the gradient (`heroSliderMask`, shadow removed),
+so it no longer reads as a dark box over the title. Re-shot stills:
+`showreel/glass-leaf-v2.jpg` (renamed from `glass-leaf.jpg`),
+`robot/hero-gradient-{desktop,mobile}.webp`. Sub-pages unchanged (still violet).
+
 ## 2026-10-25 — Reverted: draw-on loader + Opaline hero (ADR-0034)
 
 At the owner's request the change below was undone the same day: the

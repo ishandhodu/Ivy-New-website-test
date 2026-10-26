@@ -4,10 +4,12 @@ import Link from "next/link";
 import { RobotProvider, RobotView } from "@/components/common/robot-view";
 import { SiteHeader } from "@/components/common/site-header";
 import { homeContent } from "@/data/content/home";
+import { heroSliderMask } from "@/utils/showreel/timeline";
 import { RobotRelease } from "@/views/home/robot-release";
 
 /** The hero card's gradient at rest, captured from the running shader. */
 const GRADIENT = { desktop: "/assets/robot/hero-gradient-desktop.webp", mobile: "/assets/robot/hero-gradient-mobile.webp" };
+const HERO_LEAF_MASK = heroSliderMask(0);
 
 /**
  * The home page as a robot gets it (D-016): the showreel's words at rest, in
@@ -44,7 +46,13 @@ export const RobotHome = () => {
                 ))}
               </h1>
             </header>
-            <div className="absolute left-1/2 top-1/2 z-[6] h-[62vh] w-[min(90vw,46vh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-slider shadow-2xl">
+            {/* The leaf card as it rests on the people's page: right of the
+                headline on landscape screens, its edges feathered into the
+                gradient (the same mask the live card computes at p = 0). */}
+            <div
+              className="absolute left-1/2 top-1/2 z-[6] h-[62vh] w-[min(90vw,46vh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-slider landscape:translate-x-[calc(-50%+var(--sr-hero-leaf-x))]"
+              style={{ maskImage: HERO_LEAF_MASK, WebkitMaskImage: HERO_LEAF_MASK, maskComposite: "intersect", WebkitMaskComposite: "source-in" }}
+            >
               <Image src={c.hero.images.front} alt="" fill sizes="64vmin" className="object-cover" priority />
             </div>
             {bottom && (

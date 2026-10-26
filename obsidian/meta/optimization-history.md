@@ -62,6 +62,15 @@ above for the rebranded site**:
   scroll-scrubbed card). The loader waits for its two logo images (≤ 7 s cap)
   and lifts at ~3.2 s locally (was 2.6 s + hydration). Not yet re-measured.
 
+- **Homepage palette → green + blue (ADR-0035).** Colour-only shader edits
+  (same blob/curtain/particle maths), plus one new paint cost in the hero: the
+  leaf card carries a `mask-image` (two intersected gradients) that changes
+  with `p` during the first half of phase 1 and is `none` after it; at rest it
+  is static (only the tilt transform moves). The card's `shadow-2xl` is gone.
+  The LCP poster was re-shot (48 KB, was 108 KB) and renamed
+  `glass-leaf-v2.jpg`; robot gradient stills 8 / 17 KB (were 12 / 27 KB).
+  Not yet re-measured with the pipeline.
+
 ### `/services` WebGL budget (ADR-0029)
 
 The six-service showcase mounts **one visual at a time** (two during a 600 ms
@@ -91,7 +100,8 @@ trusting the numbers above for `/services`.
   phone scroll from 2 % to 50 % dropped frames. Tile files were renamed: a
   `%20` in a `next/image` src is encoded twice → 404.
 - **The hero LCP image is `preload()`ed from the server view** (since ADR-0033
-  that image is `glass-leaf.jpg`, the glass leaf's poster, under its canvas)
+  that image is the glass leaf's poster under its canvas — `glass-leaf-v2.jpg`
+  since ADR-0035)
   (`src/views/home.tsx`, `getImageProps` candidates + `fetchPriority: "high"`)
   because the stage that renders it mounts client-only. People mobile 83 → 95,
   LCP 4.5 → 2.8 s; PC 98 → 100.

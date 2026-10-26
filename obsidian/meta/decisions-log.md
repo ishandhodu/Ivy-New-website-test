@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0035 — Homepage palette: the logo's green over blue
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Context:** The homepage was violet and blue but the Ivy Devs logo is neon green, so the glass leaf read as foreign; its dark card also sat over the headline ("is" was cut off) and showed as a box against the gradient. The owner asked for green and blue, homepage only, "blended in, not too much".
+- **Decision:** Retune every homepage scene's colours (no maths changes) to navy → ocean blue → teal with the logo's green rationed to glows: hero gradient, glass leaf backdrop and lights, final-block backdrop, aurora, particle sphere, sphere card face (`--card-ivy`). The leaf card rests right of the headline on landscape layouts (`GEO.heroLeafXVw` = 16vw; 0 on portrait) and has feathered edges (`heroSliderMask`) over a backdrop matched to the gradient behind it (ACES-inverted), both easing out during phase 1 so the flip is unchanged. The offset is passed as a number, not `var(--sr-hero-leaf-x)`: react-spring resolves a `var()` in an animated string once, from the stylesheet default, so phones got the desktop offset at rest.
+- **Consequences:** Sub-pages keep the violet `--accent` until the owner decides; the site now has two palettes. Poster renamed `glass-leaf-v2.jpg` so cached optimizer output can't serve the violet still. One scroll-dependent `mask-image` on the hero card during early phase 1 (see [[optimization-history]]).
+
 ## ADR-0034 — Draw-on neon loader; GetLayers Opaline in the hero
 
 - **Status:** Reverted (2026-10-25, owner) — ADR-0033's flicker loader and glass leaf are back; `opaline.tsx` and the draw-on strokes were removed. Kept for the record: the WebGL2 portability notes below apply if Opaline is ever ported again.

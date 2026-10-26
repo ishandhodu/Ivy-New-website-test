@@ -104,7 +104,7 @@ export const SphereCard = memo(({
 
   return (
     <div className="size-full">
-      {/* Carousel-face: violet mesh gradient + product chrome (top label + url,
+      {/* Carousel-face: green-blue mesh gradient + product chrome (top label + url,
           bottom heading), like cards 2/3. Clipped to the card; sits BEHIND the
           leaf mask + logo, so it shows while card 4 is a carousel slot and is
           covered by the black mask as the sphere opens. The central leaf is the
@@ -112,7 +112,7 @@ export const SphereCard = memo(({
       <div
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden rounded-card"
-        style={{ background: "var(--card-violet)" }}
+        style={{ background: "var(--card-ivy)" }}
       >
         <div className="flex size-full flex-col p-[3.2vmin] font-sans text-paper">
           <div className="flex items-center justify-between">

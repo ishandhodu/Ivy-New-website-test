@@ -30,10 +30,13 @@ import { Prewarm } from "./prewarm";
 // keeps its black invisible instead), and colour lives in CONFIG.
 
 const CONFIG = {
-  /** Backdrop: a violet core falling to black, so the card sits in the hero. */
-  // Pushed toward red-violet: ACES (the OutputPass) pulls violet to slate blue.
-  backdropCore: "#4a2185",
-  backdropEdge: "#0c0620",
+  /** Backdrop: the hero gradient behind the card at rest (navy → ocean blue →
+   *  teal, top to bottom), so the card's feathered edges melt into it. These
+   *  are the inputs that come out as #02173b / #03336e / #076a99 after ACES
+   *  (the OutputPass) — it darkens and saturates this range. */
+  backdropTop: "#152847",
+  backdropMid: "#213f6b",
+  backdropBottom: "#29658b",
   glassColor: "#f5f1ec",
   interiorTint: "#d6ffe2",
   roughness: 0.05,
@@ -118,16 +121,17 @@ function buildLeafGeometry() {
   return { geo, k };
 }
 
-/** Screen-filling backdrop: a soft violet core falling to near-black. */
+/** Screen-filling backdrop: the hero gradient's navy → blue → teal. */
 function makeBackdrop() {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 512;
   const g = c.getContext("2d");
   if (g) {
-    const grad = g.createRadialGradient(256, 230, 10, 256, 256, 380);
-    grad.addColorStop(0, CONFIG.backdropCore);
-    grad.addColorStop(1, CONFIG.backdropEdge);
+    const grad = g.createLinearGradient(0, 0, 0, c.height);
+    grad.addColorStop(0, CONFIG.backdropTop);
+    grad.addColorStop(0.5, CONFIG.backdropMid);
+    grad.addColorStop(1, CONFIG.backdropBottom);
     g.fillStyle = grad;
     g.fillRect(0, 0, c.width, c.height);
   }
@@ -144,8 +148,8 @@ function makeEnvTexture() {
   const g = c.getContext("2d");
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, c.height);
-    grad.addColorStop(0, "#16102a");
-    grad.addColorStop(1, "#040209");
+    grad.addColorStop(0, "#0c1a2c");
+    grad.addColorStop(1, "#02060b");
     g.fillStyle = grad;
     g.fillRect(0, 0, c.width, c.height);
     const softbox = (cx: number, cy: number, rw: number, rh: number, a: number, rgb: string) => {
@@ -164,7 +168,7 @@ function makeEnvTexture() {
     };
     softbox(c.width * 0.24, c.height * 0.4, 55, 150, 0.55, "255,255,255");
     softbox(c.width * 0.52, c.height * 0.42, 30, 110, 0.3, "200,255,215");
-    softbox(c.width * 0.8, c.height * 0.42, 42, 130, 0.45, "196,181,253");
+    softbox(c.width * 0.8, c.height * 0.42, 42, 130, 0.45, "165,205,255");
   }
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -301,9 +305,9 @@ function Scene({ still }: { still: boolean }) {
         <mesh geometry={built.geo} material={built.glass} />
       </group>
       <directionalLight color={0xffffff} intensity={1.0} position={[-6, 8, 6]} />
-      <directionalLight color={0x8a5cff} intensity={1.4} position={[8, -3, -5]} />
+      <directionalLight color={0x4a8cff} intensity={1.4} position={[8, -3, -5]} />
       <directionalLight color={0x7dff9c} intensity={0.6} position={[0, -6, 4]} />
-      <ambientLight color={0x3a2a66} intensity={0.6} />
+      <ambientLight color={0x1f3a5c} intensity={0.6} />
     </>
   );
 }

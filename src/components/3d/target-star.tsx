@@ -175,11 +175,12 @@ const BG_FRAG = /* glsl */ `
     uv.x += 0.16 * snoise(st * 1.1 + vec2(0.0, t));
     uv.y += 0.16 * snoise(st * 1.1 + vec2(7.3, -t * 0.9));
 
-    vec3 night    = vec3(0.020, 0.015, 0.045);
-    vec3 indigo   = vec3(0.10,  0.08,  0.32);
-    vec3 violet   = vec3(0.34,  0.14,  0.72);
-    vec3 electric = vec3(0.52,  0.24,  0.92);
-    vec3 glow     = vec3(0.82,  0.72,  0.99);
+    // The hero gradient's palette (hero-gradient.tsx): blue, teal, logo green.
+    vec3 night    = vec3(0.010, 0.022, 0.040);
+    vec3 indigo   = vec3(0.03,  0.09,  0.26);
+    vec3 violet   = vec3(0.05,  0.24,  0.56);
+    vec3 electric = vec3(0.06,  0.46,  0.40);
+    vec3 glow     = vec3(0.56,  0.98,  0.68);
 
     vec3 acc = vec3(0.0); float wsum = 0.0;
     addBlob(acc, wsum, uv, vec2(0.5 + 0.05*sin(t*0.5), 1.18), 0.58, night);
@@ -197,7 +198,7 @@ const BG_FRAG = /* glsl */ `
     vec3 col = acc / max(wsum, 0.0001);
     vec2 hot = vec2(0.44 + 0.05*sin(t*1.1), 0.02 + 0.03*cos(t));
     float hotGlow = exp(-distance(uv, hot) * 4.5);
-    col += vec3(0.78, 0.68, 1.0) * hotGlow * 0.7;
+    col += vec3(0.40, 0.95, 0.56) * hotGlow * 0.5;
 
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(vec3(luma), col, 1.4);

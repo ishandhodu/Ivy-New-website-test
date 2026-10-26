@@ -128,7 +128,7 @@ export const homeContent: ShowreelContent = {
   hero: {
     lines: ["The internet is", "being rebuilt."],
     templatesTitle: "See what\nwe've built",
-    images: { front: `${A}/glass-leaf.jpg`, rotated: `${A}/hero-image-2.png` },
+    images: { front: `${A}/glass-leaf-v2.jpg`, rotated: `${A}/hero-image-2.png` },
     bottomBlock: {
       leftText:
         "Most agencies send proposals. We send your new website. Already built.",

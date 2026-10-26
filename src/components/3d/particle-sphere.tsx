@@ -8,9 +8,9 @@ import { FrameCap } from "./frame-cap";
 import { Prewarm } from "./prewarm";
 
 // Ported faithfully from Showreel/sphere.js — particle sphere (deformed shell,
-// additive glow, purple shimmer). Geometry: COUNT points on a Fibonacci sphere
+// additive glow, blue-green shimmer). Geometry: COUNT points on a Fibonacci sphere
 // (golden angle). Custom ShaderMaterial with simplex-noise deformation, view-space
-// purple->pink->white coloring, hollow center via `hole` smoothstep, soft circular
+// blue->green->white coloring, hollow center via `hole` smoothstep, soft circular
 // point sprite, additive blending. Uniforms: uTime, uSize, uAmp, uPR.
 
 const SIMPLEX = /* glsl */ `
@@ -123,12 +123,12 @@ const FRAGMENT_SHADER = /* glsl */ `
         float soft = smoothstep(0.5 * tighten, 0.0, d);   // soft round particle (glow)
         float core = smoothstep(0.16 * tighten, 0.0, d);  // bright core
 
-        // Static gradient: top — pink, bottom — purple, sides — toward white
-        vec3 pink   = vec3(1.00, 0.32, 0.78);   // pure saturated pink
-        vec3 purple = vec3(0.52, 0.12, 1.00);   // pure saturated purple
-        vec3 white  = vec3(0.86, 0.82, 1.00);   // coolish white for the edge
+        // Static gradient: top — green, bottom — blue, sides — toward white
+        vec3 green  = vec3(0.30, 1.00, 0.56);   // the logo's neon green
+        vec3 blue   = vec3(0.10, 0.36, 1.00);   // saturated ocean blue
+        vec3 white  = vec3(0.84, 1.00, 0.92);   // mint-white for the edge
         float vt = clamp(vVert * 0.5 + 0.5, 0.0, 1.0);   // 0 bottom .. 1 top
-        vec3 col = mix(purple, pink, vt);
+        vec3 col = mix(blue, green, vt);
         col = mix(col, white, smoothstep(0.72, 1.15, vSide));  // white only at the very side edge
 
         col *= (0.60 + 0.55 * vLit);              // softer shadows -> less "dirt", cleaner color

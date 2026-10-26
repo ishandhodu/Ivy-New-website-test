@@ -221,6 +221,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                 >
                   <HeroCard
                     p={p}
+                    geo={geo}
                     lines={content.hero.lines}
                     templatesTitle={content.hero.templatesTitle}
                     bottomBlock={content.hero.bottomBlock}
@@ -252,7 +253,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                   <CatalistCard variant="light" content={content.catalistLight} />
                 </animated.div>
 
-                {/* Card 4 — sphere. The SphereCard renders the violet card face
+                {/* Card 4 — sphere. The SphereCard renders the green-blue card face
                     (so it reads as a real 4th card during the flip); its masked
                     black panel escapes via overflow-visible. */}
                 <animated.div

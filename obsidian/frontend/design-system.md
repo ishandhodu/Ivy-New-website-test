@@ -100,9 +100,9 @@ the Laurin light theme of ADR-0014). Tokens now cover:
   slightly darker grey), `--nav-cta` / `--nav-cta-ink` (black CTA). Translucent layers `--nav-border`/`--glass-dark`/
   `--glass-border`/`--hairline`/`--watermark` → utilities `bg-ink`,
   `text-paper`, `border-glass-border`, … One non-colour token stays raw on
-  `:root` for inline use: `--card-violet` (slot-4 sphere card face gradient) and
-  `--loader-glow` (the violet halo behind the intro-loader star — the `#9a73f0`
-  core stop of `--card-violet`; no longer used by the loader since ADR-0033),
+  `:root` for inline use: `--card-ivy` (slot-4 sphere card face gradient — mint →
+  logo green → ocean blue, ADR-0035; was `--card-violet`; the unused
+  `--loader-glow` was removed with it),
   and `--neon` / `--neon-glow` (the neon logo's tube colour and bloom — the
   intro loader). The final block's white margin band is a plain
   `4vmin border-white` (no token).
@@ -152,6 +152,15 @@ by `useShowreelLayout`. The single source of truth is `utils/showreel/geometry.t
 (JS math) read a numeric `geo` from the same table. This keeps tokens, not literals,
 on the proportional geometry — and keeps the spring selectors stable (the browser
 swaps the value live). See [[home-page]], [[utils]], [[hooks]].
+
+> [!warning] react-spring resolves `var()` in an animated string
+> When a `p.to(...)` selector first returns a string containing `var(--x)`,
+> react-spring substitutes the value it reads from `:root` **at that moment**
+> (the stylesheet's desktop default, before `useShowreelLayout` has run) and
+> keeps it until `p` changes. A value that differs per layout *at rest* must
+> therefore come from the numeric `geo`, not the CSS var — as the hero leaf
+> card's offset does (`geo.heroLeafXVw`; `--sr-hero-leaf-x` only serves the
+> robot view, ADR-0035).
 
 ## Typography
 

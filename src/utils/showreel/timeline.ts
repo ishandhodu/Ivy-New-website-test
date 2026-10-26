@@ -100,6 +100,26 @@ export const heroSliderHeight = (p: number) =>
  */
 export const heroContentFade = (p: number) => Math.max(0, 1 - phase1(p) * 1.9);
 
+/** Feather (% of the card per edge) on the hero leaf card at rest. */
+const HERO_FEATHER_X = 22;
+const HERO_FEATHER_Y = 16;
+
+/**
+ * The hero leaf card's edges, feathered at rest so it melts into the hero
+ * gradient instead of reading as a box. Hardens with the copy fade, so the card
+ * is solid again by the time its flipped face slides in.
+ */
+export const heroSliderMask = (p: number) => {
+  const f = heroContentFade(p);
+  if (f <= 0) return "none";
+  const x = (HERO_FEATHER_X * f).toFixed(2);
+  const y = (HERO_FEATHER_Y * f).toFixed(2);
+  return (
+    `linear-gradient(to right, transparent, black ${x}%, black calc(100% - ${x}%), transparent),` +
+    `linear-gradient(transparent, black ${y}%, black calc(100% - ${y}%), transparent)`
+  );
+};
+
 /** Tour hello note — gone in half the hero copy's distance: it's a fixed
  *  overlay, so it must clear before the card turns and the white backdrop
  *  shows through behind it. */

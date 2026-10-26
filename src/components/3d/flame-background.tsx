@@ -21,15 +21,15 @@ const vertexShader = /* glsl */ `
 `;
 
 // "Northern lights" corner shader — the original flame warp restyled to aurora
-// colours (indigo-violet curtains with bright purple crests). Dark in the centre, glow
+// colours (ocean-blue curtains with the logo's green on the crests). Dark in the centre, glow
 // concentrated at the edges/corners, so it reads as aurora wrapping the screen
 // behind the black sphere panel + the portfolio.
 const fragmentShader = /* glsl */ `
   precision mediump float;
   varying vec2 vUv;
   uniform float u_time;
-  const vec3 iAuroraDeep = vec3(0.38, 0.14, 0.88);   // deep indigo-violet
-  const vec3 iAuroraBright = vec3(0.66, 0.30, 1.00); // bright purple curtain
+  const vec3 iAuroraDeep = vec3(0.08, 0.30, 0.88);   // deep ocean blue
+  const vec3 iAuroraBright = vec3(0.26, 0.88, 0.58); // green curtain (the logo's tube)
   vec3 warp3d(vec3 pos, float t) {
       float curv = .8, a = 1.9, b = 0.7; pos *= 2.;
       pos.x += curv * sin(t + a * pos.y) + t * b; pos.y += curv * cos(t + a * pos.x);

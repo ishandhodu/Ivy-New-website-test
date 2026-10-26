@@ -39,10 +39,8 @@
   --hairline: rgba(255, 255, 255, 0.28); /* "See All" pill border */
   --watermark: rgba(255, 255, 255, 0.85); /* portfolio card watermark */
 
-  /* Sphere (slot-4) card face — soft violet mesh gradient */
-  --card-violet: radial-gradient(95% 80% at 50% 28%, #ddd6fe 0%, #9a73f0 38%, #6d28d9 68%, #34146e 100%);
-  /* Intro-loader leaf halo — the violet core stop of `--card-violet`. */
-  --loader-glow: rgba(154, 115, 240, 0.55);
+  /* Sphere (slot-4) card face — mint → logo green → ocean blue mesh gradient */
+  --card-ivy: radial-gradient(95% 80% at 50% 28%, #d4fbe4 0%, #5fd6a4 36%, #1c6fa6 68%, #0a2550 100%);
   /* Neon logo — the tube colour and its bloom (intro loader, hero glass leaf). */
   --neon: #7dff9c;
   --neon-glow: rgba(64, 230, 110, 0.38);
@@ -73,6 +71,7 @@
   --sr-heading-2: 24vmin; /* sphere bottom heading */
   --sr-sphere-body-w: 52vmin; /* sphere supporting-copy max-width */
   --sr-sphere-body-text: 2.4vmin; /* sphere supporting-copy text size */
+  --sr-hero-leaf-x: 16vw; /* hero leaf card rest offset (clears the headline) — read by the robot view; the live card takes the number from GEO */
 }
 
 @theme inline {

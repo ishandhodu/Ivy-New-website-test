@@ -7,6 +7,7 @@ import { GlassLeaf, HeroGradient } from "@/components/3d/lazy";
 import { PillLink } from "@/components/ui/pill-link";
 import type { ShowreelContent } from "@/data/content/home";
 import { useSceneFlag } from "@/hooks/use-scene-visibility";
+import type { ShowreelGeo } from "@/utils/showreel/geometry";
 import { ScrollLetters } from "@/views/home/scroll-letters";
 import {
   heroLetterStyle,
@@ -14,6 +15,7 @@ import {
   templatesLetterStyle,
   heroSliderWidth,
   heroSliderHeight,
+  heroSliderMask,
   heroTiltFade,
   heroContentFade,
   card1Width,
@@ -55,6 +57,8 @@ export interface HeroCardProps {
   /** `front`: the image card's still (the glass leaf's poster); `rotated`: its face once flipped into the carousel. */
   images: HeroContent["images"];
   bottomBlock?: HeroContent["bottomBlock"];
+  /** Active responsive geometry — the leaf card's rest offset (`heroLeafXVw`). */
+  geo: ShowreelGeo;
 }
 
 /**
@@ -66,7 +70,7 @@ export interface HeroCardProps {
  */
 // `memo` so the stage's visibility re-renders (when an unrelated scene flag
 // flips) don't re-render the hero and re-create its springs.
-export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }: HeroCardProps) => {
+export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock, geo }: HeroCardProps) => {
   // Cursor-reactive tilt: a spring eased toward the pointer position (mapped
   // from the window). Faded out by `heroTiltFade(p)` as the card flips away.
   const [tilt, tiltApi] = useSpring(() => ({
@@ -84,6 +88,8 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
   }, [tiltApi]);
+
+  const mask = p.to(heroSliderMask);
 
   return (
     <div className="relative size-full overflow-hidden rounded-card bg-black">
@@ -116,19 +122,27 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
         </h2>
       </div>
 
-      {/* Image card — floats OVER the headline (z-[6]) with a cursor-driven 3D
-          tilt (perspective parent). Pans left + grows to fully cover the card so
-          the hero shader is hidden in the final (carousel) state. */}
+      {/* Image card — sits right of the headline at rest (`heroLeafXVw`,
+          desktop) with a cursor-driven 3D tilt (perspective parent) and
+          feathered edges that melt into the gradient. Eases back to centre,
+          hardens, pans left + grows to fully cover the card so the hero shader
+          is hidden in the final (carousel) state. */}
       <div className="pointer-events-none absolute inset-0 z-[6] [perspective:1400px]">
         <animated.div
-          className="absolute left-1/2 top-1/2 overflow-hidden rounded-slider shadow-2xl will-change-transform"
+          className="absolute left-1/2 top-1/2 overflow-hidden rounded-slider will-change-transform"
           style={{
             width: p.to(heroSliderWidth),
             height: p.to(heroSliderHeight),
             transform: to([p, tilt.rx, tilt.ry], (pv, rx, ry) => {
               const f = heroTiltFade(pv);
-              return `translate(-50%, -50%) rotateX(${rx * f}deg) rotateY(${ry * f}deg)`;
+              // A number, not `var(--sr-hero-leaf-x)`: react-spring resolves a
+              // var() in an animated string once, from the stylesheet default.
+              return `translate(calc(-50% + ${geo.heroLeafXVw * f}vw), -50%) rotateX(${rx * f}deg) rotateY(${ry * f}deg)`;
             }),
+            maskImage: mask,
+            WebkitMaskImage: mask,
+            maskComposite: "intersect",
+            WebkitMaskComposite: "source-in",
           }}
         >
           <animated.div

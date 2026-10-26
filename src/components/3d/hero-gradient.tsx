@@ -71,12 +71,13 @@ const fragmentShader = /* glsl */ `
             float infl = exp(-distance(st, mouse) * 1.8);
             uv += (st - mouse) * infl * 0.22;
 
-            // Palette: black → indigo → electric violet → lavender glow
-            vec3 night    = vec3(0.020, 0.015, 0.045); // near-black with a violet cast
-            vec3 indigo   = vec3(0.10,  0.08,  0.32);  // deep indigo
-            vec3 violet   = vec3(0.34,  0.14,  0.72);  // saturated violet
-            vec3 electric = vec3(0.52,  0.24,  0.92);  // electric purple
-            vec3 glow     = vec3(0.82,  0.72,  0.99);  // bright lavender-white hotspot
+            // Palette (Ivy Devs): black → ocean blue → teal → the logo's neon
+            // green (#7dff9c), rationed to the glow at the bottom.
+            vec3 night    = vec3(0.010, 0.022, 0.040); // near-black with a blue cast
+            vec3 indigo   = vec3(0.03,  0.09,  0.26);  // deep ocean blue
+            vec3 violet   = vec3(0.05,  0.24,  0.56);  // ocean blue
+            vec3 electric = vec3(0.06,  0.46,  0.40);  // teal, turning green
+            vec3 glow     = vec3(0.56,  0.98,  0.68);  // mint hotspot (the logo's tube)
 
             vec3 acc = vec3(0.0);
             float wsum = 0.0;
@@ -107,7 +108,7 @@ const fragmentShader = /* glsl */ `
             // Аддитивный «блум» хотспота — пересвет к бело-лавандовому, как в референсе
             vec2 hot = vec2(0.44 + 0.05 * sin(t * 1.1), 0.02 + 0.03 * cos(t));
             float hotGlow = exp(-distance(uv, hot) * 4.5);
-            col += vec3(0.78, 0.68, 1.0) * hotGlow * 0.7;
+            col += vec3(0.40, 0.95, 0.56) * hotGlow * 0.5;
 
             // Лёгкое повышение насыщенности (без тёплого накала — чтобы синий оставался чистым)
             float luma = dot(col, vec3(0.299, 0.587, 0.114));

@@ -58,6 +58,9 @@ export interface ShowreelGeo {
   sphereBodyWVmin: number;
   /** Sphere supporting-copy text size (vmin). */
   sphereBodyTextVmin: number;
+  /** Hero leaf card's rest offset right of centre (vw), so it clears the
+   *  headline. 0 where the card is near full-width (portrait). */
+  heroLeafXVw: number;
 }
 
 const DESKTOP: ShowreelGeo = {
@@ -71,6 +74,7 @@ const DESKTOP: ShowreelGeo = {
   heading2Vmin: 24,
   sphereBodyWVmin: 52,
   sphereBodyTextVmin: 2.4,
+  heroLeafXVw: 16,
 };
 
 // Portrait tablet (~640–1024px). Cards grow toward the narrow width; headings
@@ -86,6 +90,7 @@ const TABLET: ShowreelGeo = {
   heading2Vmin: 16,
   sphereBodyWVmin: 64,
   sphereBodyTextVmin: 3.0,
+  heroLeafXVw: 0,
 };
 
 // Portrait phone (<640px). Largest cards relative to the (width-bound) vmin and
@@ -101,6 +106,7 @@ const MOBILE: ShowreelGeo = {
   heading2Vmin: 12,
   sphereBodyWVmin: 82,
   sphereBodyTextVmin: 4.2,
+  heroLeafXVw: 0,
 };
 
 export const GEO: Record<ShowreelLayout, ShowreelGeo> = {
@@ -125,6 +131,7 @@ export const SR_VARS = {
   heading2: "--sr-heading-2",
   sphereBodyW: "--sr-sphere-body-w",
   sphereBodyText: "--sr-sphere-body-text",
+  heroLeafX: "--sr-hero-leaf-x",
 } as const;
 
 /** Build the `--sr-*` → value map for a layout, for the hook to apply. */
@@ -138,4 +145,5 @@ export const geoCssVars = (g: ShowreelGeo): Record<string, string> => ({
   [SR_VARS.heading2]: `${g.heading2Vmin}vmin`,
   [SR_VARS.sphereBodyW]: `${g.sphereBodyWVmin}vmin`,
   [SR_VARS.sphereBodyText]: `${g.sphereBodyTextVmin}vmin`,
+  [SR_VARS.heroLeafX]: `${g.heroLeafXVw}vw`,
 });
