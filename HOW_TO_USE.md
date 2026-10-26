@@ -1,23 +1,12 @@
-# Ai Studio — source template
-
-This is the complete source for the **Ai Studio** project, distributed as a GetLayers template.
-It's a Next.js app —
-the full project tree, minus installed dependencies and any local secrets.
-
-## Run it as-is
+# Ivy Devs site — quick start
 
 ```sh
-npm install
-npm run dev      # http://localhost:3000
-# production: npm run build && npm run start
+yarn install
+cp .env.example .env.local   # Supabase (+ Discord) for the contact form
+yarn dev                     # http://localhost:3000
+# production: yarn build && yarn start
 ```
 
-> If the project needs environment variables (e.g. an API key), copy `.env.example` to
-> `.env` (or `.env.local`) and fill it in — secrets are intentionally **not** included.
-
-## Reuse it with your AI
-
-Hand this whole folder to your AI coding assistant — Claude, Cursor, Copilot, v0 — and ask it
-to adapt the parts you want into your own project, in any framework. The companion **prompt**
-on the GetLayers listing rebuilds this same result as a single self-contained plain-HTML file;
-this source bundle is the reference implementation behind it.
+See `README.md` for what's where, and the `obsidian/` vault for how it's built.
+The original GetLayers template this grew from is "AI Studio"
+(https://www.getlayers.ai/?layer=ai-studio).

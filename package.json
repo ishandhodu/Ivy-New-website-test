@@ -1,5 +1,5 @@
 {
-  "name": "next16-claude-starter",
+  "name": "ivy-devs-site",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,6 +14,7 @@
     "@react-three/fiber": "^9.6.1",
     "lenis": "^1.3.19",
     "next": "16.2.0",
+    "orbloom": "0.1.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "resize-observer-polyfill": "^1.5.1",

@@ -6,6 +6,7 @@
  * Render the output inside a `<script type="application/ld+json">` tag.
  */
 
+import { contactLinks, founders } from "@/data/content/site-links";
 import { siteConfig } from "@/lib/site";
 
 /**
@@ -20,8 +21,19 @@ export function getSiteStructuredData() {
         "@type": "Organization",
         "@id": `${siteConfig.url}/#organization`,
         name: siteConfig.name,
+        legalName: siteConfig.legalName,
         url: siteConfig.url,
         logo: `${siteConfig.url}/icon`,
+        description: siteConfig.description,
+        email: founders[0].email,
+        sameAs: [contactLinks.linkedin],
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Boston",
+          addressRegion: "MA",
+          addressCountry: "US",
+        },
+        founder: founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role })),
       },
       {
         "@type": "WebSite",

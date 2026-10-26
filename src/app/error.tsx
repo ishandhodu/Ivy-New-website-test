@@ -19,15 +19,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 text-center">
-      <h1 className="text-3xl font-bold">Something went wrong</h1>
+    <main className="flex min-h-lvh flex-col items-center justify-center gap-6 bg-background px-6 text-center text-foreground">
+      <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-normal leading-[1] tracking-[-0.03em]">Something went wrong</h1>
+      <p className="max-w-[28rem] text-foreground/70">That one is on us. Try again, or email viraj@ivy-dev.com if it keeps happening.</p>
       <button
         type="button"
         onClick={reset}
-        className="underline underline-offset-4"
+        className="rounded-btn bg-paper px-6 py-3 text-ink"
       >
         Try again
       </button>
-    </div>
+    </main>
   );
 }

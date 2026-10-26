@@ -2,7 +2,7 @@
  * Site-wide configuration — the single source of truth for SEO.
  *
  * Consumed by the metadata generator, `robots.ts`, `sitemap.ts`, and the
- * JSON-LD structured-data helper. Update the placeholder values per project.
+ * JSON-LD structured-data helper.
  */
 import { getServerEnv, publicEnv } from "@/env";
 
@@ -14,20 +14,23 @@ import { getServerEnv, publicEnv } from "@/env";
 const vercelProduction = getServerEnv().VERCEL_PROJECT_PRODUCTION_URL;
 
 export const siteConfig = {
-  name: "Superconscious",
+  /** Public brand. Contracts and the privacy policy use `legalName`. */
+  name: "Ivy Devs",
+  legalName: "Ivy Dev, LLC",
   /** Used as the homepage `<title>` suffix and the default share title. */
-  tagline: "Prompts that think ahead",
+  tagline: "Websites. Automations. Systems.",
   description:
-    "Superconscious is a neural engine that turns intent into action — anticipating your next move before you make it, across every device you already own. One model, every surface: wearable, neural, and beyond.",
+    "Ivy Devs is an AI-native studio in Boston. We build websites, AI agents and automations that make a business impossible to ignore — and keep working while you sleep.",
   /**
    * Public origin, no trailing slash. Drives canonical URLs, OG tags, the
    * sitemap, and JSON-LD. Set `NEXT_PUBLIC_SITE_URL` in production.
    */
   url:
     publicEnv.NEXT_PUBLIC_SITE_URL ??
-    (vercelProduction ? `https://${vercelProduction}` : "https://superconscious.ai"),
-  twitterHandle: "@superconscious",
-  author: "Superconscious",
+    (vercelProduction ? `https://${vercelProduction}` : "https://ivy-dev.com"),
+  /** No X/Twitter account yet — the twitter card omits `site`/`creator`. */
+  twitterHandle: undefined as string | undefined,
+  author: "Ivy Devs",
   /** Browser theme-color (address bar / PWA) — matches the page backdrop. */
   themeColor: "#000000",
 } as const;

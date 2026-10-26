@@ -1,12 +1,23 @@
 ---
 tags: [frontend, stable]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Catalog — Common Components
 
 Files in `src/components/common/` — shared infrastructure that may depend on
 providers. Conventions: [[component-conventions]].
+
+## Site chrome (shared by every page)
+
+| File | Export | Role |
+|------|--------|------|
+| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/`. Reveals on `useLoaderStore.revealed` (mask fade). Phones: spring dropdown (closed links get `tabIndex=-1`). Props `{ nav, logo, cta }`. |
+| `site-footer.tsx` | `SiteFooter` (server) | GetLayers composition `lumora-footer`: paper slab with rounded top, CTA row (two-tone heading + `PillLink`), brand + three link columns (from `data/content/site-links.ts`), legal bar, giant cropped IVY DEVS wordmark. External CTA hrefs open in a new tab. Props `{ heading, headingFaded, cta }`. |
+| `loader-release.tsx` | `LoaderRelease`, `releaseLoader` (client) | Flips `useLoaderStore` to ready + revealed for pages with no intro loader (sub-pages, robot view). Also makes a later client-side visit to `/` skip the intro. `views/home/robot-release.tsx` re-exports it as `RobotRelease`. |
+
+Sub-pages compose these through `src/layouts/sub-page-layout.tsx`
+(`SubPageLayout` — `LoaderRelease` + `SiteHeader` + `<main>` + `SiteFooter`).
 
 ## Cookie — `Cookie/`
 
@@ -21,7 +32,7 @@ category **preferences modal**. No third-party library (the old
 | `CookieBanner.tsx` | Bottom-right consent banner |
 | `CookiePreferencesModal.tsx` | Category preferences dialog with per-category toggles |
 | `CookieButton.tsx` | Local button primitive — `primary` / `secondary` variants |
-| `cookieStore.ts` | Zustand store + `localStorage` persistence |
+| `cookieStore.ts` | Zustand store + `localStorage` persistence. "Accept all" grants analytics + marketing (it used to save the reject values — fixed 2026-10-25). |
 | `index.ts` | Barrel exports — `Cookie`, `LazyCookie`, `useCookieStore`, `CookieConsent` |
 
 **Mounting** — the root layout renders `<LazyCookie />` inside `ScrollLayout`:

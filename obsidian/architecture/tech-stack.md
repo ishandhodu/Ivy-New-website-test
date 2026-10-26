@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Tech Stack
@@ -55,10 +55,27 @@ No `framer-motion`, no CSS transitions/keyframes. See [[animation-system]] and
 | `@types/three` | `^0.185.0` | three.js type definitions (dev) |
 | `@react-three/fiber` | `^9.6.1` | React renderer for three.js (`<Canvas>`, `useFrame`) |
 | `@react-three/drei` | `^10.7.7` | Helpers (`useGLTF`, env, …) |
+| `orbloom` | `0.1.0` (pinned exact) | The GetLayers Orb Studio orb — one WebGL canvas, no deps. Used by `components/3d/agent-orb.tsx` on `/services`. Its `styles.css` is **not** imported (it ships `@keyframes`); the structure is styled in the component and the float runs on springs. ADR-0029. |
 
-In **active use** by the [[home-page]] Showreel — four R3F scenes in
+In **active use** by the [[home-page]] Showreel — five R3F scenes in
 `src/components/3d/` (flame background, hero mesh-gradient, particle sphere,
-chrome-star GLB). Each drives uniforms/transforms in `useFrame` (R3F's own loop)
+and — since the Ivy Devs rebrand — a chrome **extruded ivy leaf** built in JS by
+`leaf-geometry.ts`; the GLB star and `useGLTF` are gone), plus the hero card's
+**glass ivy leaf** (`glass-leaf.tsx`, ADR-0033: the neon logo's outline
+extruded per GetLayers SVG-to-3D, in Pixel Glass's transmission glass + bloom). The sub-pages add
+three GetLayers ports (ADR-0026): `spiral-network.tsx` ([[services-page]]),
+`pixel-glass.tsx` ([[contact-page]], uses three's `EffectComposer` /
+`UnrealBloomPass` / `OutputPass` / `ShaderPass` from `three/examples/jsm`) and
+`demilune-gradient.tsx` ([[work-page]]) — all lazy chunks via `lazy.tsx`, one
+per page above the fold. The `/services` showcase (ADR-0029) adds three more
+WebGL leaves, each inside a lazy visual chunk (`views/services/visuals/index.tsx`,
+not `lazy.tsx`) and mounted only while its chapter is open: `blocky-grid.tsx`
+(R3F, `FrameCap` + `Prewarm`), `agent-orb.tsx` (orbloom) and
+`quote-particles.tsx` — the Particle Forms engine (`particle-forms/engine.ts`,
+`generators.ts`, `worker.ts`, ported verbatim from the GetLayers tool: raw
+three renderer + `EffectComposer`/`UnrealBloomPass`, generation in a module
+Worker via `new Worker(new URL(...))`). Gotcha: pass `ShaderMaterial` instances by reference;
+R3F copies a JSX `uniforms` prop (see [[animation-system]]). Each drives uniforms/transforms in `useFrame` (R3F's own loop)
 with DPR capped `[1,2]` and `frameloop` gated by `sceneVisibility` so off-screen
 scenes stop rendering. The **hero mesh-gradient** is tuned harder still — its
 heavy per-pixel shader runs at **`dpr={1}`** (the smooth gradient hides the lower

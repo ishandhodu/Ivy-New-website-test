@@ -5,7 +5,8 @@ import TextEngine from "spring-text-engine";
 
 export interface TextRevealProps {
   children: ReactNode;
-  tag?: "h1" | "h2" | "h3" | "p";
+  /** `span` for a line inside a heading (one engine per designed line). */
+  tag?: "h1" | "h2" | "h3" | "p" | "span";
   className?: string;
   mode?: "once" | "always" | "forward";
   /** Per-word stagger in ms — keep small for an immersive progressive blur. */

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Marck_Script } from "next/font/google";
 import localFont from "next/font/local";
 
 import {
@@ -33,12 +32,15 @@ const zenKaku = localFont({
   ],
 });
 
-// Handwritten accent face — the italic "Works" in the portfolio title.
-const marckScript = Marck_Script({
-  variable: "--font-marck",
-  subsets: ["latin"],
+// Handwriting face for the homepage tour notes only (`font-hand`). A Basic Latin
+// subset of Caveat SemiBold (18 KB). Not preloaded: the @font-face is fetched
+// only when a tour note renders, after the intro loader, so it never competes
+// with the LCP and other pages never download it.
+const caveat = localFont({
+  variable: "--font-caveat",
   display: "swap",
-  weight: ["400"],
+  preload: false,
+  src: [{ path: "./fonts/Caveat-SemiBold.woff2", weight: "600", style: "normal" }],
 });
 
 export const metadata: Metadata = generateMetadata();
@@ -52,7 +54,9 @@ export default function RootLayout({
   return (
     // `data-consent` is set on <html> by CONSENT_FLAG_SCRIPT before hydration.
     <html suppressHydrationWarning lang="en">
-      <body className={`${zenKaku.variable} ${marckScript.variable}`}>
+      {/* `suppressHydrationWarning` on <body> too: extensions (Grammarly etc.)
+          inject attributes into it before React hydrates. */}
+      <body suppressHydrationWarning className={`${zenKaku.variable} ${caveat.variable}`}>
         {/* Before anything is parsed: marks a returning visitor's choice so the
             server-rendered consent banner is hidden before its first paint. */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_FLAG_SCRIPT }} />

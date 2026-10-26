@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 
-import { BRAND, STAR_PATH, STAR_VIEWBOX } from "@/lib/brand";
+import { BRAND, LEAF_PATH, LEAF_VEIN_PATH, LEAF_VIEWBOX } from "@/lib/brand";
 import { siteConfig } from "@/lib/site";
 
-// Generated Open Graph / social share card — brand star + wordmark + tagline on
+// Generated Open Graph / social share card — brand leaf + wordmark + tagline on
 // the dark violet-bloom backdrop. 1200×630 is the canonical OG size.
 export const alt = `${siteConfig.name} — ${siteConfig.tagline}`;
 export const size = { width: 1200, height: 630 };
@@ -26,8 +26,8 @@ export default function OpengraphImage() {
           background: `radial-gradient(70% 90% at 50% 18%, ${BRAND.violetDeep} 0%, ${BRAND.background} 62%)`,
         }}
       >
-        <svg width="132" height="132" viewBox={STAR_VIEWBOX}>
-          <path d={STAR_PATH} fill={BRAND.paper} />
+        <svg width="132" height="132" viewBox={LEAF_VIEWBOX}>
+          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.paper} fillRule="evenodd" />
         </svg>
         <div
           style={{

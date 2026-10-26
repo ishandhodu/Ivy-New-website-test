@@ -21,8 +21,15 @@ const serverSchema = z.object({
    * site's origin falls back to it when `NEXT_PUBLIC_SITE_URL` is unset (D-019).
    */
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
-  /** Optional upstream the contact endpoint forwards leads to (CRM / webhook). */
-  CONTACT_ENDPOINT: z.url().optional(),
+  /**
+   * Supabase project the contact form writes to (table
+   * `ivdevs_contact_inquiries`, RLS: anon may INSERT only). Server-only — the
+   * browser never sees either value; it posts to `/api/contact`.
+   */
+  SUPABASE_URL: z.url().optional(),
+  SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  /** Discord incoming-webhook URL — a ping per new inquiry (best-effort). */
+  DISCORD_WEBHOOK_URL: z.url().optional(),
 });
 
 /** Public env — safe to read anywhere (server or client). */
@@ -38,9 +45,12 @@ let cachedServerEnv: z.infer<typeof serverSchema> | undefined;
  */
 export function getServerEnv() {
   cachedServerEnv ??= serverSchema.parse({
-    // An empty `CONTACT_ENDPOINT=` (a copied .env.example) is unset, not an
-    // invalid URL — `site.ts` reads this env at import since D-019.
-    CONTACT_ENDPOINT: process.env.CONTACT_ENDPOINT || undefined,
+    // An empty `KEY=` (a copied .env.example) is unset, not an invalid URL —
+    // `site.ts` reads this env at import since D-019, so a bad value would
+    // fail the build.
+    SUPABASE_URL: process.env.SUPABASE_URL || undefined,
+    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || undefined,
+    DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL || undefined,
     VERCEL_PROJECT_PRODUCTION_URL:
       process.env.VERCEL_PROJECT_PRODUCTION_URL || undefined,
   });

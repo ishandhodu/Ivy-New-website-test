@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 
-import { BRAND, STAR_PATH, STAR_VIEWBOX } from "@/lib/brand";
+import { BRAND, LEAF_PATH, LEAF_VEIN_PATH, LEAF_VIEWBOX } from "@/lib/brand";
 
-// Generated favicon — the brand star on a dark rounded tile. Doubles as the
+// Generated favicon — the brand ivy leaf on a dark rounded tile. Doubles as the
 // PWA icon referenced by `app/manifest.ts`.
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
@@ -21,8 +21,8 @@ export default function Icon() {
           background: `radial-gradient(60% 60% at 50% 42%, ${BRAND.violetDeep} 0%, ${BRAND.background} 70%)`,
         }}
       >
-        <svg width="320" height="320" viewBox={STAR_VIEWBOX}>
-          <path d={STAR_PATH} fill={BRAND.paper} />
+        <svg width="320" height="320" viewBox={LEAF_VIEWBOX}>
+          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.paper} fillRule="evenodd" />
         </svg>
       </div>
     ),

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, config, stable]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Environment Variables
@@ -20,7 +20,15 @@ Rules for handling configuration and secrets.
 | Name | Scope | Purpose |
 |------|-------|---------|
 | `NEXT_PUBLIC_SITE_URL` | public | Site origin (no trailing slash). Drives canonical URLs, OG/Twitter tags, `robots.txt`, `sitemap.xml`, JSON-LD. Falls back to `http://localhost:3000` when unset — **set it in production**. See [[seo-metadata]]. |
-| `CONTACT_ENDPOINT` | server-only | Optional upstream the `/api/contact` route forwards leads to (CRM / webhook). When unset, submissions are logged server-side. See [[api-architecture]]. |
+| `VERCEL_PROJECT_PRODUCTION_URL` | server-only (Vercel system) | Fallback origin when `NEXT_PUBLIC_SITE_URL` is unset; final fallback `https://ivy-dev.com`. |
+| `SUPABASE_URL` | server-only | Supabase project the contact form writes to (table `ivdevs_contact_inquiries`). Unset → dev logs the submission, production returns 503. ADR-0027. |
+| `SUPABASE_ANON_KEY` | server-only | The project's anon key (RLS allows anon INSERT only). Kept server-side even though it is "public" by Supabase's design — the browser never calls Supabase. |
+| `DISCORD_WEBHOOK_URL` | server-only | Optional Discord incoming webhook — one embed per new inquiry, best-effort. |
+
+`CONTACT_ENDPOINT` was removed in the rebrand (ADR-0027). An empty `KEY=` in a
+copied `.env.example` is treated as unset (an empty URL would fail the build).
+Local values live in the git-ignored `.env.local`; on Vercel set them under
+Project Settings → Environment Variables.
 
 Documented in `.env.example` (committed). Validated by `src/env.ts` (zod):
 `publicEnv` for `NEXT_PUBLIC_*` (safe anywhere), `getServerEnv()` for

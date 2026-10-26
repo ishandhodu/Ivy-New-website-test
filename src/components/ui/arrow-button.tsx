@@ -34,7 +34,7 @@ export const ArrowButton = ({ href, label, className }: ArrowButtonProps) => {
         from={{ transform: "translate(0rem, 0rem)" }}
         to={{ transform: "translate(0.15rem, -0.15rem)" }}
         config={{ tension: 320, friction: 22 }}
-        className="flex size-10 shrink-0 items-center justify-center rounded-chip bg-white text-ink"
+        className="flex size-10 shrink-0 items-center justify-center rounded-btn bg-white text-ink"
       >
         <Image
           src="/assets/icons/arrow.svg"

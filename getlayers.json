@@ -1,0 +1,326 @@
+{
+  "$comment": "GetLayers build state for the Ivy Devs site. Read before building a section; write after. See obsidian/meta/decisions-log.md ADR-0026.",
+  "project": "ivy-devs-site",
+  "template": {
+    "id": "ai-studio",
+    "preview": "https://www.getlayers.ai/?layer=ai-studio",
+    "role": "home showreel (re-skinned, not reassembled)"
+  },
+  "style": {
+    "id": "ai-studio-style",
+    "preview": "https://www.getlayers.ai/?layer=ai-studio",
+    "palette": "ai-studio-palette",
+    "roles": {
+      "background": "#000000",
+      "primary": "#f5f1ec",
+      "secondary": "#14110e",
+      "accent": "#9a73f0"
+    },
+    "note": "Committed 2026-10-25 (owner chose 'keep template look'). DOM tokens live in src/app/globals.css; scenes are tinted through CONFIG with this style."
+  },
+  "pages": {
+    "/": {
+      "status": "re-skinned",
+      "sections": [
+        "intro-loader",
+        "showreel-stage (hero, product cards, sphere, grid flight, chrome leaf + CTA)",
+        "portfolio"
+      ],
+      "notes": "Product cards: Footy Up (dark) + Outfittr (light); ApplyWise offline (TLS expired, deployment gone) so it is out of the reel. Intro loader is the neon logo switching on (ADR-0033).",
+      "additions": [
+        {
+          "section": "hero card centrepiece",
+          "file": "src/components/3d/glass-leaf.tsx",
+          "references": [
+            {
+              "tool": "svg-to-3d",
+              "url": "https://www.getlayers.ai/tools/svg-to-3d?src=mcp",
+              "used": "extrusion recipe only (spec pins three r158)"
+            },
+            {
+              "scene": "pixel-glass",
+              "preview": "https://www.getlayers.ai/?layer=pixel-glass",
+              "used": "transmission glass, studio env, bloom composer, desktop frame cap"
+            }
+          ],
+          "note": "glass leaf in the neon logo's outline refracting the neon logo; owner chose it over opaline and aether-flux (2026-10-25); an Opaline swap (ADR-0034) was reverted the same day"
+        }
+      ]
+    },
+    "/work": {
+      "status": "built",
+      "sections": [
+        {
+          "section": "hero",
+          "composition": "gring-x-hero",
+          "gradient": {
+            "id": "demilune",
+            "preview": "https://www.getlayers.ai/?layer=demilune",
+            "file": "src/components/3d/demilune-gradient.tsx",
+            "deviations": {
+              "palette": "violet ramp bg #000000 · A #040209 · B #150c2d · C #2d1b60 · D #664bb8 (tint map put a paper-white hotspot behind the headline, ~0.9:1)",
+              "glow": 0.28
+            },
+            "note": "materialize with target 'starter' failed 3× (upstream closed); no target returns the same portable source"
+          }
+        },
+        {
+          "section": "project wall",
+          "tool": {
+            "id": "image-motion",
+            "preset": "rf-motif-board",
+            "name": "Endless Board",
+            "url": "https://www.getlayers.ai/tools/image-motion?src=mcp"
+          },
+          "composition": "stride-works",
+          "files": [
+            "src/views/work/board-engine.ts",
+            "src/views/work/work-wall.tsx",
+            "src/views/work/project-wall.tsx",
+            "src/views/work/project-sheet.tsx"
+          ],
+          "params": {
+            "scaleIntensity": "0.2 (portrait 0.13)",
+            "cornerRadius": 16,
+            "spacing": 2,
+            "direction": "up-left",
+            "travel": 18,
+            "mediaFit": "crop",
+            "cropAspect": "3:2"
+          },
+          "deviations": [
+            "drag pan offset added to the drift shift",
+            "hit-test repeating paintBoard's layout",
+            "lifted tile + veil on hover",
+            "drift eases to 12% under the pointer",
+            "background from --background token"
+          ],
+          "note": "owner picked it over Glass Globe, Drum Wall and Mirror Hall (2026-10-25); replaced carousel-spotlight ring and the archive"
+        },
+        {
+          "section": "testimonials",
+          "asset": {
+            "id": "slider-spectra",
+            "preview": "https://www.getlayers.ai/?layer=slider-spectra",
+            "file": "src/views/work/testimonial-coverflow.tsx"
+          },
+          "note": "single accent halo; heading above the fan; play/pause added"
+        },
+        {
+          "section": "footer",
+          "composition": "lumora-footer"
+        }
+      ]
+    },
+    "/services": {
+      "status": "built",
+      "sections": [
+        {
+          "section": "hero",
+          "composition": "negantropy-void",
+          "scene": {
+            "id": "spiral-network",
+            "preview": "https://www.getlayers.ai/?layer=spiral-network",
+            "file": "src/components/3d/spiral-network.tsx",
+            "tint": {
+              "bgColor": "#000000",
+              "innerColor": "#f5f1ec",
+              "flameColor": "#9a73f0"
+            },
+            "deviations": {
+              "outerColor": "#9a73f0 (tint map gave #14110e — invisible on black with additive blending)",
+              "flameColor2": "#ddd6fe",
+              "atmoColor": "#c4b5fd",
+              "brightness": 1.15,
+              "pointScale": 1.15,
+              "bloom": "approximated in the point shader (no EffectComposers)"
+            }
+          }
+        },
+        {
+          "section": "disciplines",
+          "composition": "pinned service showcase (rail + chapter copy left, stage panel right; colonnade conveyor kept for the copy swap) — ADR-0029",
+          "file": "src/views/services/service-showcase.tsx",
+          "replaced": "colonnade (files kept unused: never committed)",
+          "order": [
+            "Websites & 3D experiences",
+            "Automations",
+            "AI agents & chatbots",
+            "SaaS & AI products",
+            "Web apps",
+            "Instant quotes & lead capture"
+          ],
+          "visuals": [
+            {
+              "service": "Websites & 3D experiences",
+              "tool": "motion_showcase",
+              "preset": "rf-tunnel",
+              "url": "https://www.getlayers.ai/tools/image-motion",
+              "file": "src/views/services/visuals/site-tunnel.tsx (+ tunnel-engine.ts, verbatim)",
+              "deviations": {
+                "background": "#0c0a10 (style surface) instead of #0c0b10",
+                "slots": "16 (13 /work screenshots + 3 portfolio recordings)",
+                "interaction": "chapter scroll pushes the flight, drag scrubs, pointer steers a spring tilt + vanishing-point pan"
+              }
+            },
+            {
+              "service": "Automations",
+              "template": "relay",
+              "files": [
+                "sections/hero/product-window.tsx",
+                "flow-live.tsx",
+                "window-node.tsx",
+                "live-runs.tsx",
+                "timeline.ts",
+                "hero-tilt.tsx"
+              ],
+              "file": "src/views/services/visuals/workflow-window.tsx",
+              "deviations": {
+                "layout": "4-node chain (Missed call → AI qualifies → CRM updated → Text sent) instead of the trigger → two-branch fan",
+                "trip": "1400 ms / period 2600 ms",
+                "runs": "one logged per finished trip",
+                "colour": "lime → violet"
+              }
+            },
+            {
+              "service": "AI agents & chatbots",
+              "tool": "orb_studio",
+              "preset": "nebula-violet-01",
+              "url": "https://www.getlayers.ai/tools/orb-studio",
+              "package": "orbloom@0.1.0",
+              "file": "src/components/3d/agent-orb.tsx + src/views/services/visuals/agent-orb.tsx",
+              "changes": {
+                "accents": [
+                  "#9a73f0",
+                  "#ddd6fe",
+                  "#6d28d9"
+                ],
+                "size": 320,
+                "quality": "high"
+              },
+              "deviations": {
+                "stylesheet": "orbloom/styles.css not imported (@keyframes); float + entrance on springs from theme.ambientMotion"
+              }
+            },
+            {
+              "service": "SaaS & AI products",
+              "template": "relay",
+              "files": [
+                "sections/signals/ring-gauge.tsx",
+                "curves-chart.tsx",
+                "week-heatmap.tsx",
+                "face-stack.tsx",
+                "widget.tsx",
+                "use-signals-motion.ts"
+              ],
+              "file": "src/views/services/visuals/product-dashboard.tsx",
+              "deviations": {
+                "layout": "glass panes at depth, spread on tilt",
+                "faces": "initials instead of stock face PNGs",
+                "colour": "lime → violet"
+              }
+            },
+            {
+              "service": "Web apps",
+              "scene": {
+                "id": "blocky-grid",
+                "preview": "https://www.getlayers.ai/?layer=blocky-grid",
+                "variant": "blocky-grid-008 (merged first)",
+                "tint": {
+                  "bgColor": "#000000",
+                  "underColor": "#f5f1ec",
+                  "shadeColor": "#14110e",
+                  "edgeColor": "#9a73f0"
+                }
+              },
+              "file": "src/components/3d/blocky-grid.tsx + src/views/services/visuals/blocky-grid.tsx",
+              "deviations": {
+                "idle": "ghost cursor wanders the field while no pointer is on it; one ripple on entry; parked patch under reduced motion",
+                "pointer": "measured on the canvas, not the window",
+                "camera": "autoRotate stepped by hand (no OrbitControls)"
+              }
+            },
+            {
+              "service": "Instant quotes & lead capture",
+              "template": "relay",
+              "files": [
+                "sections/pricing/run-meter.tsx",
+                "price-roll.tsx"
+              ],
+              "tool": "particle_field",
+              "preset": "portal",
+              "file": "src/views/services/visuals/instant-quote.tsx + src/components/3d/quote-particles.tsx + src/components/3d/particle-forms/* (verbatim)",
+              "deviations": {
+                "count": "160000 desktop / 80000 touch (spec 250000)",
+                "colours": "colorA #ddd6fe, colorB #9a73f0 (spec #25b8ff / #b04dff)",
+                "host": "shared ticker instead of its own rAF; canvas pointer-events none (OrbitControls would trap touch scroll)",
+                "engine": "settings type import repointed; one DataTexture cast for three r185 typings"
+              }
+            }
+          ],
+          "note": "One live visual at a time (two during the 600 ms cross-fade); lazy chunks; next chunk preloaded."
+        },
+        {
+          "section": "process",
+          "asset": {
+            "id": "cards-almanac",
+            "preview": "https://www.getlayers.ai/?layer=cards-almanac",
+            "file": "src/views/services/process-stack.tsx"
+          },
+          "note": "repainted dark; source maths kept"
+        },
+        {
+          "section": "automations",
+          "composition": "none (ruled index)"
+        },
+        {
+          "section": "footer",
+          "composition": "lumora-footer"
+        }
+      ]
+    },
+    "/contact": {
+      "status": "built",
+      "sections": [
+        {
+          "section": "hero",
+          "composition": "artist-hero (mirrored: plate left, copy right)"
+        },
+        {
+          "section": "plate",
+          "scene": {
+            "id": "pixel-glass",
+            "preview": "https://www.getlayers.ai/?layer=pixel-glass",
+            "file": "src/components/3d/pixel-glass.tsx",
+            "tint": {
+              "glassColor": "#f5f1ec",
+              "haze": "#9a73f0"
+            },
+            "deviations": {
+              "nebula": "#34146e (tint map gave #000000 — no glow behind the glass)",
+              "interiorTint": "#c4b5fd (tint map gave #14110e — smoky, unreadable)",
+              "glyph": "pixel-art ivy leaf (brand) instead of the source monolith",
+              "wordmark": "IVY DEVS (stacked IVY / DEVS in portrait frames; camera dollies to fit)"
+            }
+          }
+        },
+        {
+          "section": "founders",
+          "composition": "none"
+        },
+        {
+          "section": "footer",
+          "composition": "lumora-footer"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "chrome-leaf": {
+      "tool": "svg_to_3d",
+      "url": "https://www.getlayers.ai/tools/svg-to-3d",
+      "applied": "geometry recipe only (adaptive bevel, cap/wall normals); template chrome material kept",
+      "file": "src/components/3d/leaf-geometry.ts"
+    }
+  }
+}

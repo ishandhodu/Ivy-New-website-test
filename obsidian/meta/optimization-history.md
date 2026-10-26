@@ -1,6 +1,6 @@
 ---
 tags: [meta, optimization]
-updated: 2026-10-06
+updated: 2026-10-25
 ---
 
 # Optimization history — AI Studio (Superconscious)
@@ -27,6 +27,57 @@ pipeline's decisions log. Last updated 2026-10-06.
   ideal bar — see Open items.
 - Last optimization commit on `main`: `bd5c069`.
 
+## 2026-10-25 — Ivy Devs rebrand (not a pipeline pass)
+
+The content/brand swap (ADR-0025 → ADR-0028) kept every invariant below. What
+changed that touches performance — **re-measure before trusting the numbers
+above for the rebranded site**:
+
+- Grid tiles now point at the project screenshots (`/assets/work/<slug>.jpg`,
+  no spaces) — still optimizer WebP via `getImageProps` as `background-image`.
+- Portfolio clips are new screen recordings (≤3 MB each, flag-gated as before);
+  four cards instead of three.
+- The chrome target object is an extruded leaf built in JS (one-off geometry
+  cost at mount, ~60k vertices) instead of a 13 KB GLB; `useGLTF` is gone from
+  the chunk. Same `FrameCap` / `Prewarm`.
+- The intro loader skips on client-side returns to `/` (so the stage mounts
+  uncovered in that case — its canvases still stagger by 160 ms).
+- Marck Script removed (one fewer font request).
+- New sub-pages each mount at most one scene above the fold (Spiral Network,
+  Pixel Glass, Demilune), lazy chunks, paused off-screen. Pixel Glass runs an
+  EffectComposer (bloom + grain), capped at 60 fps on desktop in its own
+  priority-1 frame.
+
+- The homepage adds one lazily fetched Caveat Latin subset (18 KB, not
+  preloaded) for the tour notes (ADR-0030); `/work`, `/services`, `/contact`
+  don't load it. Not yet re-measured with the pipeline.
+
+- `/work`'s project wall is one Canvas 2D board on the shared ticker, paused
+  off-screen (IntersectionObserver), 20 optimizer WebPs at ~640 px; it replaced
+  the CSS-3D ring with 20 `<Image fill>` cards (ADR-0032). Not yet measured.
+
+- The home hero now holds **two** WebGL contexts above the fold — the gradient
+  and the glass leaf (ADR-0033), the leaf a stagger slot later, paused by the
+  `hero` flag, 60 fps desktop cap, fixed-size canvas (never resized by the
+  scroll-scrubbed card). The loader waits for its two logo images (≤ 7 s cap)
+  and lifts at ~3.2 s locally (was 2.6 s + hydration). Not yet re-measured.
+
+### `/services` WebGL budget (ADR-0029)
+
+The six-service showcase mounts **one visual at a time** (two during a 600 ms
+cross-fade), so the stage never holds more than one WebGL context at rest
+(QA 2026-10-25: canvas count 1/0/1/0/1/1 per chapter at 1440×900). Keep it
+that way: do not pre-mount visuals, only `preloadVisual` their chunks; keep
+the settle gate (a visual mounts after its chapter holds 160 ms; rail jumps
+mount only their target) and the explicit `loseContext()` on the orb and
+particle unmounts — without them a jump 01 → 06 built three contexts and
+none were ever released (probe, 2026-10-25). The
+tunnel is Canvas 2D; its three recordings load only while chapter 1 is
+mounted. Particle Forms runs 160k points (80k on touch) with its bloom
+composer — the heaviest visual; re-measure it before raising the count.
+Not yet measured with the pipeline (Lighthouse / scroll) — do that before
+trusting the numbers above for `/services`.
+
 ## Invariants — do not undo
 
 - **Fonts are self-hosted Latin WOFF2 subsets** of Zen Kaku Gothic New
@@ -39,7 +90,8 @@ pipeline's decisions log. Last updated 2026-10-06.
   11.4 → 0.8 MB. `<Image fill>` inside the rounded 3D-transformed tiles took
   phone scroll from 2 % to 50 % dropped frames. Tile files were renamed: a
   `%20` in a `next/image` src is encoded twice → 404.
-- **The hero LCP image is `preload()`ed from the server view**
+- **The hero LCP image is `preload()`ed from the server view** (since ADR-0033
+  that image is `glass-leaf.jpg`, the glass leaf's poster, under its canvas)
   (`src/views/home.tsx`, `getImageProps` candidates + `fetchPriority: "high"`)
   because the stage that renders it mounts client-only. People mobile 83 → 95,
   LCP 4.5 → 2.8 s; PC 98 → 100.

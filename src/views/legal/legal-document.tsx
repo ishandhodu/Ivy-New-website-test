@@ -7,6 +7,8 @@
  */
 import Link from "next/link";
 
+import { siteConfig } from "@/lib/site";
+
 export interface LegalSection {
   heading: string;
   /** Each entry is a paragraph. */
@@ -29,10 +31,10 @@ export const LegalDocument = ({
 }: LegalDocumentProps) => (
   <div className="min-h-lvh w-full bg-background font-sans text-foreground">
     <header className="mx-auto w-full max-w-[48rem] px-4 pb-8 pt-24 md:px-6 md:pt-28 xl:px-8">
-      <Link href="/" className="underline underline-offset-4 transition-opacity duration-[var(--duration-fast)] hover:opacity-70 focus-visible:opacity-70">
-        ← Superconscious
+      <Link href="/" className="underline underline-offset-4">
+        ← {siteConfig.name}
       </Link>
-      <h1 className="mt-6 font-display leading-display">{title}</h1>
+      <h1 className="mt-6 text-[2.5rem] font-normal leading-[1.05] tracking-[-0.03em]">{title}</h1>
       <p className="mt-3 opacity-80">{updated}</p>
       <p className="mt-6">{intro}</p>
     </header>
@@ -40,7 +42,7 @@ export const LegalDocument = ({
     <main className="mx-auto w-full max-w-[48rem] px-4 pb-24 md:px-6 xl:px-8">
       {sections.map((section) => (
         <section key={section.heading} className="mt-10">
-          <h2 className="font-display leading-display">{section.heading}</h2>
+          <h2 className="text-[1.5rem] font-normal leading-[1.15] tracking-[-0.02em]">{section.heading}</h2>
           {section.body.map((paragraph) => (
             <p key={paragraph} className="mt-3">
               {paragraph}

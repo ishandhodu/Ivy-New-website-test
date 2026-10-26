@@ -1,12 +1,144 @@
 ---
 tags: [meta, changelog]
-updated: 2026-10-05
+updated: 2026-10-25
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-10-25 — Reverted: draw-on loader + Opaline hero (ADR-0034)
+
+At the owner's request the change below was undone the same day: the
+flickering neon loader and the glass leaf hero (ADR-0033) are restored.
+
+> Reverted entry:
+
+The loader no longer flickers: the neon leaf draws itself (outline from the tip
+down both sides, then midrib, stem and veins) and the wordmark illuminates. The
+hero card's glass leaf is replaced by GetLayers' Opaline — an iridescent liquid
+blob tumbling in a violet void. Added `components/3d/opaline.tsx`,
+`showreel/opaline.jpg`, `--neon-core` + `stroke-neon(-core)`; removed
+`glass-leaf.tsx`, `logo-neon-leaf.png`, `showreel/glass-leaf.jpg`.
+
+## 2026-10-25 — Neon logo loader + glass leaf hero (ADR-0033)
+
+The intro loader now switches the owner's neon logo on like a sign (leaf, then
+wordmark, green bloom). The hero card's stone image is replaced by a glass ivy
+leaf (the neon logo's outline in transmission glass, refracting the neon leaf
+behind it). Added `components/3d/glass-leaf.tsx`, `NEON_LEAF` in `lib/brand.ts`,
+`--neon` / `--neon-glow`, `logo-neon-leaf.png`, `logo-neon-wordmark.png`,
+`showreel/glass-leaf.jpg`; removed `showreel/stone.jpg`.
+
+## 2026-10-25 — `/work` endless project wall (ADR-0032)
+
+The ring is replaced by an endless, drifting, draggable wall of every build
+(GetLayers Image Motion "Endless Board", composition `stride-works`): hover lifts
+a tile and names it, click (or a chip, or `/work#<slug>`) opens a project sheet
+dialog. Hero metric grid removed. Added `board-engine.ts`, `work-wall.tsx`,
+`project-wall.tsx`, `project-sheet.tsx`, `utils/media/load-image.ts`; removed
+`featured-ring*.tsx`.
+
+## 2026-10-25 — `/work` all builds on the ring, services reordered (ADR-0031)
+
+Archive removed; the ring shows all 20 builds; hero metrics no longer split
+client/concept. `/services` order: Automations, AI agents, 3D websites, SaaS &
+AI products, Web apps, Quotes & lead capture.
+
+## 2026-10-25 — Homepage tour (ADR-0030)
+
+Handwritten first-visit hello and an every-visit handoff whose arrows draw to
+Work / Services / Contact (the menu button on a phone). Added `ScribbleArrow`,
+`use-tour.ts`, `tour-hello.tsx`, `tour-handoff.tsx`, `font-hand` (Caveat subset),
+`tourHandoff` / `tourHelloFade` in the timeline, `data-tour-target` in the header.
+
+## 2026-10-25 — `/services`: six services, six interactive visuals
+
+The disciplines section is now a **pinned showcase** (ADR-0029, see
+[[services-page]]) and the services are reordered: Websites & 3D experiences,
+Automations, AI agents & chatbots, SaaS & AI products, Web apps, Instant quotes
+& lead capture.
+
+- **Visuals** (`views/services/visuals/`): Site tunnel (GetLayers Image Motion
+  `rf-tunnel`, walls = our builds + three live recordings, scroll/drag/steer),
+  Workflow window (Relay hero), Agent orb + chat (Orb Studio via `orbloom`),
+  Product dashboard (Relay signals widgets in 3D depth), Blocky Grid (scene,
+  roll 008), Instant quote (Relay run-meter + price-roll, Particle Forms
+  `portal`). One live visual at a time; lazy chunks; still frames under
+  reduced motion.
+- **Added:** `orbloom@0.1.0` ([[tech-stack]]), `--accent-light` token
+  ([[design-system]]), `useMediaQuery` ([[hooks]]),
+  `components/3d/{blocky-grid,agent-orb,quote-particles}.tsx`,
+  `components/3d/particle-forms/*` (vendored engine).
+- **Replaced:** the Colonnade strip (files kept, unused — never committed).
+- **Fixed after review:** tunnel recordings never replaced their posters
+  on a cold cache (they reached `loadeddata` before the 16 images) and played
+  while inactive; the orb and particle contexts weren't released on unmount
+  (context pile-up → Chrome evicts the hero scene); a rail jump built every
+  chapter's scene it glided past. Each fix was proven with a Playwright
+  probe that failed first. Deferred minors are listed in the session report.
+- **Found in QA:** react-spring treats `enter` as a reserved key (a
+  `useSpring({ enter })` value is dropped — named `rise` instead); an R3F
+  `frameloop="demand"` canvas must snap, not ease, values set from events
+  (a lerp from off-field never arrived in the few frames demand mode draws).
+
+## 2026-10-25 — Ivy Devs: template fixed, rebranded, three new pages
+
+The GetLayers "AI Studio" template (in-app brand "Superconscious") became the
+Ivy Devs site. ADRs: [[decisions-log]] ADR-0025 → ADR-0028.
+
+**Fixed (things that didn't work)**
+- Every nav/CTA link was a dead `#` anchor → real routes via `next/link`
+  (`SiteHeader` moved to `components/common/`, `aria-current`, logo → `/`).
+- Hero "See Pricing" / "Start Journey" were handler-less `<button>`s with CSS
+  transitions → content-driven `PillLink`s (spring hover).
+- No contact form existed → `/contact` + `ContactForm` → `/api/contact`.
+- Cookie "Accept all" saved the reject values → grants analytics + marketing.
+- Grammarly hydration mismatch on `<body>` → `suppressHydrationWarning`.
+- Privacy page title rendered the brand twice ("— Superconscious —
+  Superconscious") → title template only. Stale "sign-in" cookie copy fixed.
+- Undefined tokens + a CSS transition in `legal-document.tsx`; `rounded-chip`
+  in `arrow-button.tsx`; Russian/stale shader comments; unused Marck Script
+  font removed; `.env.example` added (and `.gitignore` now ignores `.env*`).
+
+**Rebrand (home showreel, same look)** — see [[home-page]]
+- Content in `src/data/content/` (moved from `mocks/`): copy, nav, founders,
+  the 20-build `projects.ts`, `services.ts`, `testimonials.ts`, `contact.ts`.
+- Ivy leaf mark (`lib/brand.ts`, `assets/brand/leaf*.svg`, generated icons/OG),
+  chrome extruded leaf (`components/3d/leaf-geometry.ts`) replaces the GLB star.
+- Media: 20 fresh 2160px project captures (`assets/work/`), two portrait
+  product cards, three live-site scroll recordings, founder clips. Template
+  media deleted (grid images, three portfolio clips, cards, GLB, star — ~17 MB).
+- Intro skips on client-side returns to `/` (`LoaderRelease`).
+
+**New pages (GetLayers, one Style)** — see [[work-page]], [[services-page]],
+[[contact-page]]
+- Scenes ported to R3F: Spiral Network (`spiral-network.tsx`), Pixel Glass
+  (`pixel-glass.tsx`, pixel ivy leaf + IVY DEVS, portrait-aware framing),
+  Demilune gradient. Sections re-implemented with react-spring: Carousel
+  Spotlight, Slider Spectra, Colonnade, Cards Almanac. Compositions:
+  gring-x-hero, vexon-showcase, negantropy-void, artist-hero, lumora-footer.
+- Shared `SubPageLayout`, `SiteFooter`, `SectionHeading`, `PillLink`; sub-page
+  tokens (`--accent`, `--surface*`, `--line`, `--ink-muted/subtle`,
+  `--radius-panel`). `getlayers.json` records the build state.
+
+**Bugs caught in QA (fixed)**
+- R3F copied the `uniforms` objects passed as JSX props, so Spiral Network
+  rendered at opacity 0 and Demilune stood still → materials are now
+  `ShaderMaterial` instances passed by reference (gotcha in [[animation-system]]).
+- react-spring v10 function-form springs reset on re-render → the `/services`
+  sections drive standalone `SpringValue`s.
+- Pixel Glass overflowed its portrait plate → stacked wordmark + camera dolly.
+- The chrome leaf read as "cylinders" edge-on → thinner extrusion + a sway.
+
+**Found while building (owner action needed)**
+- The Supabase project in ivy-dev.com's `supabase-config.js` no longer resolves
+  (NXDOMAIN on public DNS) — the live site's contact form is likely failing too.
+  `supabase/migrations/0001_ivdevs_contact_inquiries.sql` recreates the table +
+  RLS in a new project. Until then the route logs in dev / 503s in production.
+- apply-wise.site is offline (TLS expired 1 Aug 2026, Vercel deployment gone):
+  ApplyWise stays in the archive marked "Site offline", out of the home reel.
 
 ## 2026-10-05 (D-031 scroll round — 60 fps desktop cap) — uncommitted
 

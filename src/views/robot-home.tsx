@@ -1,11 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { RobotProvider, RobotView } from "@/components/common/robot-view";
-import { homeContent } from "@/data/mocks/home";
+import { SiteHeader } from "@/components/common/site-header";
+import { homeContent } from "@/data/content/home";
 import { RobotRelease } from "@/views/home/robot-release";
-import { SiteHeader } from "@/views/home/site-header";
 
-const A = "/assets/showreel";
 /** The hero card's gradient at rest, captured from the running shader. */
 const GRADIENT = { desktop: "/assets/robot/hero-gradient-desktop.webp", mobile: "/assets/robot/hero-gradient-mobile.webp" };
 
@@ -16,9 +16,10 @@ const GRADIENT = { desktop: "/assets/robot/hero-gradient-desktop.webp", mobile: 
  * People's stage mounts only after hydration (`ShowreelStage`'s `mounted`
  * gate), so nothing below the header was ever in the document a crawler
  * reads. Here the hero card stands as it does when the loader lifts — the
- * gradient as a still, the stone image, the headline and the bottom block —
- * and every later act (marquee, Catalist cards, the sphere copy, the
+ * gradient as a still, the front image, the headline and the bottom block —
+ * and every later act (marquee, product cards, the sphere copy, the
  * portfolio, the closing CTA) is a plain section in the design's faces.
+ * Same copy as the people's page, always — never different content.
  */
 export const RobotHome = () => {
   const c = homeContent;
@@ -44,20 +45,31 @@ export const RobotHome = () => {
               </h1>
             </header>
             <div className="absolute left-1/2 top-1/2 z-[6] h-[62vh] w-[min(90vw,46vh)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-slider shadow-2xl">
-              <Image src={`${A}/stone.jpg`} alt="" fill sizes="64vmin" className="object-cover" priority />
+              <Image src={c.hero.images.front} alt="" fill sizes="64vmin" className="object-cover" priority />
             </div>
             {bottom && (
             <div className="absolute bottom-0 left-0 z-[6] flex w-full flex-col gap-6 p-[40px] font-light text-white max-sm:gap-4 max-sm:p-5">
               <div className="flex max-w-md flex-col gap-6 max-sm:gap-4">
                 <p className="text-[16px] leading-relaxed opacity-90 max-sm:text-[14px]">{bottom.leftText}</p>
                 <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
-                  <span className="inline-flex items-center justify-center rounded-btn border border-white/20 bg-white/10 px-8 py-3.5 text-[17px] leading-none max-sm:px-5 max-sm:py-3 max-sm:text-[15px]">See Pricing</span>
-                  <span className="inline-flex items-center justify-center rounded-btn bg-white px-8 py-3.5 text-[17px] font-medium leading-none text-black max-sm:px-5 max-sm:py-3 max-sm:text-[15px]">Start Journey</span>
+                  {bottom.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={
+                        link.variant === "solid"
+                          ? "inline-flex items-center justify-center rounded-btn bg-white px-8 py-3.5 text-[17px] font-medium leading-none text-black max-sm:px-5 max-sm:py-3 max-sm:text-[15px]"
+                          : "inline-flex items-center justify-center rounded-btn border border-white/20 bg-white/10 px-8 py-3.5 text-[17px] leading-none max-sm:px-5 max-sm:py-3 max-sm:text-[15px]"
+                      }
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
                 </div>
               </div>
               <div className="my-2 h-[1px] w-full bg-white/30 max-sm:hidden" />
               <div className="flex w-full items-end justify-between max-sm:hidden">
-                <span className="text-[14px] font-medium opacity-90">Trusted by 4000+ creatives</span>
+                <span className="text-[14px] font-medium opacity-90">{bottom.trustLine}</span>
                 <p className="max-w-lg text-right text-[15px] leading-relaxed opacity-90">{bottom.rightText}</p>
               </div>
             </div>
@@ -72,7 +84,7 @@ export const RobotHome = () => {
             {c.marquee.map((m) => <span key={m}>{m}</span>)}
           </p>
 
-          <section aria-label="Catalist" className="grid gap-6 sm:grid-cols-2">
+          <section aria-label="Products we built" className="grid gap-6 sm:grid-cols-2">
             <div className="rounded-card bg-black p-8 text-white">
               <p className="text-sm opacity-70">{c.catalistDark.url}</p>
               <p className="mt-6 text-sm opacity-70">{c.catalistDark.pillLabel}</p>
@@ -90,6 +102,12 @@ export const RobotHome = () => {
             </div>
           </section>
 
+          <p>
+            <Link href={c.carouselCta.href} className="inline-flex rounded-btn bg-ink px-8 py-3.5 text-[17px] text-paper">
+              {c.carouselCta.label}
+            </Link>
+          </p>
+
           <section aria-labelledby="robot-sphere">
             <h2 id="robot-sphere" className="text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] tracking-[-0.03em]">
               {c.sphere.headingTop} {c.sphere.headingBottom.join(" ")}
@@ -104,13 +122,14 @@ export const RobotHome = () => {
           </section>
 
           <section aria-labelledby="robot-work">
-            <h2 id="robot-work" className="sr-only">Selected work</h2>
-            <ul className="grid gap-6 sm:grid-cols-3">
+            <h2 id="robot-work" className="sr-only">{c.portfolio.heading}</h2>
+            <ul className="grid gap-6 sm:grid-cols-2">
               {c.portfolio.items.map((item) => (
                 <li key={item.title} className="rounded-card bg-black p-8 text-white">
-                  <p className="text-sm opacity-70">{item.client} · {item.year}</p>
-                  <h3 className="mt-4 text-[2.5rem] capitalize leading-[0.95] tracking-[-0.03em]">{item.title}</h3>
+                  <p className="text-sm opacity-70">{item.client} · Built in {item.days} days</p>
+                  <h3 className="mt-4 text-[2.5rem] leading-[0.95] tracking-[-0.03em]">{item.title}</h3>
                   <p className="mt-3 text-sm opacity-80">{item.discipline}</p>
+                  <a href={item.href} className="mt-6 inline-block text-sm underline underline-offset-4">Visit site</a>
                 </li>
               ))}
             </ul>
@@ -122,7 +141,7 @@ export const RobotHome = () => {
               <span className="opacity-40">{c.cta.headingFaded}</span>
             </h2>
             <p className="mt-6 max-w-md text-lg opacity-80">{c.cta.sub}</p>
-            <a href={c.cta.href} className="mt-8 inline-flex rounded-btn bg-white px-8 py-3.5 text-[17px] font-medium text-black">{c.cta.button}</a>
+            <Link href={c.cta.href} className="mt-8 inline-flex rounded-btn bg-white px-8 py-3.5 text-[17px] font-medium text-black">{c.cta.button}</Link>
           </section>
         </div>
         </div>

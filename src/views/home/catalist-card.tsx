@@ -1,40 +1,40 @@
 import Image from "next/image";
-import type { CatalistContent } from "@/data/mocks/home";
+import type { CatalistContent } from "@/data/content/home";
 
 export interface CatalistCardProps {
   variant: "dark" | "light";
   content: CatalistContent;
-  bg: string;
 }
 
-const Logo = () => (
+/** The product's monogram on a white tile (first letter of its domain). */
+const Logo = ({ url }: { url: string }) => (
   <span
     aria-hidden="true"
-    className="flex size-[3.4vmin] shrink-0 items-center justify-center rounded-[0.9vmin] bg-white text-ink"
+    className="flex size-[3.4vmin] shrink-0 items-center justify-center rounded-[0.9vmin] bg-white text-[1.9vmin] font-bold uppercase leading-none text-ink"
   >
-    {/* Brand sparkle (four-point star), echoing the site star logo. */}
-    <svg viewBox="0 0 24 24" className="size-[2.2vmin]" fill="currentColor" aria-hidden="true">
-      <path d="M12 2 L13.9 10.1 L22 12 L13.9 13.9 L12 22 L10.1 13.9 L2 12 L10.1 10.1 Z" />
-    </svg>
+    {url.charAt(0)}
   </span>
 );
 
 /**
- * "Catalist" product UI mockup — carousel cards 2 (dark) and 3 (light). The
- * outer sizing/transform is applied by the stage; this renders the full-bleed
- * background image and the overlaid mock chrome.
+ * Product card — carousel cards 2 (dark: ApplyWise) and 3 (light: Outfittr).
+ * The outer sizing/transform is applied by the stage; this renders the
+ * full-bleed product screenshot and the overlaid UI chrome. (The component
+ * keeps its template name, "Catalist", to stay greppable against the vault.)
  */
-export const CatalistCard = ({ variant, content, bg }: CatalistCardProps) => {
+export const CatalistCard = ({ variant, content }: CatalistCardProps) => {
   const dark = variant === "dark";
   const ink = dark ? "text-cc-dark-ink" : "text-cc-light-ink";
 
   return (
     <div className={`relative size-full overflow-hidden rounded-card ${ink}`}>
-      <Image src={bg} alt="" fill sizes="42vmin" className="object-cover" />
+      <Image src={content.image} alt="" fill sizes="42vmin" className="object-cover object-top" />
+      {/* Scrim so the overlaid chrome reads on any screenshot. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/45 via-black/10 to-black/70" />
 
       <div className="absolute inset-0 flex flex-col p-[3.2vmin] font-sans">
         <div className="flex items-center justify-between">
-          <Logo />
+          <Logo url={content.url} />
           <span className="text-[1.5vmin] tracking-[0.02em] opacity-85">
             {content.url}
           </span>

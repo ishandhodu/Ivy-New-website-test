@@ -1,6 +1,8 @@
 "use client";
 
-// The four R3F scenes as lazy chunks, mounted one at a time.
+// The R3F scenes as lazy chunks, mounted one at a time. The first five are the
+// home showreel's; the sub-page scenes (GetLayers ports) mount immediately —
+// each sub-page has one scene above the fold.
 //
 // They were static imports, which put three.js + fiber + drei (~700 KB) in the
 // page's main chunk to parse and evaluate at hydration — while the stage that
@@ -39,8 +41,20 @@ const HeroGradientScene = lazy(() => import("./hero-gradient").then((m) => m.Her
 const FlameBackgroundScene = lazy(() => import("./flame-background").then((m) => m.FlameBackground));
 const ParticleSphereScene = lazy(() => import("./particle-sphere").then((m) => m.ParticleSphere));
 const TargetStarScene = lazy(() => import("./target-star").then((m) => m.TargetStar));
+const GlassLeafScene = lazy(() => import("./glass-leaf").then((m) => m.GlassLeaf));
 
 export const HeroGradient = staggered<ComponentProps<typeof HeroGradientScene>>(HeroGradientScene, 0);
-export const FlameBackground = staggered<ComponentProps<typeof FlameBackgroundScene>>(FlameBackgroundScene, 1);
-export const ParticleSphere = staggered<ComponentProps<typeof ParticleSphereScene>>(ParticleSphereScene, 2);
-export const TargetStar = staggered<ComponentProps<typeof TargetStarScene>>(TargetStarScene, 3);
+// The hero's glass leaf is on the first screen too, but under the loader — a
+// breath after the gradient so the two contexts never compile in one commit.
+export const GlassLeaf = staggered<ComponentProps<typeof GlassLeafScene>>(GlassLeafScene, 1);
+export const FlameBackground = staggered<ComponentProps<typeof FlameBackgroundScene>>(FlameBackgroundScene, 2);
+export const ParticleSphere = staggered<ComponentProps<typeof ParticleSphereScene>>(ParticleSphereScene, 3);
+export const TargetStar = staggered<ComponentProps<typeof TargetStarScene>>(TargetStarScene, 4);
+
+const SpiralNetworkScene = lazy(() => import("./spiral-network").then((m) => m.SpiralNetwork));
+const PixelGlassScene = lazy(() => import("./pixel-glass").then((m) => m.PixelGlass));
+const DemiluneGradientScene = lazy(() => import("./demilune-gradient").then((m) => m.DemiluneGradient));
+
+export const SpiralNetwork = staggered<ComponentProps<typeof SpiralNetworkScene>>(SpiralNetworkScene, 0);
+export const PixelGlass = staggered<ComponentProps<typeof PixelGlassScene>>(PixelGlassScene, 0);
+export const DemiluneGradient = staggered<ComponentProps<typeof DemiluneGradientScene>>(DemiluneGradientScene, 0);

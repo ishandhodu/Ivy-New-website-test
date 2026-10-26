@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Routing
@@ -27,15 +27,24 @@ export default function Home() {
 
 All layout and UI logic lives in `src/views/home.tsx` (`HomeView`). The view is
 a **Server Component**; isolate any client-only animation in a leaf component —
-see [[component-conventions]] hard rule #6. `HomeView` currently ships **empty**:
-if the project is empty and no other instructions are provided, start developing
-here on route `/` (see [[ai-agent-guide]] / [[new-page]]).
+see [[component-conventions]] hard rule #6.
 
 ## Current routes
 
 | Route | File | View |
 |-------|------|------|
-| `/` | `src/app/page.tsx` | `views/home.tsx` → `HomeView` |
+| `/` | `src/app/page.tsx` | `views/home.tsx` → `HomeView` (the Ivy Devs showreel — [[home-page]]) |
+| `/robot-view` | `src/app/robot-view/page.tsx` | `HomeView robot` — what crawlers get for `/` (rewritten by `src/proxy.ts`) |
+| `/work` | `src/app/work/page.tsx` | `views/work.tsx` → `WorkView` ([[work-page]]) |
+| `/services` | `src/app/services/page.tsx` | `views/services.tsx` → `ServicesView` ([[services-page]]) |
+| `/contact` | `src/app/contact/page.tsx` | `views/contact.tsx` → `ContactView` ([[contact-page]]) |
+| `/privacy-policy` | `src/app/privacy-policy/page.tsx` | `views/legal` → `PrivacyPolicyView` |
+| `POST /api/contact` | `src/app/api/contact/route.ts` | Route Handler — contact form → Supabase + Discord ([[api-architecture]]) |
+
+Every route except `/` renders inside `layouts/sub-page-layout.tsx`
+(`SubPageLayout`: `LoaderRelease` + the shared `SiteHeader` + `<main>` +
+`SiteFooter`). Per-page metadata comes from `generateMetadata({ title, url })`
+— the root template appends " — Ivy Devs".
 
 ## Special files
 

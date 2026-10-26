@@ -30,7 +30,10 @@ export interface SphereCardProps {
   headingBottom: string[];
   /** Supporting paragraphs shown in the open sphere scene. */
   body: string[];
-  star: string;
+  /** Solid brand silhouette — the reveal mask the black panel grows through. */
+  mask: string;
+  /** Brand mark with its veins cut out — the white logo inside the scene. */
+  logo: string;
   /** Carousel-face chrome shown while this is a carousel slot. */
   cardLabel: string;
   cardUrl: string;
@@ -52,9 +55,9 @@ const SphereCanvas = memo(({ p }: { p: SpringValue<number> }) => {
 SphereCanvas.displayName = "SphereCanvas";
 
 /**
- * Carousel slot 4 — the "Beyond all limits" sphere scene. A star-masked black
- * panel (300vw) grows to fill the screen, revealing the particle sphere and a
- * white star logo. Block headings rise into focus on scroll. The panel +
+ * Carousel slot 4 — the "Software with a pulse" sphere scene. A leaf-masked
+ * black panel grows to fill the screen, revealing the particle sphere and a
+ * white ivy-leaf logo. Block headings rise into focus on scroll. The panel +
  * inner-scene counter-scales keep the masked content optically stable; both
  * depend on the live `vmin`, so they read window size.
  */
@@ -66,7 +69,8 @@ export const SphereCard = memo(({
   headingTop,
   headingBottom,
   body,
-  star,
+  mask,
+  logo,
   cardLabel,
   cardUrl,
   cardHeading,
@@ -79,14 +83,17 @@ export const SphereCard = memo(({
   useEffect(() => setMounted(true), []);
   const vmin = mounted ? Math.min(width || 1, height || 1) / 100 : 0;
 
-  const maskStyle = {
-    WebkitMaskImage: `url(${star})`,
-    maskImage: `url(${star})`,
-    WebkitMaskRepeat: "no-repeat",
-    maskRepeat: "no-repeat",
-    WebkitMaskPosition: "center",
-    maskPosition: "center",
-  } as const;
+  const maskFor = (src: string) =>
+    ({
+      WebkitMaskImage: `url(${src})`,
+      maskImage: `url(${src})`,
+      WebkitMaskRepeat: "no-repeat",
+      maskRepeat: "no-repeat",
+      WebkitMaskPosition: "center",
+      maskPosition: "center",
+    }) as const;
+  const panelMask = maskFor(mask);
+  const logoMask = maskFor(logo);
 
   // Block heading is one shared stagger across all three lines (Beyond/all/limits).
   const topLen = [...headingTop].filter((c) => c !== " ").length;
@@ -99,8 +106,8 @@ export const SphereCard = memo(({
     <div className="size-full">
       {/* Carousel-face: violet mesh gradient + product chrome (top label + url,
           bottom heading), like cards 2/3. Clipped to the card; sits BEHIND the
-          star mask + logo, so it shows while card 4 is a carousel slot and is
-          covered by the black mask as the sphere opens. The central star is the
+          leaf mask + logo, so it shows while card 4 is a carousel slot and is
+          covered by the black mask as the sphere opens. The central leaf is the
           masked panel's logo and is untouched here. */}
       <div
         aria-hidden="true"
@@ -120,14 +127,14 @@ export const SphereCard = memo(({
         </div>
       </div>
 
-      {/* The star mask reveals this BLACK panel: it is the dark backdrop under
+      {/* The leaf mask reveals this BLACK panel: it is the dark backdrop under
           the sphere and it covers the green card-4 face behind it. The corner
-          aurora (pinned, behind the sticky stage) shows through the star's
+          aurora (pinned, behind the sticky stage) shows through the leaf's
           concave corners during the reveal. */}
       <animated.div
         className="absolute left-1/2 top-1/2 bg-black"
         style={{
-          ...maskStyle,
+          ...panelMask,
           width: p.to(blackPanelWidth),
           height: p.to(blackPanelHeight),
           WebkitMaskSize: p.to(starMaskSize),
@@ -143,7 +150,7 @@ export const SphereCard = memo(({
             ),
           }}
         >
-          {/* Sphere shell: shrinks (sphereScale) as it collapses while the star
+          {/* Sphere shell: shrinks (sphereScale) as it collapses while the leaf
               logo grows; particles also scatter (sphereDisperse) into the
               portfolio transition. */}
           <animated.div
@@ -159,7 +166,7 @@ export const SphereCard = memo(({
             aria-hidden="true"
             className="absolute left-1/2 top-1/2 z-[3] h-[12vh] w-[12vh] bg-white"
             style={{
-              ...maskStyle,
+              ...logoMask,
               WebkitMaskSize: "contain",
               maskSize: "contain",
               transform: p.to(sphereLogoTransform),

@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Catalog — Hooks
@@ -34,7 +34,10 @@ components — don't call them directly unless extending the engine.
 |------|------|------|
 | `useWindowWidth` / `useWindowHeight` / `useWindowSize` | `use-window-size.ts` | SSR-safe window dimensions — all three share **one** debounced (300 ms) `resize` listener via a `useSyncExternalStore` store |
 | `useShowreelLayout` | `use-showreel-layout.ts` | SSR-safe Showreel responsive layout signal — buckets by orientation + width (`mobile`/`tablet`/`desktop`), returns `{ layout, geo }` (the `GEO` set from `utils/showreel/geometry.ts`) and writes the `--sr-*` CSS vars onto the document root. Shared debounced `useSyncExternalStore` store like `useWindowSize`. Call from one consumer (the stage); everything else inherits the vars. See [[home-page]], ADR-0024 |
+| `useMediaQuery` | `use-media-query.ts` | Live `matchMedia(query).matches` via `useSyncExternalStore`; `false` on the server and the hydrating render — so markup must be right for `false` (style the other case with CSS breakpoints) and the hook only decides what JS mounts. Used by the `/services` showcase (`(min-width: 64rem)` = pinned stage). |
 | `useAdaptiveGrid` | `use-adaptive-grid.ts` | Scales the root `<html>` font-size up while the viewport exceeds `baseWidth` — powers `<AdaptiveGrid>`, see [[components/common]] |
+
+| `useTour` / `updateTourHandoff` | `use-tour.ts` | Zustand flag `handoff` (the visitor reached the final block), written from the stage's scroll frame, committed only on a flip; only `TourHandoff` reads it. Same shape as `use-scene-visibility.ts`. See [[home-page]] |
 
 > [!note] Shared render loop
 > Loop-based hooks (`useLoop`, `useResizeLoop`, `useLoopInView`, the trigger

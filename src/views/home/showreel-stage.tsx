@@ -2,6 +2,7 @@
 
 import { animated, useSpring } from "@react-spring/web";
 import { getImageProps } from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShowreelLayout } from "@/hooks/use-showreel-layout";
 import { ProgressTrigger } from "@/components/animation/springs/progress-trigger";
@@ -13,7 +14,10 @@ import { SphereCard } from "@/views/home/sphere-card";
 import { Marquee } from "@/views/home/marquee";
 import { Portfolio } from "@/views/home/portfolio";
 import { CtaBlock } from "@/views/home/cta-block";
-import type { ShowreelContent } from "@/data/mocks/home";
+import { TourHello } from "@/views/home/tour-hello";
+import { TourHandoff } from "@/views/home/tour-handoff";
+import { updateTourHandoff } from "@/hooks/use-tour";
+import type { ShowreelContent } from "@/data/content/home";
 import {
   GRID_ITEMS,
   card1Width,
@@ -39,8 +43,6 @@ import {
   stageBackdropOpacity,
 } from "@/utils/showreel/timeline";
 
-const A = "/assets/showreel";
-
 export interface ShowreelStageProps {
   content: ShowreelContent;
 }
@@ -50,7 +52,7 @@ export interface ShowreelStageProps {
  * `ProgressTrigger` off the tall track; every scene reads `p.to(selector)` from
  * the timeline. A sticky stage pins the 3D scene while the track scrolls:
  * hero → 4-card carousel (cosine z-sorted) → particle sphere → portfolio →
- * camera-flight through a parallax grid to the chrome-star target.
+ * camera-flight through a parallax grid (the build archive) to the chrome leaf.
  */
 // Each canvas reads its own flag, so a flip re-renders this wrapper, not the stage.
 const AuroraCanvas = () => <FlameBackground className="absolute inset-0" active={useSceneFlag("aurora")} />;
@@ -122,6 +124,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
   // tiles instead pinned each to a persistent GPU layer that the camera flight
   // scales to many screens wide — 14 enormous layers re-compositing on scroll-back
   // = severe lag. Plain tiles + the synced rAF render smoothly without the cost.
+  const { gridImages } = content;
   const gridTiles = useMemo(
     () =>
       GRID_ITEMS.map((item, i) => (
@@ -132,20 +135,21 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           style={{
             width: item.w,
             height: item.h,
-            // The optimizer's WebP (w=1080) rather than the raw PNG: the nine
-            // sources are 0.4–3.2 MB each — 11 MB, the page's whole weight.
+            // The optimizer's WebP (w=1080) rather than the raw file: the
+            // original nine sources were 0.4–3.2 MB each — 11 MB, the page's
+            // whole weight.
             // Still a `background-image`, NOT an `<Image fill>` inside the
             // tile: an <img> layer under a rounded, 3D-transformed clip needs
             // a mask per tile, and fourteen of them ran the phone at 30 fps
             // (50 % dropped frames, measured 2026-09-30).
-            backgroundImage: `url(${getImageProps({ src: item.image, alt: "", width: 1080, height: 1080 }).props.src})`,
+            backgroundImage: `url(${getImageProps({ src: gridImages[i % gridImages.length], alt: "", width: 1080, height: 1080 }).props.src})`,
             transform: gridItemTransform(item),
             borderRadius: gridItemRadius(item),
             opacity: s.gridOpacity,
           }}
         />
       )),
-    [s.gridOpacity],
+    [s.gridOpacity, gridImages],
   );
 
   // Which scenes are on-screen lives in `useSceneVisibility` now: each flag
@@ -220,11 +224,11 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                     lines={content.hero.lines}
                     templatesTitle={content.hero.templatesTitle}
                     bottomBlock={content.hero.bottomBlock}
-                    images={{ stone: `${A}/stone.jpg`, rotated: `${A}/hero-image-2.png` }}
+                    images={content.hero.images}
                   />
                 </animated.div>
 
-                {/* Card 2 — Catalist (dark) */}
+                {/* Card 2 — product card (dark): ApplyWise */}
                 <animated.div
                   className="absolute h-[var(--sr-card-h)] w-[var(--sr-card-w)]"
                   style={{
@@ -233,10 +237,10 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                     opacity: s.card1Opacity,
                   }}
                 >
-                  <CatalistCard variant="dark" content={content.catalistDark} bg={`${A}/card-2.jpg`} />
+                  <CatalistCard variant="dark" content={content.catalistDark} />
                 </animated.div>
 
-                {/* Card 3 — Catalist (light) */}
+                {/* Card 3 — product card (light): Outfittr */}
                 <animated.div
                   className="absolute h-[var(--sr-card-h)] w-[var(--sr-card-w)]"
                   style={{
@@ -245,7 +249,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                     opacity: s.card1Opacity,
                   }}
                 >
-                  <CatalistCard variant="light" content={content.catalistLight} bg={`${A}/card-3.jpg`} />
+                  <CatalistCard variant="light" content={content.catalistLight} />
                 </animated.div>
 
                 {/* Card 4 — sphere. The SphereCard renders the violet card face
@@ -265,7 +269,8 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                     headingTop={content.sphere.headingTop}
                     headingBottom={content.sphere.headingBottom}
                     body={content.sphere.body}
-                    star={`${A}/star.svg`}
+                    mask={content.mask}
+                    logo={content.logo}
                     cardLabel={content.sphere.cardLabel}
                     cardUrl={content.sphere.cardUrl}
                     cardHeading={content.sphere.cardHeading}
@@ -278,7 +283,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
                   the carousel's rotateY/flyback — the camera flight reads true. */}
               {gridTiles}
 
-              {/* Target block — the chrome star we fly into. */}
+              {/* Target block — the chrome leaf we fly into. */}
               <animated.div
                 className="absolute left-1/2 top-1/2 z-[-1] h-screen w-screen overflow-hidden bg-ink"
                 style={{
@@ -324,19 +329,25 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
               transform: s.ctaTranslate,
             }}
           >
-            <a
+            <Link
               href={content.carouselCta.href}
               className="pointer-events-auto inline-flex items-center justify-center rounded-btn bg-ink px-[4.2vmin] py-[2vmin] text-[2.1vmin] leading-none text-paper"
             >
-              {content.carouselCta.button}
-            </a>
+              {content.carouselCta.label}
+            </Link>
           </animated.div>
         </div>
       </div>
 
       {/* Fixed portfolio section (driven by the same spring). `active` gates the
           heavy video loading to the portfolio's scroll range. */}
-      <Portfolio p={p} items={content.portfolio.items} />
+      <Portfolio p={p} heading={content.portfolio.heading} items={content.portfolio.items} />
+
+      {/* First-visit tour: a hello note on arrival, then arrows up to the nav at
+          the final block. Fixed overlays at the root — outside the 3D-transformed
+          stage, so `fixed` is relative to the viewport. */}
+      <TourHello p={p} note={content.tour.hello} />
+      <TourHandoff copy={content.tour.handoff} />
 
       {/* Single scroll driver. `frameInterval={0}` updates progress EVERY frame
           so it tracks the scroll 1:1 — the default 10ms throttle drops to ~60fps
@@ -352,6 +363,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
         onChange={({ progress }) => {
           api.start({ p: progress, immediate: true });
           updateSceneVisibility(progress);
+          updateTourHandoff(progress);
         }}
       />
     </>

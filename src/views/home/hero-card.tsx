@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { memo, useEffect } from "react";
 import { animated, useSpring, to, type SpringValue } from "@react-spring/web";
-import { HeroGradient } from "@/components/3d/lazy";
+import { GlassLeaf, HeroGradient } from "@/components/3d/lazy";
+import { PillLink } from "@/components/ui/pill-link";
+import type { ShowreelContent } from "@/data/content/home";
 import { useSceneFlag } from "@/hooks/use-scene-visibility";
 import { ScrollLetters } from "@/views/home/scroll-letters";
 import {
@@ -30,17 +32,29 @@ const HeroCanvas = () => (
   <HeroGradient className="absolute inset-0 z-[1]" active={useSceneFlag("hero")} bufferSize={HERO_BUFFER} />
 );
 
+/**
+ * The glass ivy leaf in the image card (it replaced the stone still). Its own
+ * subscriber to the `hero` flag, like the gradient. The canvas is held at a
+ * FIXED size — the larger of the card's rest and flipped boxes — and centred,
+ * so the card's scroll-scrubbed resize only crops it; a canvas that followed
+ * the card would re-allocate its buffers every frame of the flip.
+ */
+const HeroLeaf = () => (
+  <GlassLeaf
+    className="absolute left-1/2 top-1/2 h-[max(62vh,46vmin)] w-[max(min(90vw,46vh),66vmin)] -translate-x-1/2 -translate-y-1/2"
+    active={useSceneFlag("hero")}
+  />
+);
+
+type HeroContent = ShowreelContent["hero"];
+
 export interface HeroCardProps {
   p: SpringValue<number>;
-  lines: string[];
-  templatesTitle: string;
-  images: { stone: string; rotated: string };
-  bottomBlock?: {
-    leftText: string;
-    rightText: string;
-    avatars: string[];
-  };
-  /** Whether the hero is on-screen — gates the shader render loop. */
+  lines: HeroContent["lines"];
+  templatesTitle: HeroContent["templatesTitle"];
+  /** `front`: the image card's still (the glass leaf's poster); `rotated`: its face once flipped into the carousel. */
+  images: HeroContent["images"];
+  bottomBlock?: HeroContent["bottomBlock"];
 }
 
 /**
@@ -92,7 +106,7 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
         </h1>
       </animated.header>
 
-      {/* "Browse our templates" — centred + counter-rotated so it reads upright
+      {/* "See what we've built" — centred + counter-rotated so it reads upright
           once the card flips 90°. Animates in late in phase 1. Sits ABOVE the
           image card (z-[7] > z-[6]) so it stays legible over the green carousel
           face; a drop shadow keeps it readable on the bright image. */}
@@ -121,7 +135,10 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
             className="absolute inset-0"
             style={{ transform: p.to((v) => `translateX(${heroSlidePan(v)}%)`) }}
           >
-            <Image src={images.stone} alt="" fill sizes="64vmin" className="object-cover" priority />
+            {/* A still of the leaf: the LCP image (preloaded by the view), shown
+                until the canvas draws its first frame over it. */}
+            <Image src={images.front} alt="" fill sizes="64vmin" className="object-cover" priority />
+            <HeroLeaf />
           </animated.div>
           <animated.div
             className="absolute left-full top-0 size-full overflow-hidden"
@@ -153,12 +170,16 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
               {bottomBlock.leftText}
             </p>
             <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
-              <button className="inline-flex items-center justify-center px-8 py-3.5 max-sm:px-5 max-sm:py-3 rounded-btn bg-white/10 backdrop-blur-md border border-white/20 transition-colors hover:bg-white/20 text-[17px] max-sm:text-[15px] leading-none">
-                See Pricing
-              </button>
-              <button className="inline-flex items-center justify-center px-8 py-3.5 max-sm:px-5 max-sm:py-3 rounded-btn bg-white text-black font-medium transition-colors hover:bg-white/90 text-[17px] max-sm:text-[15px] leading-none">
-                Start Journey
-              </button>
+              {bottomBlock.links.map((link) => (
+                <PillLink
+                  key={link.href}
+                  href={link.href}
+                  variant={link.variant}
+                  className={`px-8 py-3.5 text-[17px] max-sm:px-5 max-sm:py-3 max-sm:text-[15px] ${link.variant === "solid" ? "font-medium" : ""}`}
+                >
+                  {link.label}
+                </PillLink>
+              ))}
             </div>
           </div>
 
@@ -169,13 +190,20 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock }:
 
           <div className="flex justify-between items-end w-full max-sm:hidden">
             <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-full py-1.5 pl-2 pr-4 pointer-events-auto">
-              <div className="flex -space-x-2">
-                {bottomBlock.avatars.map((src, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={i} src={src} alt="" className="w-8 h-8 rounded-full border border-white/10 object-cover" />
+              {/* Initials chips — local, no third-party avatar service. */}
+              <ul className="flex -space-x-2">
+                {bottomBlock.avatars.map((a) => (
+                  <li
+                    key={a.initials}
+                    title={a.label}
+                    className="flex size-8 items-center justify-center rounded-full border border-white/20 bg-ink text-[11px] font-medium tracking-[0.04em] text-paper"
+                  >
+                    <span aria-hidden="true">{a.initials}</span>
+                    <span className="sr-only">{a.label}</span>
+                  </li>
                 ))}
-              </div>
-              <span className="text-[14px] font-medium opacity-90 pr-2">Trusted by 4000+ creatives</span>
+              </ul>
+              <span className="text-[14px] font-medium opacity-90 pr-2">{bottomBlock.trustLine}</span>
             </div>
             <p className="max-w-lg opacity-90 leading-relaxed text-right text-[15px] pointer-events-auto">
               {bottomBlock.rightText}

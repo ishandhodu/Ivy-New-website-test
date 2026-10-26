@@ -1,43 +1,122 @@
 import { z } from "zod";
 
+import { MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, PROJECT_TYPE_VALUES } from "@/data/content/contact";
 import { getServerEnv } from "@/env";
 import { ApiError, handle } from "@/lib/api";
 
 /**
- * Example `app/api` endpoint — a contact / lead submission.
+ * Contact form → Supabase + Discord.
  *
- * Demonstrates the convention: the handler owns the work — it validates input,
- * reads a secret env var, and calls an upstream service inline. Secrets are
- * safe here because `route.ts` is never bundled to the browser.
+ * 1. Validate (zod). A filled honeypot (`company`) is a bot: answer as if it
+ *    worked and drop it.
+ * 2. Insert into Supabase `ivdevs_contact_inquiries` over the REST API with the
+ *    anon key (RLS: anon may INSERT only) — no client library needed. This is
+ *    the source of truth; if it fails, the request fails.
+ * 3. Ping Discord (best-effort, bounded): a failure there never loses the lead.
+ *
+ * Secrets stay here — `route.ts` is never bundled to the browser.
  */
 
-// Request schema — kept in the route since it isn't shared. Lift to a shared
-// module only once another route needs it.
 const contactSchema = z.object({
-  name: z.string().min(1).max(100),
-  email: z.email(),
-  message: z.string().min(1).max(2000),
+  projectType: z.enum(PROJECT_TYPE_VALUES),
+  name: z.string().trim().min(1).max(120),
+  email: z.email().max(180),
+  message: z.string().trim().min(MESSAGE_MIN).max(MESSAGE_MAX),
+  /** Honeypot — hidden from people, filled in by naive bots. */
+  company: z.string().max(200).optional(),
 });
+
+type ContactInput = z.infer<typeof contactSchema>;
+
+/** Human-friendly reference shown on the success screen, e.g. `NOC-7F3K9Q`. */
+const makeRef = () => {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return `NOC-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+};
+
+const insertInquiry = async (input: ContactInput, ref: string) => {
+  const { SUPABASE_URL, SUPABASE_ANON_KEY } = getServerEnv();
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    if (process.env.NODE_ENV === "production") {
+      throw new ApiError(503, "not_configured", "The contact form is not configured yet.");
+    }
+    // Local dev without secrets: log instead, so the form is still testable.
+    console.log("[api/contact] (no Supabase configured) submission:", { ...input, ref });
+    return;
+  }
+  // A network-level failure (DNS, TLS, timeout) throws instead of returning a
+  // response — map it to the same 502 as an upstream error, not a 500.
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/ivdevs_contact_inquiries`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      apikey: SUPABASE_ANON_KEY,
+      authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      name: input.name,
+      email: input.email,
+      project_type: input.projectType,
+      message: input.message,
+      display_ref: ref,
+    }),
+    signal: AbortSignal.timeout(8000),
+  }).catch((error: unknown) => {
+    console.error("[api/contact] supabase unreachable:", error);
+    throw new ApiError(502, "upstream_unreachable", "We couldn't save your message.");
+  });
+  if (!res.ok) {
+    console.error("[api/contact] supabase insert failed:", res.status, await res.text().catch(() => ""));
+    throw new ApiError(502, "upstream_error", "We couldn't save your message.");
+  }
+};
+
+const notifyDiscord = async (input: ContactInput, ref: string) => {
+  const { DISCORD_WEBHOOK_URL } = getServerEnv();
+  if (!DISCORD_WEBHOOK_URL) return;
+  const label = PROJECT_TYPES.find((t) => t.value === input.projectType)?.label ?? input.projectType;
+  try {
+    const res = await fetch(DISCORD_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        username: "Ivy Devs — Inbox",
+        allowed_mentions: { parse: [] },
+        embeds: [
+          {
+            title: "New contact inquiry",
+            color: 0x9a73f0,
+            description: input.message.slice(0, 1800),
+            fields: [
+              { name: "Name", value: input.name.slice(0, 120), inline: true },
+              { name: "Email", value: input.email, inline: true },
+              { name: "Project type", value: label, inline: true },
+              { name: "Ref", value: ref, inline: true },
+            ],
+            footer: { text: "ivy-dev.com · contact form" },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) console.error("[api/contact] discord webhook failed:", res.status);
+  } catch (error) {
+    console.error("[api/contact] discord webhook error:", error);
+  }
+};
 
 export const POST = handle(async (req) => {
   const input = contactSchema.parse(await req.json());
+  const ref = makeRef();
 
-  const { CONTACT_ENDPOINT } = getServerEnv();
+  // Bots fill every field; people never see this one.
+  if (input.company) return { ref };
 
-  if (CONTACT_ENDPOINT) {
-    // Forward the lead to the configured upstream (CRM, webhook, …).
-    const upstream = await fetch(CONTACT_ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    if (!upstream.ok) {
-      throw new ApiError(502, "upstream_error", "Failed to deliver the message.");
-    }
-  } else {
-    // No upstream configured — log server-side so the starter runs as-is.
-    console.log("[api/contact] submission:", input);
-  }
+  await insertInquiry(input, ref);
+  await notifyDiscord(input, ref);
 
-  return { received: true };
+  return { ref };
 });

@@ -1,20 +1,15 @@
 "use client";
 
-import { useLayoutEffect } from "react";
-
 import { isRobotView } from "@/components/common/robot-view";
-import { useLoaderStore } from "@/hooks/use-loader";
+import { LoaderRelease, releaseLoader } from "@/components/common/loader-release";
 
-const release = () => useLoaderStore.setState({ ready: true, revealed: true });
 // At module evaluation, from the server's marker: the header's entrance spring
 // reads `revealed` on its first render.
-if (isRobotView()) release();
+if (isRobotView()) releaseLoader();
 
 /**
- * What the intro loader would have released. The robot form renders no
- * loader, and the header reveals itself only on `useLoaderStore.revealed`.
+ * What the intro loader would have released, for the robot form of `/`. The
+ * robot form renders no loader, and the header reveals itself only on
+ * `useLoaderStore.revealed`. Sub-pages use `LoaderRelease` directly.
  */
-export const RobotRelease = () => {
-  useLayoutEffect(release, []);
-  return null;
-};
+export const RobotRelease = LoaderRelease;

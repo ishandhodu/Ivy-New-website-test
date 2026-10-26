@@ -1,14 +1,13 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import { useMemo, useRef, useEffect, Suspense } from "react";
 import * as THREE from "three";
 
 import { FrameCap } from "./frame-cap";
+import { createLeafGeometry } from "./leaf-geometry";
 import { Prewarm } from "./prewarm";
 
-const MODEL_URL = "/assets/showreel/model.glb";
 const DEG = Math.PI / 180;
 const TWO_PI = Math.PI * 2;
 
@@ -62,40 +61,49 @@ function makeChromeEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   return env;
 }
 
-function StarModel() {
-  const { scene: gltfScene } = useGLTF(MODEL_URL, true) as unknown as {
-    scene: THREE.Group;
-  };
+/**
+ * The chrome Ivy leaf — an extruded, bevelled solid (`leaf-geometry.ts`, after
+ * the GetLayers SVG-to-3D recipe) in the template's polished-chrome material.
+ * Replaces the template's GLB star; same placement, environment and lights.
+ * It sways (Y, about ±35°) with a slow bob instead of spinning: a leaf spun in
+ * its own plane rolls upside down, and a full turntable shows it edge-on at
+ * the close final framing — the mark should always read as the mark.
+ */
+function LeafModel() {
   const modelGroupRef = useRef<THREE.Group>(null);
   const spin = useRef(0);
   const { gl, scene } = useThree();
 
-  // Normalized + chromed clone of the loaded GLB (ported from star.js loader callback).
-  const star = useMemo(() => {
-    const root = gltfScene.clone(true);
-    root.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (mesh.isMesh) {
-        // Polished chrome: full metal, near-mirror, neutral silver, no rainbow.
-        mesh.material = new THREE.MeshPhysicalMaterial({
-          color: 0xeef2f8,
-          metalness: 1.0,
-          roughness: 0.025,
-          envMapIntensity: 1.35,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.03,
-        });
-      }
+  const { geometry, materials } = useMemo(() => {
+    const geom = createLeafGeometry();
+    // Normalise into the frame the star occupied (largest side 2.4 units).
+    geom.computeBoundingBox();
+    const size = geom.boundingBox?.getSize(new THREE.Vector3()) ?? new THREE.Vector3(1, 1, 1);
+    const fit = 2.4 / Math.max(size.x, size.y, size.z);
+    geom.scale(fit, fit, fit);
+    // Polished chrome: full metal, near-mirror, neutral silver, no rainbow.
+    // Group 0 = caps, group 1 = bevel + walls (a touch rougher, like the tool's
+    // side material, so the rim catches the softboxes as a soft streak).
+    const caps = new THREE.MeshPhysicalMaterial({
+      color: 0xeef2f8,
+      metalness: 1.0,
+      roughness: 0.025,
+      envMapIntensity: 1.35,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
     });
-    // Center the model and normalize size into frame (base — scaled further by cfg).
-    const box = new THREE.Box3().setFromObject(root);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    root.position.sub(center);
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    root.scale.setScalar(2.4 / maxDim);
-    return root;
-  }, [gltfScene]);
+    const walls = caps.clone();
+    walls.roughness = 0.08;
+    return { geometry: geom, materials: [caps, walls] };
+  }, []);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      materials.forEach((m) => m.dispose());
+    },
+    [geometry, materials],
+  );
 
   // Procedural environment map as the source of chrome reflections.
   useEffect(() => {
@@ -107,19 +115,20 @@ function StarModel() {
     };
   }, [gl, scene]);
 
-  // Transform + auto-rotate (ported from cfg + animate() in star.js).
+  // Placement as the star had it; a slow sway (period ≈ 14 s) + bob.
   useFrame((_, delta) => {
     const group = modelGroupRef.current;
     if (!group) return;
-    spin.current -= delta * (TWO_PI / 12); // clockwise, one revolution / 12s
-    group.position.set(1.46, -0.43, -0.33);
-    group.scale.setScalar(1.74);
-    group.rotation.set(-44 * DEG, -44 * DEG, 0 * DEG + spin.current);
+    spin.current += Math.min(delta, 0.05) * (TWO_PI / 14);
+    const t = spin.current;
+    group.position.set(1.46, -0.43 + Math.sin(t * 0.8) * 0.04, -0.33);
+    group.scale.setScalar(1.5);
+    group.rotation.set(-10 * DEG + Math.sin(t * 0.6) * 4 * DEG, -22 * DEG + Math.sin(t) * 35 * DEG, -8 * DEG);
   });
 
   return (
     <group ref={modelGroupRef}>
-      <primitive object={star} />
+      <mesh geometry={geometry} material={materials} />
     </group>
   );
 }
@@ -229,7 +238,7 @@ function BackgroundGradient() {
 
   // Fullscreen triangle/quad rendered behind the model. The vertex shader ignores
   // the camera (clip-space positions), so this fills the viewport. renderOrder + depth
-  // flags keep it behind the star without writing depth.
+  // flags keep it behind the leaf without writing depth.
   return (
     <mesh frustumCulled={false} renderOrder={-1}>
       <planeGeometry args={[2, 2]} />
@@ -244,8 +253,6 @@ function BackgroundGradient() {
     </mesh>
   );
 }
-
-useGLTF.preload(MODEL_URL, true);
 
 export function TargetStar({
   className,
@@ -279,7 +286,7 @@ export function TargetStar({
         <directionalLight color={0xffffff} intensity={2.0} position={[2.5, 3.0, 4.0]} />
         <directionalLight color={0xcfe0ff} intensity={0.9} position={[-3.0, -1.5, 2.0]} />
         <Suspense fallback={null}>
-          <StarModel />
+          <LeafModel />
           <Prewarm />
         </Suspense>
       </Canvas>

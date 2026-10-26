@@ -1,15 +1,49 @@
 ---
 tags: [frontend, page, stable]
-updated: 2026-06-27
+updated: 2026-10-25
 ---
 
-# Home Page — Showreel ("Prompts that think ahead")
+# Home Page — Ivy Devs Showreel ("The internet is being rebuilt")
 
 The landing page on route `/`, a **1:1 rebuild** of a vanilla scroll-driven
 WebGL showreel on this starter's spring + R3F stack. `HomeView`
 (`src/views/home.tsx`) is a Server Component composing the fixed nav and the
 scroll stage; all motion/3D lives in client leaves. ADR: [[decisions-log]]
 ADR-0016. Replaces the former "Flourish with Laurin" page.
+
+## Ivy Devs rebrand (2026-10-25, ADR-0025)
+
+Same choreography, timeline and performance work; new content and mark.
+Content: `src/data/content/home.ts` (moved from `mocks/`, ADR-0028).
+
+| Piece | Now |
+|-------|-----|
+| Brand mark | The Ivy leaf (`lib/brand.ts`). `public/assets/brand/leaf.svg` (veins cut out) is the header logo and the sphere's white logo; `leaf-solid.svg` is the sphere's reveal **mask** (a vein cut-out would slice bands through the reveal). The **neon logo** (`NEON_LEAF` in `lib/brand.ts`: `logo-neon-leaf.png` + `logo-neon-wordmark.png`, and the traced outline `NEON_LEAF.path`) is the loader mark and the hero glass leaf's shape (ADR-0033). |
+| `IntroLoader` | The **neon logo switching on** (ADR-0033): the owner's logo, cropped into leaf + wordmark (`NEON_LEAF`, keyed to transparency), flickers on like a neon sign — leaf, then wordmark — over a green `--neon-glow` bloom. Plays only on a hard load of `/`: if the loader store is already `revealed` (a client-side return, or a visit from a sub-page via `LoaderRelease`) it skips straight to done. |
+| `SiteHeader` | Moved to `components/common/` (shared with sub-pages); `next/link`, `aria-current`, logo → `/`. Nav: Work · Services · Contact; CTA "Book a call" → `/contact`. |
+| `HeroCard` | "The internet is / being rebuilt."; rotated label "See what we've built"; buttons are real links from content (`bottomBlock.links` → `PillLink`); social proof = local initials chips + `trustLine` (pravatar removed). Images from `hero.images` (`front` = `glass-leaf.jpg`, a still of the glass leaf — the preloaded LCP and the robot form's image). |
+| `CatalistCard` | Product cards: Footy Up (dark — its site is dark) and Outfittr (light) — portrait captures of the live sites (`card-footyup.jpg`, `card-outfittr.jpg`, 1640×2420) under a scrim, monogram logo tile. Image path comes from content (`image`), not the stage. (ApplyWise was planned for the dark card; its site is offline — see [[work-page]].) |
+| `SphereCard` | "Software / with a / pulse" + the AI-agency body copy; props `mask` + `logo` replace `star`. |
+| Parallax grid | 14 project screenshots (`content.gridImages`, from `projects.ts`) — the camera flight flies through the archive. `GRID_ITEMS` is now geometry-only; the stage pairs tile `i` with `gridImages[i]`. Still optimizer WebP as `background-image`. |
+| `Portfolio` | The three live client builds (Footy Up, Eastwick, Outfittr) as recorded scroll-throughs of the live sites (1600×1000 H.264, ≤3 MB, ~10 s; capture scripts were one-off, kept out of the repo) (`portfolio-<slug>.mp4` + poster `.jpg`), tag line `client · discipline · Built in N days`, a "Visit site →" link, scrims, a visually hidden `<h2>`. `video` is optional (poster-only fallback). |
+| Target block | `TargetStar` now renders a **chrome extruded ivy leaf** (`components/3d/leaf-geometry.ts`, GetLayers SVG-to-3D geometry recipe) on a turntable, in the template's unchanged chrome material/env/lights. `model.glb` is gone. |
+| `CtaBlock` | "Ready to build / what comes next?" → `PillLink` to `/contact`. Carousel CTA "See all 20 builds" → `/work`. |
+| `RobotHome` | Mirrors all of the above as static sections (same copy, D-016). |
+
+## First-visit tour (2026-10-25, ADR-0030)
+
+The page ends on the CTA with no footer, so visitors read it as the end of the
+site and never find Work / Services / Contact. Two handwritten beats (Caveat,
+`font-hand`), copy in `homeContent.tour`, both fixed overlays at the stage root
+(outside the 3D transform):
+
+| Beat | Component | When |
+|------|-----------|------|
+| Hello | `views/home/tour-hello.tsx` | First visit only (`localStorage` `ivy-tour-hello-seen`; `?tour` forces it). ~1.1 s after the loader has lifted, only if the page is at the top. Fades via `tourHelloFade` (2x faster than `heroContentFade`) so it clears before the card turns. |
+| Handoff | `views/home/tour-handoff.tsx` | Every visit. `useTour().handoff` flips at `tourHandoff` (p7 >= 0.9); after 500 ms the note appears and `ScribbleArrow`s draw to each `[data-tour-target]` in the header (three links on desktop, the menu button on a phone). Scrolling up fades and unmounts it, so it redraws next time. |
+
+Robots never see it (the robot form renders `RobotHome`). Fades are drawn with
+`fadeMask`; landmarks are `aside`s named "Welcome note" / "Where to next".
 
 ## The model — one scroll, one spring
 
@@ -26,10 +60,10 @@ reproduced inside the timeline (`vScroll`, `gp`, phase progresses).
 
 | Component | Notes |
 |-----------|-------|
-| `IntroLoader` | **Immersive intro** (`views/home/intro-loader.tsx`, `z-200`). Minimal: just the chrome **star** centred, scaling in from blur (violet `--loader-glow` halo) and spinning, over a soft violet `--card-violet` bloom (opacity-only — the blur layer is rasterised once, not re-blurred each frame, so the exit stays smooth). No text. On the load window elapsing it flips `useLoaderStore.ready`, accelerates the star away and **lifts + cross-fades** the overlay out, then unmounts. Spring-only, freezes Lenis scroll, reduced-motion-aware. The exit's `onRest` flips a `revealed` flag; `SiteHeader` fades its nav in on that (self-contained spring) so the fade plays on the fully-revealed page. The **stage is not opacity-gated** — it renders at full opacity *under* the opaque loader so its WebGL scenes warm up (shaders compile, first frames draw) during the intro, and is simply **uncovered** as the loader lifts. Fading the stage in would re-composite the live WebGL surface every frame for ~900ms at the reveal (a visible hitch). The stage also **mounts client-only** (returns `null` until a `mounted` effect fires) to avoid react-spring SSR hydration mismatches — see ADR-0022. |
+| `IntroLoader` | **Immersive intro** (`views/home/intro-loader.tsx`, `z-200`). The neon logo switches on: the flicker (opacity steps on one `useSpringValue` per tube, duration configs) starts only once both logo images have loaded (`onLoad`, so a cold optimizer cache never flickers an empty frame), over a green bloom that follows the leaf (opacity-only — rasterised once). The curtain lifts after `minDuration` (2.6 s) **and** the flicker + a 450 ms lit beat, capped at 7 s; reduced motion: no flicker, ~0.7 s. No `loop` springs (the old turning leaf had one — it hung the page under `skipAnimation`). Once ready it flips `useLoaderStore.ready`, accelerates the star away and **lifts + cross-fades** the overlay out, then unmounts. Spring-only, freezes Lenis scroll, reduced-motion-aware. The exit's `onRest` flips a `revealed` flag; `SiteHeader` fades its nav in on that (self-contained spring) so the fade plays on the fully-revealed page. The **stage is not opacity-gated** — it renders at full opacity *under* the opaque loader so its WebGL scenes warm up (shaders compile, first frames draw) during the intro, and is simply **uncovered** as the loader lifts. Fading the stage in would re-composite the live WebGL surface every frame for ~900ms at the reveal (a visible hitch). The stage also **mounts client-only** (returns `null` until a `mounted` effect fires) to avoid react-spring SSR hydration mismatches — see ADR-0022. |
 | `SiteHeader` | Fixed, opaque **segmented** bar (8px, no shadow). Each item is its own tile 1px from the bar edges/neighbours (base shows as hairlines): square logo tile (slightly darker), **equal-width** link tiles, black **CTA** on the right (`home.ts` `headerCta`). Logo spins 90° on `Hover`; links fade on `Hover` (no CSS transitions). Click-through header, interactive bar. **Self-reveals** its `<nav>` bar (opacity + small `translateY`) once `useLoaderStore.revealed` flips — the fade is on the normal-flow nav, **not** a wrapper around the fixed `<header>` (which would snap, not animate). **Responsive:** the full link row shows from `sm` up; on phones the links collapse behind a menu toggle into a spring-animated dropdown beneath the bar (logo + CTA stay in the bar) so the segmented bar never overflows (ADR-0024). |
 | `ShowreelStage` | **The orchestrator.** Owns `p` + the `ProgressTrigger`. Renders the fixed **pinned corner aurora** overlay (`FlameBackground`, alpha, `z-30`; ADR-0018), the sticky scene (`[perspective:1500px]` → `camera-rig` → `carousel` of 4 cards, cosine **z-sorted**), the white→dark backdrop, the marquee, a **carousel CTA** button pinned under the cards (sibling overlay of the 3D scene; appears the instant the hero card snaps vertical via `carouselCtaReveal`, sits `bottom-[2vmin]` to mirror the header offset; content `home.ts` `carouselCta`), the parallax grid, the target block, and the fixed `Portfolio`. |
-| `HeroCard` | Carousel slot 1. `HeroGradient` shader bg (cursor parallax; tuned for perf — `dpr={1}` + `frameloop="demand"` ~36fps, see [[tech-stack]]); top-left headline sized to the marquee that descends + blurs out on scroll (`ScrollLetters`); a paired image card that **floats over the headline** (`z-[6]`, `[perspective]`) with a **cursor-driven 3D tilt** (`useSpring` + window `pointermove`, faded by `heroTiltFade`) and pans + grows to fully cover the card; rotated "Browse our templates" label (`z-[7]`, **above** the image so it reads over the carousel face). Front face = `stone.jpg` (full colour); the flipped/carousel face = `hero-image-2.png` (green). The headline + bottom content block fade out on scroll via `heroContentFade` (opacity only, absolutely positioned → no layout shift). |
+| `HeroCard` | Carousel slot 1. `HeroGradient` shader bg (cursor parallax; tuned for perf — `dpr={1}` + `frameloop="demand"` ~36fps, see [[tech-stack]]); top-left headline sized to the marquee that descends + blurs out on scroll (`ScrollLetters`); a paired image card that **floats over the headline** (`z-[6]`, `[perspective]`) with a **cursor-driven 3D tilt** (`useSpring` + window `pointermove`, faded by `heroTiltFade`) and pans + grows to fully cover the card; rotated "Browse our templates" label (`z-[7]`, **above** the image so it reads over the carousel face). Front face = the **glass ivy leaf** (`GlassLeaf`, ADR-0033) over its poster `glass-leaf.jpg`; the canvas is held at a fixed size (the larger of the card's rest and flipped boxes) so the scrubbed resize only crops it. The flipped/carousel face = `hero-image-2.png` (green). The headline + bottom content block fade out on scroll via `heroContentFade` (opacity only, absolutely positioned → no layout shift). |
 | `CatalistCard` | Slots 2 (dark) & 3 (light) — the "Catalist" product UI mockups, full-bleed image + overlaid chrome. Logo chip = a **white tile with a brand sparkle icon** (no glow). The light card's copy is light (`text-paper`/`text-white`) so it reads on the dark lower half. |
 | `SphereCard` | Slot 4. Carousel face = **violet** mesh gradient (`--card-violet`) + product chrome (pill + url + heading, like cards 2/3). A star-masked **black** panel (`300vw`) grows `8→1508vmin`, revealing `ParticleSphere` (boosted bloom, DPR `[2,3]` so the CSS-upscaled scene stays crisp) + a white star logo on black (the panel covers the violet face as it opens); supporting copy (`sphere.body`) fades in bottom-left; the violet corner aurora glows around it. Once open, the sphere **grows** (`sphereScale`) while the **logo shrinks** (`sphereCollapse`); then the particles softly **dissolve** (`sphereDisperse` → `uDisperse`, a live getter so it reassembles on scroll-back) into the portfolio handoff. Block heading rises into focus. Panel + inner-scene **counter-scales** keep the masked content optically stable. |
 | `Marquee` | Seamless services strip — content rendered twice, translated 0→-50% on an infinite **react-spring loop** (replaces the source CSS `@keyframes`). |

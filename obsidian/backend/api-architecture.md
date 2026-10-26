@@ -1,6 +1,6 @@
 ---
 tags: [backend, api, stable]
-updated: 2026-05-22
+updated: 2026-10-25
 ---
 
 # API Architecture
@@ -89,3 +89,19 @@ Server Components instead (no client request at all).
 ## Related
 
 [[backend/README]] · [[environment-variables]] · [[routing]] · [[data-flow]] · [[tech-stack]]
+
+## Current endpoints
+
+| Endpoint | Does | Secrets |
+|----------|------|---------|
+| `POST /api/contact` | Validates the contact form (zod: `projectType` enum from `data/content/contact.ts`, `name`, `email`, `message` 10–600, honeypot `company`), inserts into Supabase `ivdevs_contact_inquiries` over REST, then posts a Discord embed best-effort. Returns `{ data: { ref } }` (`NOC-XXXXXX`). A filled honeypot gets the same success reply and is dropped. | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DISCORD_WEBHOOK_URL` |
+
+The client side is `views/contact/contact-form.tsx`, calling it through
+`apiFetch` (`src/lib/api-client.ts`). ADR: [[decisions-log]] ADR-0027.
+
+> [!warning] Supabase status (2026-10-25)
+> The project in the old ivy-dev.com `supabase-config.js` no longer resolves
+> (NXDOMAIN). Create a new Supabase project, run
+> `supabase/migrations/0001_ivdevs_contact_inquiries.sql` (table + check
+> constraints + anon-INSERT-only RLS), then set `SUPABASE_URL` /
+> `SUPABASE_ANON_KEY`. Network failures map to a 502 `upstream_unreachable`.

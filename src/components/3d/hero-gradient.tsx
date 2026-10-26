@@ -71,12 +71,12 @@ const fragmentShader = /* glsl */ `
             float infl = exp(-distance(st, mouse) * 1.8);
             uv += (st - mouse) * infl * 0.22;
 
-            // Палитра Superconscious: чёрный → индиго → электрический фиолет → лавандовый глоу
-            vec3 night    = vec3(0.020, 0.015, 0.045); // почти чёрный с фиолетовым подтоном
-            vec3 indigo   = vec3(0.10,  0.08,  0.32);  // глубокий индиго
-            vec3 violet   = vec3(0.34,  0.14,  0.72);  // насыщенный фиолет
-            vec3 electric = vec3(0.52,  0.24,  0.92);  // электрический пурпур
-            vec3 glow     = vec3(0.82,  0.72,  0.99);  // яркий лавандово-белый хотспот
+            // Palette: black → indigo → electric violet → lavender glow
+            vec3 night    = vec3(0.020, 0.015, 0.045); // near-black with a violet cast
+            vec3 indigo   = vec3(0.10,  0.08,  0.32);  // deep indigo
+            vec3 violet   = vec3(0.34,  0.14,  0.72);  // saturated violet
+            vec3 electric = vec3(0.52,  0.24,  0.92);  // electric purple
+            vec3 glow     = vec3(0.82,  0.72,  0.99);  // bright lavender-white hotspot
 
             vec3 acc = vec3(0.0);
             float wsum = 0.0;

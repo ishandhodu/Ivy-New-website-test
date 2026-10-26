@@ -1,6 +1,6 @@
 ---
 tags: [frontend, animation, stable, do-not-modify]
-updated: 2026-05-21
+updated: 2026-10-25
 ---
 
 # Animation System
@@ -128,3 +128,21 @@ The components are built on `src/hooks/animation/` — also `#do-not-modify`. Se
 ## Related
 
 [[text-engine]] · [[components/animation-springs]] · [[data-flow]] · [[new-page]]
+
+## Known gotchas (found 2026-10-25)
+
+- **Function-form springs re-apply their initial values on re-render.** In this
+  react-spring v10 build, `useSpring(() => …)` / `useSprings(n, fn)` driven by
+  `api.start` snap back to their `from` whenever the component re-renders. If a
+  component re-renders while animating (resize, state), drive standalone
+  `SpringValue`s created once in `useMemo` (stop them on unmount), or use the
+  object form whose target is recomputed each render. `/services` Colonnade and
+  Cards Almanac (`views/services/`) do the former.
+- **`enter` (and the other transition keys) are reserved in spring props.**
+  `useSpring({ enter: 1 })` returns no `enter` value (TS: "property does not
+  exist on type {}"). Name the animated value something else (`rise`).
+- **R3F copies a `uniforms` object passed as a JSX prop.** `<shaderMaterial
+  uniforms={u} />` gives the material its own copy, so per-frame writes to `u`
+  never reach the GPU (Spiral Network rendered at opacity 0). Build the
+  material with `new THREE.ShaderMaterial({ uniforms })` in `useMemo` and pass
+  it by reference (`material={mat}`), or write through a ref to the material.

@@ -58,7 +58,9 @@ export const useCookieStore = create<CookieStore>((set) => ({
   modalOpen: false,
   hydrate: () => set({ consent: loadConsent(), hydrated: true }),
   acceptAll: () => {
-    const next: CookieConsent = { necessary: true, analytics: false, marketing: false };
+    // "Accept all" grants every category (it used to save the same values as
+    // "Reject all", so accepting changed nothing).
+    const next: CookieConsent = { necessary: true, analytics: true, marketing: true };
     saveConsent(next);
     set({ consent: next, modalOpen: false });
   },

@@ -1,12 +1,206 @@
 ---
 tags: [meta, decision]
-updated: 2026-06-27
+updated: 2026-10-25
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0034 — Draw-on neon loader; GetLayers Opaline in the hero
+
+- **Status:** Reverted (2026-10-25, owner) — ADR-0033's flicker loader and glass leaf are back; `opaline.tsx` and the draw-on strokes were removed. Kept for the record: the WebGL2 portability notes below apply if Opaline is ever ported again.
+- **Date:** 2026-10-25
+- **Context:** The owner rejected ADR-0033's flicker ("let it illuminate and draw around the outline") and the logo-leaf hero ("something else, something cool").
+- **Decision:** Loader: the leaf as SVG strokes traced from the logo's tube centreline (`NEON_LEAF`), drawn by one spring (outline halves from the tip, then midrib/stem, then veins) with a blur glow filter, then the owner's wordmark pixels illuminate. Hero: GetLayers **Opaline** (materialized with `ai-studio-style`, default roll's film ramp, void/flames/motes recoloured to the hero violet through CONFIG) ported to R3F in `opaline.tsx`. WebGL2 portability fixes that do not change the look: `pow` base clamped at 0 in the backdrop (NaN pixels showed as specks through the blob), reversed `smoothstep` rewritten, `patch` renamed, opaque canvas.
+- **Consequences:** The hero holds two contexts above the fold (gradient + Opaline). Opaline is a "heavy" scene: a 200-segment sphere (128 on phones) with six perlin4d per vertex; mounted a stagger slot after the gradient, paused by the `hero` flag, 60 fps desktop cap, fixed-size canvas, its appear tied to the loader's exit. `glass-leaf.tsx`, `logo-neon-leaf.png` and `glass-leaf.jpg` removed; `opaline.jpg` is the LCP / robot image.
+
+## ADR-0033 — Neon logo loader and a glass ivy leaf in the hero
+
+- **Status:** Accepted (restored after ADR-0034 was reverted)
+- **Date:** 2026-10-25
+- **Context:** The owner supplied the new neon Ivy Devs logo (raster only, `~/Downloads/IVY DEVS logo.png`) and wanted it as the loader; the hero's stone image read as random.
+- **Decision:** Loader: the logo cropped into leaf + wordmark (`public/assets/brand/logo-neon-*.png`, keyed from black to alpha with feathered edges so no box shows) switches on like a neon sign — chosen over a redrawn draw-on so the art stays 1:1. Hero: `GlassLeaf` (`components/3d/glass-leaf.tsx`) — the neon logo's traced outline (`NEON_LEAF.path`) extruded per the GetLayers SVG-to-3D recipe, in Pixel Glass's transmission glass, refracting the neon leaf on an additive plane behind it, with bloom; chosen over GetLayers Opaline and Aether Flux. The tool's own SVG-to-3D spec pins three r158, so only its geometry recipe is used (as in `leaf-geometry.ts`).
+- **Consequences:** The hero holds a second WebGL context above the fold (gradient + leaf), mounted a stagger slot after the gradient, paused by the `hero` flag, desktop-capped at 60 fps, its canvas at a fixed size (no resize while the card is scrubbed). `glass-leaf.jpg` (a still of the leaf's rest pose) replaces `stone.jpg` as the LCP image / robot image. The header mark, favicon, OG images and the final chrome leaf still use the older rounded leaf (`LEAF_PATH`).
+
+## ADR-0032 — `/work`: an endless, draggable wall instead of the ring
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Context:** The owner wanted the projects to look like a large body of work and be more interactive than the Carousel Spotlight ring, and the hero's metric grid gone.
+- **Decision:** GetLayers Image Motion `rf-motif-board` ("Endless Board"), chosen by the owner over Glass Globe, Drum Wall and Mirror Hall, framed by composition `stride-works`. The engine is ported verbatim (Canvas 2D) with three marked additions — a pan offset, hit-testing that repeats `paintBoard`'s layout maths, and a lifted-tile draw — the same "ours on top" approach as the `/services` tunnel. Click/chip/hash open a native `<dialog>` sheet. Because the canvas is decorative, a visible chip row of all 20 builds is the keyboard / screen-reader path.
+- **Consequences:** One canvas, on the shared ticker, paused off-screen; 20 ~640 px WebPs. `featured-ring*` deleted. Hero metrics removed. `/work#<slug>` deep links (testimonials) now open the sheet.
+
+## ADR-0031 — `/work` shows every build on one ring; services reordered
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Context:** The archive's "Client projects 4 / Concept sites 16" split made the studio look new. Owner wants more work shown and the archive gone; services reordered to Automations, AI agents, 3D websites, SaaS & AI, Web apps, Quotes & lead capture.
+- **Decision:** Removed `ArchiveGrid`; the featured ring now takes all 20 builds (clients first), badge shows category. No copy claims concepts are client work or counts "clients". Services array reordered (`services.ts`), titles "3D websites" and "Quotes & lead capture".
+- **Consequences:** The concept/client distinction survives only in the data (`kind`). Revisit if copy ever needs to state client counts.
+
+## ADR-0030 — Homepage tour: hello once, handoff always
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Context:** The homepage is a 20-screen scroll ending on the CTA with no footer; visitors don't learn Work / Services / Contact are separate pages.
+- **Decision:** Two handwritten beats (see [[home-page]]): a first-visit hello, and arrows to the header links every time the final block is reached. The handoff flag lives in a store (`use-tour.ts`) read only by its leaf and is written from the existing `ProgressTrigger`, so the stage never re-renders (the 140-160 ms hitch in [[optimization-history]]). Overlays are fixed at the stage root. Arrows aim at measured `[data-tour-target]`s so they follow the real bar. Caveat is a self-hosted 18 KB subset, not preloaded.
+- **Consequences:** Nothing blocks the page or needs dismissing. One new font file, lazily fetched on `/` only.
+
+## ADR-0029 — `/services`: pinned service showcase, one live visual at a time
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+
+**Context.** The owner liked `/services` but wanted the disciplines to go
+further: a new order (Websites & 3D first, Instant quotes last) and, for each
+service, its own coded interactive visual built from GetLayers — with a real
+interactive 3D scroll experience for Websites. Six live visuals on one page,
+three of them WebGL, would mean six GPU contexts and certain jank.
+
+**Decision.** The Colonnade strip is replaced by a **pinned showcase**
+(`views/services/service-showcase.tsx`): a tall track with a sticky stage —
+rail + chapter copy left, a panel right that mounts **only the open chapter's
+visual** (plus the outgoing one during a 600 ms cross-fade). Visuals are lazy
+chunks; the next one is preloaded, not mounted. Three of the six are DOM or
+Canvas 2D (tunnel, workflow window, dashboard), three are WebGL (orb, Blocky
+Grid, particle portal), so at rest the stage holds at most one WebGL context.
+Phones stack the chapters and mount each visual only while its panel is on
+screen. One copy DOM serves both layouts. Each visual follows its GetLayers
+build spec (Image Motion `rf-tunnel` and Particle Forms `portal` engines
+verbatim; Orb Studio via the pinned `orbloom` package; Relay hero / signals /
+pricing re-skinned violet; Blocky Grid roll 008 + style tint). Deviations are
+recorded in `getlayers.json`; the notable ones: orbloom's stylesheet is not
+imported (its `@keyframes` break the springs-only rule — the float is a
+spring), Blocky Grid gets a ghost cursor so the field is never a dead black
+panel, and the particle count is trimmed (160k desktop / 80k touch).
+
+**Consequences.** `/services` keeps one-scene-at-a-time GPU cost however far
+you scroll; WebGL contexts are created and destroyed as chapters change (each
+prewarms / gathers in on mount). New dependency `orbloom@0.1.0`
+([[tech-stack]]); new token `--accent-light`; new hook `useMediaQuery`. The
+old Colonnade files stay in the tree unused — they were never committed.
+See [[services-page]], [[optimization-history]].
+
+---
+
+## ADR-0028 — Real content lives in `src/data/content/`, not `mocks/`
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+
+**Context.** The starter kept page copy in `src/data/mocks/` as placeholders.
+With the Ivy Devs rebrand ([[#ADR-0025 — Ivy Devs rebrand on the AI Studio showreel (leaf mark, same look)|ADR-0025]])
+every string is real, shared across pages (nav, contact details, the project
+archive feeds the home grid, `/work` and JSON-LD) and validated server-side
+(contact project types).
+
+**Decision.** `src/data/mocks/{home,legal}.ts` moved to `src/data/content/`,
+joined by `site-links.ts` (nav, header CTA, founders, booking/LinkedIn),
+`projects.ts` (the 20-build archive), `services.ts`, `testimonials.ts` and
+`contact.ts`. Components still receive content via props; no asset path or
+string is hardcoded in a component (image paths moved into content too).
+`mocks/` stays the convention for genuine placeholder data on future pages.
+
+**Consequences.** One place to edit any copy; the home showreel's parallax grid,
+the `/work` archive and its JSON-LD can never disagree. See [[folder-structure]].
+
+---
+
+## ADR-0027 — Contact pipeline: `/api/contact` → Supabase REST + Discord
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+
+**Context.** The template had a contact route but no form. ivy-dev.com already
+collects inquiries into Supabase (`ivdevs_contact_inquiries`, RLS: anon may
+INSERT only) and pings Discord — but from the browser, with the anon key
+hard-coded in a public JS file.
+
+**Decision.** The `/contact` form (client leaf) posts to same-origin
+`/api/contact`. The route validates with zod (project type enum shared with the
+form in `data/content/contact.ts`, message 10–600 chars, honeypot `company`),
+inserts over Supabase's REST API (`fetch`, `Prefer: return=minimal`, no client
+library) and then posts a Discord embed best-effort (4 s timeout; a failure
+never loses the lead). Secrets are server-only env (`SUPABASE_URL`,
+`SUPABASE_ANON_KEY`, `DISCORD_WEBHOOK_URL`, read via `src/env.ts`). Without
+Supabase configured the route logs in dev and returns 503 in production. The
+response is the `{ data: { ref } }` envelope (`NOC-XXXXXX` reference).
+
+**Consequences.** No new dependency; keys never reach the browser; the old
+`CONTACT_ENDPOINT` variable is gone. See [[api-architecture]],
+[[environment-variables]].
+
+---
+
+## ADR-0026 — Sub-pages built from GetLayers sections + scenes on one Style
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+
+**Context.** The owner wanted the showreel home plus `/work`, `/services` and
+`/contact`, "as 3D and amazing as possible", built with the GetLayers library.
+
+**Decision.**
+1. **One Style:** `ai-studio-style` (the template's own — black, warm off-white
+   ink, one rationed violet). Every `getlayers_materialize` call passes it;
+   state is recorded in `getlayers.json` at the repo root.
+2. **Every hand-built section starts from a GetLayers composition:**
+   `gring-x-hero` (/work hero), `vexon-showcase` (/work archive),
+   `negantropy-void` (/services hero), `artist-hero` mirrored (/contact),
+   `lumora-footer` (shared footer slab).
+3. **Library assets, ported to house rules:** scenes "Spiral Network"
+   (/services hero, scroll dive), "Pixel Glass" (/contact — the glyph became a
+   pixel ivy leaf, the wordmark IVY DEVS) and gradient "Demilune" (/work hero)
+   as R3F leaves under `components/3d/` with lazy chunks, `Prewarm`, a 60 fps
+   desktop cap and off-screen pausing; sections "Carousel Spotlight", "Slider
+   Spectra", "Colonnade" and "Cards Almanac" re-implemented with
+   `@react-spring/web` (their CSS/JS motion translated, never copied).
+4. **Tint through CONFIG only.** Where the raw tint map produced black-on-black
+   (rims / glows mapped to the near-black `secondary` role), the value moved to
+   the style's violet family instead — recorded per scene in `getlayers.json`.
+5. **At most one scene above the fold per page.**
+
+**Consequences.** Three WebGL contexts at most per sub-page, each paused
+off-screen. Pages cohere because they share the Style, not a source. See
+[[work-page]], [[services-page]], [[contact-page]].
+
+---
+
+## ADR-0025 — Ivy Devs rebrand on the AI Studio showreel (leaf mark, same look)
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+
+**Context.** The project was the GetLayers "AI Studio" template, branded
+"Superconscious" in the app. It becomes the Ivy Devs site (ivy-dev.com, legal
+entity Ivy Dev, LLC). The owner chose to keep the template's look (white → dark
+showreel, violet, Zen Kaku) and swap the content.
+
+**Decision.**
+- **Copy:** "The internet is / being rebuilt." hero; product cards = ApplyWise
+  + Outfittr; sphere reveal = "Software with a pulse"; portfolio = the four
+  client builds as recorded scroll-throughs of their live sites; the parallax
+  grid flies through 14 project screenshots. ASCII-safe for the font subset.
+- **Mark:** the Superconscious star → the Ivy leaf (outline from ivy-dev.com's
+  favicon) in `lib/brand.ts` (`LEAF_PATH`, `LEAF_VEIN_POINTS`), `leaf.svg`
+  (veins cut out — logo, loader, sphere logo) and `leaf-solid.svg` (sphere
+  reveal mask, so the veins don't cut bands through the reveal). The loader
+  leaf turns on Y (a leaf spun in-plane rolls upside down). The final chrome
+  object is an extruded, bevelled leaf (`components/3d/leaf-geometry.ts`, after
+  the GetLayers SVG-to-3D recipe) in the template's unchanged chrome material.
+- **Honesty:** only four builds are labelled client work; testimonials are the
+  five the owner confirmed; hero metrics are counted from the data.
+- **Behaviour fixes:** dead `#` links → routes; dead hero buttons → links;
+  cookie "Accept all" grants all; Grammarly hydration warning suppressed on
+  `<body>`; the intro plays on a hard load of `/` only (client-side returns skip
+  it — `LoaderRelease`).
+
+**Consequences.** All optimization invariants kept (see
+[[optimization-history]]). ~17 MB of template media deleted. See [[home-page]].
 
 ---
 

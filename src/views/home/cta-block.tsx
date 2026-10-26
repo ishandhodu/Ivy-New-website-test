@@ -2,6 +2,7 @@
 
 import { animated, type SpringValue } from "@react-spring/web";
 import { memo } from "react";
+import { PillLink } from "@/components/ui/pill-link";
 import { ctaReveal } from "@/utils/showreel/timeline";
 
 export interface CtaBlockProps {
@@ -16,8 +17,8 @@ export interface CtaBlockProps {
 }
 
 /**
- * Call-to-action overlaid on the final chrome-star block. Left-aligned copy (the
- * star sits to the right of the frame) that fades + rises in as the camera flies
+ * Call-to-action overlaid on the final chrome-leaf block. Left-aligned copy (the
+ * leaf sits to the right of the frame) that fades + rises in as the camera flies
  * into the block — driven by the global spring (`ctaReveal`), no CSS transition.
  * Heading uses the hero-H1 scale (`7vw`) and breaks onto two lines, the second
  * one semi-transparent like the hero subtitle.
@@ -37,12 +38,11 @@ export const CtaBlock = memo(({ p, heading, headingFaded, sub, button, href }: C
       <span className="opacity-40">{headingFaded}</span>
     </h2>
     <p className="m-0 max-w-[26vw] max-sm:max-w-[80vw] text-[2.2vmin] max-sm:text-[3.4vmin] leading-snug text-paper/70">{sub}</p>
-    <a
-      href={href}
-      className="pointer-events-auto mt-[1.5vmin] inline-flex items-center justify-center rounded-btn bg-paper px-[4.6vmin] py-[2.2vmin] text-[2.5vmin] leading-none text-ink"
-    >
-      {button}
-    </a>
+    <span className="pointer-events-auto mt-[1.5vmin]">
+      <PillLink href={href} variant="paper" className="px-[4.6vmin] py-[2.2vmin] text-[2.5vmin]">
+        {button}
+      </PillLink>
+    </span>
   </animated.div>
 ));
 CtaBlock.displayName = "CtaBlock";

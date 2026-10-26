@@ -1,6 +1,6 @@
 ---
 tags: [frontend, design-system, stable]
-updated: 2026-05-22
+updated: 2026-10-25
 ---
 
 # Design System — Tailwind v4
@@ -102,7 +102,9 @@ the Laurin light theme of ADR-0014). Tokens now cover:
   `text-paper`, `border-glass-border`, … One non-colour token stays raw on
   `:root` for inline use: `--card-violet` (slot-4 sphere card face gradient) and
   `--loader-glow` (the violet halo behind the intro-loader star — the `#9a73f0`
-  core stop of `--card-violet`). The final block's white margin band is a plain
+  core stop of `--card-violet`; no longer used by the loader since ADR-0033),
+  and `--neon` / `--neon-glow` (the neon logo's tube colour and bloom — the
+  intro loader). The final block's white margin band is a plain
   `4vmin border-white` (no token).
 - **Radii** — viewport-proportional: `--radius-card` (`3vmin`), `--radius-pf`
   (`2.5vmin`), `--radius-slider` (`1.6vmin`), `--radius-grid`, `--radius-target`
@@ -116,6 +118,26 @@ Sizing/spacing is viewport-unit based (`vmin`/`vw`/`vh`) to match the original's
 proportional layout, used through arbitrary utilities. The AdaptiveGrid root
 font-scaling remains (harmless — the layout is vmin-driven, not rem-driven).
 No `prefers-color-scheme` block (the design is a fixed dark experience).
+
+### Sub-page tokens (Ivy Devs, 2026-10-25)
+
+`/work`, `/services` and `/contact` are **rem-based** (the AdaptiveGrid root
+font-size scales them with the viewport) on the black page, skinned with the
+GetLayers `ai-studio-style` (ADR-0026). Added tokens → utilities:
+
+| Token | Utility | Use |
+|-------|---------|-----|
+| `--accent` `#9a73f0` | `text-accent`, `bg-accent`, `border-accent`, `outline-accent` | THE one accent — focus rings, active filter, eyebrow rule, CLIENT badge. Ration it. |
+| `--accent-soft` | `bg-accent-soft` | wash behind an active chip |
+| `--accent-light` `#ddd6fe` | `bg-accent-light`, `text-accent-light`, `fill-accent-light`, `to-accent-light` | lavender — the accent's highlight: packets, glints, gradient ends in the `/services` showcase visuals |
+| `--surface` / `--surface-raised` | `bg-surface`, `bg-surface-raised` | panels on the page / fields and cards inside a panel |
+| `--line` | `border-line`, `bg-line` | hairlines and dividers |
+| `--ink-muted` / `--ink-subtle` | `text-ink-muted`, `text-ink-subtle` | secondary copy / captions + meta (both pass AA on black at their sizes) |
+| `--radius-panel` `1.5rem` | `rounded-panel` | sub-page panels and cards |
+
+The footer slab inverts the page (`bg-paper text-ink`, black-alpha hairlines).
+Headings use the showreel's two-tone pattern: first line full, second at
+`opacity-40`.
 
 ### Responsive geometry tokens (`--sr-*`)
 
@@ -133,14 +155,19 @@ swaps the value live). See [[home-page]], [[utils]], [[hooks]].
 
 ## Typography
 
-Two faces, both bound in `@theme inline`:
-- **Zen Kaku Gothic New** (`next/font/google`, weights 400/500/700) →
-  `--font-zen` → `--font-sans` — all UI/headings.
-- **Marck Script** (`next/font/google`, 400) → `--font-marck` → `--font-script`
-  — the handwritten accent (`font-script`), e.g. the italic "Works" in the
-  portfolio title.
+One face, bound in `@theme inline`:
+- **Caveat SemiBold** — `font-hand` (`--font-hand`), homepage tour notes only.
+  18 KB Basic Latin subset (`fonts/Caveat-SemiBold.woff2`), `preload: false`, so
+  it is fetched only when a note renders; other pages never load it.
+- **Zen Kaku Gothic New** — self-hosted Latin WOFF2 subsets
+  (`src/app/fonts/`, `next/font/local`, 400/500/700) → `--font-zen` →
+  `--font-sans` — all UI and headings. The subset covers ASCII plus
+  `— → · ° −`: write copy with straight apostrophes/quotes (curly ones fall
+  back to another face). See [[optimization-history]].
 
-Both load in `src/app/layout.tsx` and expose their variables on `<body>`.
+Marck Script was loaded but unused; it was removed on 2026-10-25 (one fewer
+font request). The canvas wordmark inside the Pixel Glass scene uses
+Helvetica/Arial (canvas text can't use the hashed `next/font` family).
 
 ## Styling rules
 

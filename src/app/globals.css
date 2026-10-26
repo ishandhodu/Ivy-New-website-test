@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Design tokens — Showreel ("Prompts that think ahead").
-   A dark, full-bleed, scroll-driven WebGL showreel. Raw values live under
+   Design tokens — Ivy Devs (on the GetLayers "AI Studio" showreel look).
+   A dark, full-bleed, scroll-driven WebGL showreel + rem-based sub-pages. Raw values live under
    :root; @theme inline binds them to Tailwind utilities. Colours are tokenised;
    the bespoke per-element sizing is viewport-unit based (vmin/vw/vh) to match
    the original's proportional layout, so it uses arbitrary utilities inline.
@@ -41,8 +41,22 @@
 
   /* Sphere (slot-4) card face — soft violet mesh gradient */
   --card-violet: radial-gradient(95% 80% at 50% 28%, #ddd6fe 0%, #9a73f0 38%, #6d28d9 68%, #34146e 100%);
-  /* Intro-loader chrome-star halo — the violet core stop of `--card-violet`. */
+  /* Intro-loader leaf halo — the violet core stop of `--card-violet`. */
   --loader-glow: rgba(154, 115, 240, 0.55);
+  /* Neon logo — the tube colour and its bloom (intro loader, hero glass leaf). */
+  --neon: #7dff9c;
+  --neon-glow: rgba(64, 230, 110, 0.38);
+
+  /* Sub-pages (/work, /services, /contact) — dark, rem-based, AI Studio skin.
+     The violet is the ONE accent (ai-studio-style: "a rationed halo"). */
+  --accent: #9a73f0; /* brand violet — focus rings, active filters, tiny marks */
+  --accent-soft: rgba(154, 115, 240, 0.16); /* accent wash behind chips/badges */
+  --accent-light: #ddd6fe; /* lavender — the accent's highlight (packets, glints, scene tints) */
+  --surface: #0c0a10; /* raised panel on the black page */
+  --surface-raised: #15121b; /* panel on a panel (cards in a section) */
+  --line: rgba(255, 255, 255, 0.1); /* hairline borders + dividers */
+  --ink-muted: rgba(245, 241, 236, 0.66); /* secondary copy on black */
+  --ink-subtle: rgba(245, 241, 236, 0.42); /* captions, meta */
 
   /* Showreel responsive geometry — DESKTOP defaults (SSR / no-JS fallback).
      `useShowreelLayout` overrides these on `document.documentElement` for
@@ -86,10 +100,19 @@
   --color-glass-border-soft: var(--glass-border-soft);
   --color-hairline: var(--hairline);
   --color-watermark: var(--watermark);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-light: var(--accent-light);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
 
-  /* Zen Kaku Gothic New (geometric sans) + Marck Script (handwritten accent) */
+  /* Zen Kaku Gothic New (geometric sans) — the one face, self-hosted subset. */
   --font-sans: var(--font-zen);
-  --font-script: var(--font-marck);
+  /* Caveat (handwriting) — homepage tour notes only, lazily fetched. */
+  --font-hand: var(--font-caveat);
 
   /* Radii — viewport-proportional, matching the original card geometry. */
   --radius-btn: 8px; /* buttons + header (fixed 8px, per design request) */
@@ -98,6 +121,7 @@
   --radius-slider: 1.6vmin; /* hero image slider */
   --radius-grid: 12px; /* parallax grid items */
   --radius-target: 30px; /* target block (pre-flythrough) */
+  --radius-panel: 1.5rem; /* sub-page panels + cards */
 }
 
 /* The consent banner is server-rendered (it paints with the page). Hidden before

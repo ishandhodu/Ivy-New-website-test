@@ -47,7 +47,7 @@ The [[home-page]] Showreel's scroll choreography — a pure port of the original
 `p` (0→1) returning a CSS value (transform/size/opacity string or number), e.g.
 `carouselTransform(p)`, `card1Width(p)`, `starMaskSize(p)`, `cameraRigTransform(p)`,
 `portfolioTransform(p)`, `gridOpacity(p)`, plus the `heroLetterStyle` /
-`blockLetterStyle` letter selectors and the `GRID_ITEMS` table. A few take a live
+`blockLetterStyle` letter selectors and the `GRID_ITEMS` table. Tour helpers (ADR-0030): `tourHandoff(p)` (boolean, p7 >= 0.9, final block reached) and `tourHelloFade(p)` (hello note opacity, twice as fast as `heroContentFade`). A few take a live
 `vmin` (px) where a CSS `calc` can't stay unit-only (the sphere counter-scales) —
 those also take an optional `geo` (default `DESKTOP_GEO`). The pure-string builders
 emit `var(--sr-*)` for the per-layout card geometry. Consumed via `p.to(selector)`.
@@ -73,6 +73,14 @@ read this one table, so the card CSS and the sphere counter-scale can't desync. 
 
 `getSiteStructuredData()` — builds the `Organization` + `WebSite` JSON-LD graph
 rendered by the root layout. See [[seo-metadata]].
+
+## `media/load-image.ts`
+
+`loadImage(src, width)` → `Promise<HTMLImageElement>` of the optimizer's
+WebP/AVIF (`optimisedSrc(src, width)` — `getImageProps` at a square `width`,
+i.e. its 2× candidate). For Canvas 2D engines, which must only get loaded
+images. Used by the `/services` site tunnel (400 → ~1024 px) and the `/work`
+wall (320 → ~640 px).
 
 ## Adding a util
 

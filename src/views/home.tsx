@@ -1,27 +1,27 @@
 /**
- * Home view — Showreel ("Prompts that think ahead"), a 1:1 rebuild of the
- * original vanilla scroll-driven WebGL showreel. A Server Component that
+ * Home view — the Ivy Devs showreel ("The internet is being rebuilt"), a
+ * scroll-driven WebGL showreel (the GetLayers AI Studio template, rebranded). A Server Component that
  * composes the fixed nav and the scroll stage; all motion/3D lives in the
  * client leaves under `views/home/` and `components/3d/`.
  */
 import { getImageProps } from "next/image";
 import { preload } from "react-dom";
 
-import { homeContent } from "@/data/mocks/home";
+import { homeContent } from "@/data/content/home";
 import { IntroLoader } from "@/views/home/intro-loader";
-import { SiteHeader } from "@/views/home/site-header";
+import { SiteHeader } from "@/components/common/site-header";
 import { ShowreelStage } from "@/views/home/showreel-stage";
 import { RobotHome } from "@/views/robot-home";
 
 /**
- * The hero's stone image is the phone's LCP element, and the stage that renders
+ * The hero's front image is the phone's LCP element, and the stage that renders
  * it mounts only after hydration — so its `priority` never reached the served
  * HTML and the fetch started ~3 s late on 4G. Preloaded from the server with
  * the same candidates `next/image` will pick, so the bytes are in flight while
  * the scripts download.
  */
 const preloadHeroImage = () => {
-  const { props } = getImageProps({ src: "/assets/showreel/stone.jpg", alt: "", fill: true, sizes: "64vmin" });
+  const { props } = getImageProps({ src: homeContent.hero.images.front, alt: "", fill: true, sizes: "64vmin" });
   preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" });
 };
 
@@ -31,7 +31,7 @@ export const HomeView = ({ robot = false }: { robot?: boolean }) => {
   preloadHeroImage();
   return (
   <>
-    {/* Immersive intro: spins the brand star, then lifts to reveal the page.
+    {/* Immersive intro: turns the brand leaf, then lifts to reveal the page.
         Flips `useLoaderStore.ready` (page uncover) then `revealed` (header). */}
     <IntroLoader />
 

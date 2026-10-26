@@ -2784,6 +2784,11 @@ optionator@^0.9.3:
     type-check "^0.4.0"
     word-wrap "^1.2.5"
 
+orbloom@0.1.0:
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/orbloom/-/orbloom-0.1.0.tgz#2238e9c657985a4545934077afddb8cef928defc"
+  integrity sha512-OAUyxkQxOuATw9LZtFbsQ5huMXFAdfsRz2ZaO5JoQwHVP7Ko1JLv7kDCDUczJajQ7bPeIlQoRo6C+gzu3ytMEQ==
+
 own-keys@^1.0.1:
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/own-keys/-/own-keys-1.0.1.tgz#e4006910a2bf913585289676eebd6f390cf51358"

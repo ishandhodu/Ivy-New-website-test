@@ -21,7 +21,7 @@ const vertexShader = /* glsl */ `
 `;
 
 // "Northern lights" corner shader — the original flame warp restyled to aurora
-// colours (green/teal curtains with violet tops). Dark in the centre, glow
+// colours (indigo-violet curtains with bright purple crests). Dark in the centre, glow
 // concentrated at the edges/corners, so it reads as aurora wrapping the screen
 // behind the black sphere panel + the portfolio.
 const fragmentShader = /* glsl */ `

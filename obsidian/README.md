@@ -3,16 +3,19 @@ tags: [moc, home]
 updated: 2026-05-21
 ---
 
-# 🧠 next16-claude-starter — Project Brain
+# 🧠 Ivy Devs site — Project Brain
 
-This vault is the **single source of truth** for the `next16-claude-starter` project. It documents
+This vault is the **single source of truth** for the Ivy Devs website (package
+`ivy-devs-site`, built on the `next16-claude-starter` + the GetLayers "AI Studio" template). It documents
 how the project is built, why decisions were made, and how to extend it — for both
 humans and AI agents (Claude Code, Cursor).
 
 > [!info] What is this project?
-> `next16-claude-starter` (package name `next16-claude-starter`) is a **Next.js 16 starter template**
-> built by [Textura](https://textura.agency) for animation-heavy marketing & landing
-> sites. Every motion is spring-based; there is no backend yet.
+> The website of **Ivy Devs** (Ivy Dev, LLC — ivy-dev.com), an AI-native studio in
+> Boston: a scroll-driven WebGL showreel home plus `/work`, `/services` and
+> `/contact`, built on Textura's Next.js 16 starter and the GetLayers library.
+> Every motion is spring-based. The only backend is `/api/contact` (Supabase +
+> Discord). Rebrand ADRs: [[decisions-log]] ADR-0025 → ADR-0028.
 
 ## 🗺️ Map of Content
 
@@ -38,6 +41,9 @@ humans and AI agents (Claude Code, Cursor).
 - [[smooth-scroll]] — Lenis integration + scroll store
 - [[component-conventions]] — how to write & place components
 - [[home-page]] — the `/` landing page (the **Showreel** scroll experience) build & structure
+- [[work-page]] — `/work`: client ring, filterable 20-build archive, testimonials
+- [[services-page]] — `/services`: Spiral Network hero, disciplines, process, automations
+- [[contact-page]] — `/contact`: Pixel Glass plate, the contact form, founders
 - [[html-semantics]] — semantic, accessible, SEO-correct markup rules
 - [[seo-metadata]] — metadata generation & bot detection
 - [[components/animation-springs|Spring components catalog]]

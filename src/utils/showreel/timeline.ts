@@ -100,6 +100,11 @@ export const heroSliderHeight = (p: number) =>
  */
 export const heroContentFade = (p: number) => Math.max(0, 1 - phase1(p) * 1.9);
 
+/** Tour hello note — gone in half the hero copy's distance: it's a fixed
+ *  overlay, so it must clear before the card turns and the white backdrop
+ *  shows through behind it. */
+export const tourHelloFade = (p: number) => Math.max(0, 1 - phase1(p) * 3.8);
+
 // ── Side cards (2/3/4) ───────────────────────────────────────────────────
 export const sideCardVisible = (p: number) => phase2(p) > 0;
 export const sideCardTransform = (p: number, baseRotateY: number) => {
@@ -270,6 +275,12 @@ export const ctaReveal = (p: number) => smooth(clamp01((p7(p) - 0.5) / 0.5));
  *  (p7 0.8→1), snapping in as the scene settles into the target block. */
 export const finalFrameReveal = (p: number) => smooth(clamp01((p7(p) - 0.8) / 0.2));
 
+/** Tour handoff — true once the camera has all but settled into the final block
+ *  (p7 ≥ 0.9, the CTA ~90% in), so the "there's more up here" note and arrows
+ *  land after the CTA has read. A flag, not a fade: `useTour` commits it only on
+ *  a flip and the handoff runs its own timed draw. */
+export const tourHandoff = (p: number) => p7(p) >= 0.9;
+
 // ── Per-canvas visibility (render-loop gating) ──────────────────────────────
 // The showreel mounts several WebGL canvases at once; rendering all of them
 // every frame (incl. the 34k-particle sphere + chrome star) is the main cause of
@@ -308,6 +319,8 @@ export const targetTransform = () =>
 export const targetRadius = (p: number) => (flightActive(p) ? 30 * (1 - easeP7(p)) : 30);
 
 // ── Parallax grid items ─────────────────────────────────────────────────────
+// Geometry only: the stage pairs tile `i` with `content.gridImages[i]` (the
+// project screenshots), so the image list stays content, not timeline maths.
 export interface GridItem {
   tx: number; // vw
   ty: number; // vh
@@ -315,24 +328,7 @@ export interface GridItem {
   h: string; // height (vh)
   z: number; // px depth
   scale: number;
-  image: string; // background image url (URL-encoded)
 }
-
-/** Source images for the parallax grid (public/assets/grid-images). Distributed
- *  across the 14 items deterministically below (SSR-stable, fixed per reload).
- *  Plain filenames: they go through `next/image`, which encodes the path itself
- *  (a `%20` in here was encoded twice and 404'd). */
-const GRID_IMAGES = [
-  "/assets/grid-images/image-553.png",
-  "/assets/grid-images/image-554.png",
-  "/assets/grid-images/image-555.png",
-  "/assets/grid-images/image-556.png",
-  "/assets/grid-images/image-557.png",
-  "/assets/grid-images/image-558.png",
-  "/assets/grid-images/image-559.png",
-  "/assets/grid-images/image-560.png",
-  "/assets/grid-images/image-561.png",
-];
 
 /** The 14 placeholder positions from the original markup, with deterministic
  *  pseudo-random depth (so the parallax pattern is fixed across reloads). */
@@ -357,11 +353,7 @@ export const GRID_ITEMS: GridItem[] = RAW_GRID.map((it, index) => {
   const pseudoRandom = Math.abs(Math.sin((index + 1) * 12.9898) * 43758.5453) % 1;
   const z = -500 - pseudoRandom * 2500;
   const scale = PERSP / (PERSP - z);
-  // Decorrelated pseudo-random pick (different multiplier) so the image spread
-  // doesn't track the depth pattern.
-  const imgRand = Math.abs(Math.sin((index + 1) * 78.233) * 12345.678) % 1;
-  const image = GRID_IMAGES[Math.floor(imgRand * GRID_IMAGES.length)];
-  return { ...it, z, scale, image };
+  return { ...it, z, scale };
 });
 
 export const gridItemTransform = (item: GridItem) =>

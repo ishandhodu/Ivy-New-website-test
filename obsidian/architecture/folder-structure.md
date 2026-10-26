@@ -71,7 +71,7 @@ src/
 │   ├── api/                # API route-handler helpers (handle, ApiError)
 │   ├── api-client.ts       # Typed same-origin /api fetch wrapper (client)
 │   ├── site.ts             # Site-wide SEO config (single source of truth)
-│   ├── brand.ts            # Brand-mark geometry + palette (generated icons/OG)
+│   ├── brand.ts            # Brand-mark geometry + palette (generated icons/OG; NEON_LEAF = the neon logo)
 │   └── springs/config.ts   # Global animation config
 │
 ├── utils/                  # Pure utility functions (no side effects)
@@ -115,7 +115,9 @@ public/
 | A custom hook | `hooks/<domain>/` |
 | A pure helper | `utils/<domain>/` |
 | A shared type | `types/` |
+| Real site content (copy, links, projects, services, testimonials, contact) | `src/data/content/<topic>.ts` (ADR-0028) |
 | Mock/placeholder data | `src/data/mocks/<page-name>.ts` (create folder as needed) |
+| GetLayers build state | `getlayers.json` (repo root — committed Style, compositions, scenes, tints; ADR-0026) |
 | A third-party client init | `lib/` |
 | A site content asset (image, video) | `public/assets/<section>/` — one folder per section |
 | A favicon / icon / OG / manifest asset | Generated — edit `lib/brand.ts` + the `app/*-image`/`icon` routes |
