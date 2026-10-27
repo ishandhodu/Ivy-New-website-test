@@ -1,12 +1,45 @@
 ---
 tags: [meta, changelog]
-updated: 2026-10-25
+updated: 2026-10-26
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-10-26 — Intro loader: the studio film (ADR-0038)
+
+On desktop the homepage intro is now a ~4 s film of the Studio Scene: the room switches on, the coder types `reveal(brand)`, hits Enter (build bar → glitch → black), the room turns neon green, the logo flickers on on the monitor while the chair spins aside, and the camera flies into the screen. The DOM neon logo takes over at the exact same pixels, then the usual curtain lift. Click or any key skips. Phones, reduced motion and any film failure (no frame within 1.5 s, chunk error) keep the neon sign. New: `components/3d/studio-reveal.tsx`, and `components/3d/studio/{build-studio,screen}.ts` (extracted from `studio-desk.tsx`, which is otherwise unchanged). `MAX_WAIT` is 7 → 9 s.
+
+## 2026-10-26 — Contact plate: Studio Scene (ADR-0037)
+
+`/contact`'s plate is now a developer at a desk (`studio-desk.tsx`, R3F port of
+the standalone Three.js "Studio Scene"): typing arms, key flashes, a monitor
+scrolling Ivy Devs code on a CanvasTexture, mug steam, dust, bobbing UI panels
+and pointer parallax. The four HUD readouts (live pulse, URL bar, "shipping now"
+ticker, pointer nudge) are spring-driven DOM in `contact-scene.tsx`, with copy in
+`contactContent.studio`. New tokens: `--studio-*` plus the `.studio-floor` grid utility in
+`globals.css`. The plate is `max-md:relative` (was `static`) so the HUD stays
+inside it on phones. Pixel Glass is no longer mounted.
+
+## 2026-10-25 — One logo everywhere (ADR-0036)
+
+The old rounded leaf is gone. `LEAF_PATH` / `LEAF_VIEWBOX` / `LEAF_VEIN_POINTS`
+in `lib/brand.ts` are now the neon logo's pointed outline plus its Y veins, so
+`leaf.svg` (header + footer + sphere logo), `leaf-solid.svg` (sphere mask), the
+chrome leaf (`leaf-geometry.ts`, which now parses `L` segments, vein hole 20
+units wide) and the generated favicon / apple icon / OG + Twitter image all show
+the owner's mark. Icons are neon green on a deep-blue glow (`BRAND.blueDeep`
+replaces `violetDeep`). Header logo 20 → 26 px.
+The marks are the logo's green too: header and footer logo are a `bg-neon` mask of
+`leaf.svg` on a black tile (`bg-nav-cta`), the sphere's centre logo is `bg-neon`;
+`--color-neon` added to `@theme`.
+Follow-up: the CSS-mask version showed an empty black tile whenever the stylesheet was
+stale (the `bg-neon` class missing), so the header and footer now use a plain image,
+`leaf-neon.svg` (`NEON_MARK` in `lib/brand.ts`), and `SiteHeader` lost its `logo`
+prop. The sphere logo's colour is inline `var(--neon)`.
+The chrome end-leaf (`target-star.tsx`) is scaled 1.0 (was 1.5) and sits at x 1.72, y -0.2: the pointed logo leaf is wider than the old one, so 1.5 ran off the frame and across the "Ready to build" copy.
 
 ## 2026-10-25 — Homepage palette: logo green + blue (ADR-0035)
 

@@ -2,9 +2,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { animated, easings, to, useSpring, useSpringValue } from "@react-spring/web";
 
+import { StudioReveal } from "@/components/3d/lazy";
+import type { RevealTargets } from "@/components/3d/studio-reveal";
 import { useLoaderStore } from "@/hooks/use-loader";
 import { useScroll } from "@/hooks/smooth-scroll/use-scroll";
 import { useMotionOff } from "@/hooks/animation/use-motion-off";
@@ -23,7 +25,15 @@ const LEAF_FLICKER = [
 /** The sign stays lit this long (ms) before the curtain may lift. */
 const LIT_HOLD = 450;
 /** The curtain lifts by now whatever happens (ms) — an image that never loads. */
-const MAX_WAIT = 7000;
+const MAX_WAIT = 9000;
+/** Film mode: if the 3D scene hasn't drawn by now (slow chunk, no WebGL), play the neon sign instead. */
+const FILM_FALLBACK_MS = 1500;
+/** Film mode: the DOM logo's beat on screen after the handoff, before the curtain may lift. */
+const FILM_LIT_HOLD = 260;
+
+/** The film plays on desktop-class screens only; phones keep the neon sign (ADR-0038). */
+const filmCapable = (): boolean =>
+  window.innerWidth >= 768 && !window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const WORD_FLICKER = [
   [0.9, 40],
   [0.15, 70],
@@ -42,10 +52,35 @@ export interface IntroLoaderProps {
 
 type Phase = "loading" | "exiting" | "done";
 
+/** A film that throws (its chunk failed to load, WebGL refused) hands over to the neon sign instead of the page's error screen. */
+class FilmBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+/** `pending` until mounted (server and first client render agree), then one of the two intros. */
+type Mode = "pending" | "film" | "flicker";
+
 /**
- * Immersive intro loader. A full-screen black overlay where the neon Ivy Devs
- * logo switches on like a sign — the leaf's tube flickers to life, then the
- * wordmark's — over a green bloom that breathes with it. When the load window
+ * Immersive intro loader, two ways (ADR-0038):
+ *
+ * - **Film** (desktop): the Studio Scene (`StudioReveal`) — the coder types,
+ *   the logo switches on on their monitor, the camera flies into the screen,
+ *   and at the handoff the DOM logo below fades in over the exact same pixels.
+ *   Click or any key skips straight to the fly-in.
+ * - **Neon sign** (phones, reduced motion, or if the film hasn't drawn within
+ *   `FILM_FALLBACK_MS`): a full-screen black overlay where the neon Ivy Devs
+ *   logo switches on like a sign — the leaf's tube flickers to life, then the
+ *   wordmark's — over a green bloom that breathes with it.
+ *
+ * Either way, when the load window
  * elapses it flips the global `useLoaderStore.ready` flag (un-gating the
  * staggered page reveal), swells the mark away and cross-fades the overlay
  * out, then unmounts itself.
@@ -72,6 +107,11 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
   // had one, and under `skipAnimation` it hung the page; keep it that way.)
   const reduced = useMotionOff();
   const exiting = phase !== "loading";
+  const [mode, setMode] = useState<Mode>("pending");
+  useEffect(() => {
+    if (skip) return;
+    setMode((m) => (m === "pending" ? (!reduced && filmCapable() ? "film" : "flicker") : m));
+  }, [skip, reduced]);
 
   // The sign switches on only once both tubes' images have loaded — a cold
   // optimizer cache would otherwise flicker an empty frame — and the curtain
@@ -86,7 +126,12 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
   useEffect(() => {
     if (skip) return;
     stopScroll();
-    const min = window.setTimeout(() => setMinDone(true), reduced ? 700 : minDuration);
+    return () => startScroll();
+  }, [skip, startScroll, stopScroll]);
+  useEffect(() => {
+    if (skip || mode === "pending") return;
+    // The film paces itself — its end is the minimum.
+    const min = window.setTimeout(() => setMinDone(true), mode === "film" ? 0 : reduced ? 700 : minDuration);
     const cap = window.setTimeout(() => {
       setLit(true);
       setMinDone(true);
@@ -94,9 +139,8 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
     return () => {
       window.clearTimeout(min);
       window.clearTimeout(cap);
-      startScroll();
     };
-  }, [minDuration, reduced, skip, startScroll, stopScroll]);
+  }, [minDuration, reduced, skip, mode]);
 
   // Reveal the page + release scroll.
   useEffect(() => {
@@ -114,7 +158,7 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
   const wordOn = useSpringValue(0);
   const imagesIn = loaded >= 2;
   useEffect(() => {
-    if (skip || !imagesIn) return;
+    if (skip || mode !== "flicker" || !imagesIn) return;
     if (reduced) {
       leafOn.set(1);
       wordOn.set(1);
@@ -142,7 +186,52 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
       leafOn.stop();
       wordOn.stop();
     };
-  }, [skip, reduced, imagesIn, leafOn, wordOn]);
+  }, [skip, mode, reduced, imagesIn, leafOn, wordOn]);
+
+  // ── Film mode ──
+  const leafImg = useRef<HTMLImageElement>(null);
+  const wordImg = useRef<HTMLImageElement>(null);
+  const [filmLive, setFilmLive] = useState(false);
+  const [skipFilm, setSkipFilm] = useState(false);
+  const filmOpacity = useSpringValue(1);
+
+  // The film never drew → the neon sign instead (the canvas unmounts).
+  useEffect(() => {
+    if (mode !== "film" || filmLive) return;
+    const id = window.setTimeout(() => setMode("flicker"), FILM_FALLBACK_MS);
+    return () => window.clearTimeout(id);
+  }, [mode, filmLive]);
+
+  // Click or any key skips to the fly-in.
+  useEffect(() => {
+    if (mode !== "film" || !filmLive || lit) return;
+    const onSkip = () => setSkipFilm(true);
+    window.addEventListener("pointerdown", onSkip);
+    window.addEventListener("keydown", onSkip);
+    return () => {
+      window.removeEventListener("pointerdown", onSkip);
+      window.removeEventListener("keydown", onSkip);
+    };
+  }, [mode, filmLive, lit]);
+
+  // Where the DOM logo sits — the film draws its monitor logo onto these pixels.
+  const getTargets = useCallback((): RevealTargets | null => {
+    const leaf = leafImg.current?.getBoundingClientRect();
+    const word = wordImg.current?.getBoundingClientRect();
+    return leaf && word ? { leaf, word } : null;
+  }, []);
+  const onFirstFrame = useCallback(() => setFilmLive(true), []);
+  const onFilmError = useCallback(() => setMode("flicker"), []);
+  // The screen fills the viewport: the crisp DOM logo fades in over the
+  // texture's identical one, then the canvas fades away under it.
+  const onHandoff = useCallback(() => {
+    void (async () => {
+      const on = { to: 1, config: { duration: 160, easing: easings.easeOutCubic } };
+      await Promise.all([leafOn.start(on), wordOn.start(on)]);
+      await filmOpacity.start({ to: 0, config: { duration: 240, easing: easings.easeInOutCubic } });
+      window.setTimeout(() => setLit(true), FILM_LIT_HOLD);
+    })();
+  }, [leafOn, wordOn, filmOpacity]);
 
   // Exit: the lit mark swells a touch and fades as the curtain lifts.
   const mark = useSpring({
@@ -186,6 +275,20 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
         pointerEvents: exiting ? "none" : "auto",
       }}
     >
+      {mode === "film" && (
+        <animated.div className="absolute inset-0" style={{ opacity: filmOpacity }}>
+          <FilmBoundary onError={onFilmError}>
+            <StudioReveal
+              className="absolute inset-0"
+              getTargets={getTargets}
+              onFirstFrame={onFirstFrame}
+              onHandoff={onHandoff}
+              skip={skipFilm}
+            />
+          </FilmBoundary>
+        </animated.div>
+      )}
+
       {/* Green bloom behind the tubes — it breathes with the leaf's flicker.
           Opacity-only, so the blur layer is rasterised once. */}
       <animated.div
@@ -208,6 +311,7 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
             height={NEON_LEAF.leafSize[1]}
             sizes="40vmin"
             priority
+            ref={leafImg}
             onLoad={onImageLoad}
             className="h-auto w-[min(40vmin,300px)]"
           />
@@ -220,6 +324,7 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
             height={NEON_LEAF.wordmarkSize[1]}
             sizes="30vmin"
             priority
+            ref={wordImg}
             onLoad={onImageLoad}
             className="h-auto w-[min(30vmin,230px)]"
           />

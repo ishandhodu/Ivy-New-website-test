@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-10-25
+updated: 2026-10-26
 ---
 
 # Tech Stack
@@ -64,8 +64,10 @@ and — since the Ivy Devs rebrand — a chrome **extruded ivy leaf** built in J
 **glass ivy leaf** (`glass-leaf.tsx`, ADR-0033: the neon logo's outline
 extruded per GetLayers SVG-to-3D, in Pixel Glass's transmission glass + bloom). The sub-pages add
 three GetLayers ports (ADR-0026): `spiral-network.tsx` ([[services-page]]),
-`pixel-glass.tsx` ([[contact-page]], uses three's `EffectComposer` /
-`UnrealBloomPass` / `OutputPass` / `ShaderPass` from `three/examples/jsm`) and
+`pixel-glass.tsx` (formerly [[contact-page]], uses three's `EffectComposer` /
+`UnrealBloomPass` / `OutputPass` / `ShaderPass` from `three/examples/jsm`;
+replaced on the plate by `studio-desk.tsx`, ADR-0037; its geometry in `studio/` is
+shared with the homepage intro film `studio-reveal.tsx`, ADR-0038) and
 `demilune-gradient.tsx` ([[work-page]]) — all lazy chunks via `lazy.tsx`, one
 per page above the fold. The `/services` showcase (ADR-0029) adds three more
 WebGL leaves, each inside a lazy visual chunk (`views/services/visuals/index.tsx`,

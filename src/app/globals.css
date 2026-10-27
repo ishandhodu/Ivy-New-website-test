@@ -56,6 +56,21 @@
   --ink-muted: rgba(245, 241, 236, 0.66); /* secondary copy on black */
   --ink-subtle: rgba(245, 241, 236, 0.42); /* captions, meta */
 
+  /* /contact studio plate — the desk scene's warm amber and its HUD glass. */
+  --studio-amber: #ffb547; /* HUD pulse, cursor, ticker */
+  --studio-amber-glow: rgba(255, 181, 71, 0.45);
+  --studio-amber-line: rgba(255, 181, 71, 0.28); /* LIVE pill border */
+  --studio-hud: rgba(7, 7, 10, 0.62); /* HUD pill glass */
+  --studio-dot-red: rgba(255, 95, 86, 0.7);
+  --studio-dot-amber: rgba(255, 189, 46, 0.7);
+  --studio-dot-green: rgba(39, 201, 63, 0.7);
+  --studio-backdrop:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 181, 71, 0.1), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(255, 59, 111, 0.06), transparent 55%),
+    radial-gradient(ellipse at 20% 90%, rgba(108, 242, 255, 0.05), transparent 55%),
+    linear-gradient(180deg, #0a0a10 0%, #04040a 100%);
+  --studio-grid-line: rgba(255, 181, 71, 0.06);
+
   /* Showreel responsive geometry — DESKTOP defaults (SSR / no-JS fallback).
      `useShowreelLayout` overrides these on `document.documentElement` for
      portrait phones/tablets. Single source of truth: `utils/showreel/geometry.ts`
@@ -99,6 +114,7 @@
   --color-glass-border-soft: var(--glass-border-soft);
   --color-hairline: var(--hairline);
   --color-watermark: var(--watermark);
+  --color-neon: var(--neon);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-light: var(--accent-light);
@@ -107,6 +123,12 @@
   --color-line: var(--line);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
+  --color-studio-amber: var(--studio-amber);
+  --color-studio-amber-line: var(--studio-amber-line);
+  --color-studio-hud: var(--studio-hud);
+  --color-studio-dot-red: var(--studio-dot-red);
+  --color-studio-dot-amber: var(--studio-dot-amber);
+  --color-studio-dot-green: var(--studio-dot-green);
 
   /* Zen Kaku Gothic New (geometric sans) — the one face, self-hosted subset. */
   --font-sans: var(--font-zen);
@@ -181,6 +203,17 @@ body {
   }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+
+  /* /contact studio plate — the faint perspective grid floor behind the canvas. */
+  .studio-floor {
+    background-image:
+      linear-gradient(var(--studio-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--studio-grid-line) 1px, transparent 1px);
+    background-size: 2.625rem 2.625rem;
+    transform: perspective(700px) rotateX(62deg);
+    transform-origin: center top;
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
   }
 }
 

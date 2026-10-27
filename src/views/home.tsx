@@ -41,7 +41,7 @@ export const HomeView = ({ robot = false }: { robot?: boolean }) => {
         The stage is NOT opacity-gated: it renders at full opacity *under* the
         opaque loader (WebGL warms up) and is simply UNCOVERED when the loader
         lifts — fading a live WebGL surface in would hitch the reveal. */}
-    <SiteHeader nav={homeContent.nav} logo={homeContent.logo} cta={homeContent.headerCta} />
+    <SiteHeader nav={homeContent.nav} cta={homeContent.headerCta} />
     <main>
       <ShowreelStage content={homeContent} />
     </main>

@@ -121,8 +121,8 @@ function LeafModel() {
     if (!group) return;
     spin.current += Math.min(delta, 0.05) * (TWO_PI / 14);
     const t = spin.current;
-    group.position.set(1.46, -0.43 + Math.sin(t * 0.8) * 0.04, -0.33);
-    group.scale.setScalar(1.5);
+    group.position.set(1.72, -0.2 + Math.sin(t * 0.8) * 0.04, -0.33);
+    group.scale.setScalar(1.0); // the pointed logo leaf is wider than the old one: 1.5 ran off the frame and over the copy
     group.rotation.set(-10 * DEG + Math.sin(t * 0.6) * 4 * DEG, -22 * DEG + Math.sin(t) * 35 * DEG, -8 * DEG);
   });
 

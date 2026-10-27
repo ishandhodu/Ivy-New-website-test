@@ -103,7 +103,7 @@ the Laurin light theme of ADR-0014). Tokens now cover:
   `:root` for inline use: `--card-ivy` (slot-4 sphere card face gradient — mint →
   logo green → ocean blue, ADR-0035; was `--card-violet`; the unused
   `--loader-glow` was removed with it),
-  and `--neon` / `--neon-glow` (the neon logo's tube colour and bloom — the
+  and `--neon` (also `bg-neon` / `text-neon` via `--color-neon`: the header, footer and sphere logo marks) / `--neon-glow` (the neon logo's tube colour and bloom — the
   intro loader). The final block's white margin band is a plain
   `4vmin border-white` (no token).
 - **Radii** — viewport-proportional: `--radius-card` (`3vmin`), `--radius-pf`
@@ -134,6 +134,10 @@ GetLayers `ai-studio-style` (ADR-0026). Added tokens → utilities:
 | `--line` | `border-line`, `bg-line` | hairlines and dividers |
 | `--ink-muted` / `--ink-subtle` | `text-ink-muted`, `text-ink-subtle` | secondary copy / captions + meta (both pass AA on black at their sizes) |
 | `--radius-panel` `1.5rem` | `rounded-panel` | sub-page panels and cards |
+| `--studio-amber` `#ffb547` (+ `-glow`, `-line`) | `bg-studio-amber`, `text-studio-amber`, `border-studio-amber-line` | `/contact` studio plate HUD only — pulse, cursor, ticker (ADR-0037) |
+| `--studio-hud` | `bg-studio-hud` | studio HUD pill glass |
+| `--studio-dot-red` / `-amber` / `-green` | `bg-studio-dot-*` | studio URL-bar traffic lights |
+| `--studio-backdrop`, `--studio-grid-line` | `bg-[image:var(--studio-backdrop)]`, `.studio-floor` | studio plate backdrop gradients and its perspective grid floor |
 
 The footer slab inverts the page (`bg-paper text-ink`, black-alpha hairlines).
 Headings use the showreel's two-tone pattern: first line full, second at

@@ -15,13 +15,15 @@ import { LEAF_PATH, LEAF_VEIN_POINTS } from "@/lib/brand";
  * environment and lights, so the look matches the rest of the showreel.
  */
 
-/** Parse LEAF_PATH (M + cubic C segments) into a THREE.Shape, in SVG units. */
+/** Parse LEAF_PATH (M / C / L / Z) into a THREE.Shape, in SVG units. */
 const leafShape = () => {
-  const nums = LEAF_PATH.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
   const shape = new THREE.Shape();
-  shape.moveTo(nums[0], nums[1]);
-  for (let i = 2; i + 5 < nums.length; i += 6) {
-    shape.bezierCurveTo(nums[i], nums[i + 1], nums[i + 2], nums[i + 3], nums[i + 4], nums[i + 5]);
+  for (const [, cmd, args] of LEAF_PATH.matchAll(/([MCLZ])([^MCLZ]*)/g)) {
+    const n = args.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+    if (cmd === "M") shape.moveTo(n[0], n[1]);
+    else if (cmd === "L") shape.lineTo(n[0], n[1]);
+    else if (cmd === "C") shape.bezierCurveTo(n[0], n[1], n[2], n[3], n[4], n[5]);
+    else shape.closePath();
   }
   const vein = new THREE.Path();
   LEAF_VEIN_POINTS.forEach(([x, y], i) => (i === 0 ? vein.moveTo(x, y) : vein.lineTo(x, y)));
@@ -31,7 +33,7 @@ const leafShape = () => {
 };
 
 /** Smallest dimension of the vein hole (its stroke width), in SVG units. */
-const VEIN_WIDTH = 10;
+const VEIN_WIDTH = 20;
 /** Target box the mesh is scaled into (tool units). */
 const BOX = 200;
 /** Extrusion depth + bevel in tool units. The tool's default depth is 60; at

@@ -164,9 +164,10 @@ export const SphereCard = memo(({
 
           <animated.span
             aria-hidden="true"
-            className="absolute left-1/2 top-1/2 z-[3] h-[12vh] w-[12vh] bg-white"
+            className="absolute left-1/2 top-1/2 z-[3] h-[12vh] w-[12vh]"
             style={{
               ...logoMask,
+              backgroundColor: "var(--neon)",
               WebkitMaskSize: "contain",
               maskSize: "contain",
               transform: p.to(sphereLogoTransform),

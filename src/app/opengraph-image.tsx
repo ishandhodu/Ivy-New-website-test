@@ -4,7 +4,7 @@ import { BRAND, LEAF_PATH, LEAF_VEIN_PATH, LEAF_VIEWBOX } from "@/lib/brand";
 import { siteConfig } from "@/lib/site";
 
 // Generated Open Graph / social share card — brand leaf + wordmark + tagline on
-// the dark violet-bloom backdrop. 1200×630 is the canonical OG size.
+// the deep-blue-bloom backdrop. 1200×630 is the canonical OG size.
 export const alt = `${siteConfig.name} — ${siteConfig.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -23,11 +23,11 @@ export default function OpengraphImage() {
           gap: 40,
           textAlign: "center",
           color: BRAND.paper,
-          background: `radial-gradient(70% 90% at 50% 18%, ${BRAND.violetDeep} 0%, ${BRAND.background} 62%)`,
+          background: `radial-gradient(70% 90% at 50% 18%, ${BRAND.blueDeep} 0%, ${BRAND.background} 62%)`,
         }}
       >
         <svg width="132" height="132" viewBox={LEAF_VIEWBOX}>
-          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.paper} fillRule="evenodd" />
+          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.neon} fillRule="evenodd" />
         </svg>
         <div
           style={{

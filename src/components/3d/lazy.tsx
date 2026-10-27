@@ -53,8 +53,14 @@ export const TargetStar = staggered<ComponentProps<typeof TargetStarScene>>(Targ
 
 const SpiralNetworkScene = lazy(() => import("./spiral-network").then((m) => m.SpiralNetwork));
 const PixelGlassScene = lazy(() => import("./pixel-glass").then((m) => m.PixelGlass));
+const StudioDeskScene = lazy(() => import("./studio-desk").then((m) => m.StudioDesk));
+const StudioRevealScene = lazy(() => import("./studio-reveal").then((m) => m.StudioReveal));
 const DemiluneGradientScene = lazy(() => import("./demilune-gradient").then((m) => m.DemiluneGradient));
 
 export const SpiralNetwork = staggered<ComponentProps<typeof SpiralNetworkScene>>(SpiralNetworkScene, 0);
 export const PixelGlass = staggered<ComponentProps<typeof PixelGlassScene>>(PixelGlassScene, 0);
+export const StudioDesk = staggered<ComponentProps<typeof StudioDeskScene>>(StudioDeskScene, 0);
+// The homepage intro film (inside the loader, over the stage) — the first
+// canvas a desktop visitor sees, so slot 0 with the hero gradient.
+export const StudioReveal = staggered<ComponentProps<typeof StudioRevealScene>>(StudioRevealScene, 0);
 export const DemiluneGradient = staggered<ComponentProps<typeof DemiluneGradientScene>>(DemiluneGradientScene, 0);

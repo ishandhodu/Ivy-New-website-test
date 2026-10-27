@@ -30,7 +30,7 @@ export const RobotHome = () => {
     <RobotProvider robot>
       <RobotView />
       <RobotRelease />
-      <SiteHeader nav={c.nav} logo={c.logo} cta={c.headerCta} />
+      <SiteHeader nav={c.nav} cta={c.headerCta} />
       <main>
         {/* The first screen: the hero card at rest. */}
         <section className="relative h-lvh w-full">

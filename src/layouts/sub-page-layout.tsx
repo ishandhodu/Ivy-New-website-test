@@ -20,7 +20,7 @@ export interface SubPageLayoutProps {
 export const SubPageLayout = ({ children, footer }: SubPageLayoutProps) => (
   <>
     <LoaderRelease />
-    <SiteHeader nav={primaryNav} logo="/assets/brand/leaf.svg" cta={headerCta} />
+    <SiteHeader nav={primaryNav} cta={headerCta} />
     <main className="relative bg-background text-paper">{children}</main>
     <SiteFooter {...footer} />
   </>

@@ -32,7 +32,7 @@ export const ContactView = () => (
     <section aria-labelledby="contact-heading" className="mx-auto grid min-h-lvh w-full max-w-[90rem] grid-cols-12 gap-[2.5rem] px-[2.5rem] pb-[5rem] pt-[7.5rem] max-md:grid-cols-1 max-sm:px-[1.25rem] max-sm:pt-[6.5rem]">
       {/* The plate — sticky beside the (taller) form column on desktop. */}
       <div className="col-span-5 max-md:col-span-1">
-        <ContactScene className="sticky top-[6.5rem] h-[calc(100lvh-9rem)] min-h-[32rem] max-md:static max-md:h-[56vh] max-md:min-h-[22rem]" />
+        <ContactScene className="sticky top-[6.5rem] h-[calc(100lvh-9rem)] min-h-[32rem] max-md:relative max-md:h-[56vh] max-md:min-h-[22rem]" />
       </div>
 
       <div className="col-span-7 flex flex-col gap-[2.5rem] max-md:col-span-1">

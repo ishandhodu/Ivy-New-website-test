@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-10-25
+updated: 2026-10-26
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,30 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0038 — Intro loader: the studio film on desktop
+
+- **Status:** Accepted
+- **Date:** 2026-10-26
+- **Context:** The owner wanted a "really cool" logo reveal for the intro, built from the contact page's Studio Scene: the coder typing, then the Ivy Devs logo revealed on their screen. Choices made with the owner: a ~4 s cut on every hard load (skippable), ending by flying into the screen, and phones keep the neon sign (mobile ≥ 90, D-028/D-029).
+- **Decision:** The Studio Scene's geometry and monitor drawing move to `components/3d/studio/` (`build-studio.ts`, `screen.ts`), shared by `studio-desk.tsx` (unchanged behaviour) and a new `studio-reveal.tsx`. The film's beats are standalone `SpringValue`s read in `useFrame`. Timed steps use duration configs, like the neon flicker; the chair spin and the fly-in are physical springs. The monitor canvas is 1280 × 800 and is redrawn only when its frame changes. Before the logo switches on, the film maps the loader's DOM logo rects onto the monitor canvas at the end camera pose, so the handoff to the crisp DOM logo is pixel-aligned. `IntroLoader` picks `film` or `flicker` after mount. Film mode skips on click or any key, falls back to the neon sign if no frame has drawn within 1.5 s, and a `FilmBoundary` catches a failed chunk.
+- **Consequences:** Desktop holds a third WebGL context during the loader (with the hero gradient and glass leaf). R3F forces its context loss when the loader unmounts. The curtain cap is 9 s (was 7 s). The neon sign path (ADR-0033) is intact for phones, reduced motion and fallbacks. Desktop Lighthouse and scroll are not yet re-measured.
+
+## ADR-0037 — Contact plate: the "Studio Scene" desk replaces Pixel Glass
+
+- **Status:** Accepted
+- **Date:** 2026-10-26
+- **Context:** The owner wanted the contact plate to be the standalone Three.js "Studio Scene" (a hooded developer typing at a desk) instead of Pixel Glass (a glass leaf over the IVY DEVS wordmark). The source is a 16:9 page, and its HUD uses CSS keyframes and a CSS transition.
+- **Decision:** Port it to R3F as `components/3d/studio-desk.tsx` (lazy `StudioDesk`, `FrameCap` + `Prewarm`, paused off-screen, still under reduced motion). Keep the source's geometry, warm amber palette and motion. Portrait frames dolly the camera back to fit the desk and stack the floating panels above and below it. The HUD is spring-driven DOM in `views/contact/contact-scene.tsx` (ADR-0002): looping pulse and cursor gated on `useMotionOff`, a `<Handle>` ticker and a nudge that dims on the first pointer move. Copy lives in `contactContent.studio`, colours in the `--studio-*` tokens.
+- **Consequences:** The plate breaks from the sub-page violet with its own amber. `pixel-glass.tsx` stays in the tree and in `lazy.tsx`, so reverting is a one-line import change. Not yet measured with the optimization pipeline.
+
+## ADR-0036 — The neon logo's leaf replaces the rounded placeholder everywhere
+
+- **Status:** Accepted
+- **Date:** 2026-10-25
+- **Context:** Only the loader and hero used the owner's logo; the header, footer, sphere reveal, chrome end-leaf, favicon and share images still used a rounded placeholder leaf.
+- **Decision:** Re-point the shared brand geometry (`LEAF_PATH`, `LEAF_VIEWBOX`, `LEAF_VEIN_POINTS`) at the neon logo's traced outline (`NEON_LEAF.path`) with its Y veins cut out, stopping short of the cusp so the lobes stay joined (one hole, as before). Everything derived from it follows: the two SVGs, `leaf-geometry.ts`, the icon routes. The logo's stem below the cusp is not part of the flat mark (it would not extrude as one solid); the loader and hero keep the full raster/neon art.
+- **Consequences:** The flat mark is wider than tall (464 × 416), so it reads smaller at a given box size — header image enlarged. One source for the logo geometry still.
 
 ## ADR-0035 — Homepage palette: the logo's green over blue
 

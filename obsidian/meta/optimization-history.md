@@ -1,6 +1,6 @@
 ---
 tags: [meta, optimization]
-updated: 2026-10-25
+updated: 2026-10-26
 ---
 
 # Optimization history — AI Studio (Superconscious)
@@ -70,6 +70,8 @@ above for the rebranded site**:
   The LCP poster was re-shot (48 KB, was 108 KB) and renamed
   `glass-leaf-v2.jpg`; robot gradient stills 8 / 17 KB (were 12 / 27 KB).
   Not yet re-measured with the pipeline.
+
+- **Desktop intro film (ADR-0038, 2026-10-26).** On desktop the loader mounts its own R3F canvas (`StudioReveal`, lazy slot 0, `FrameCap`, dpr ≤ 1.5) **while** the hero gradient and glass leaf warm up underneath, so three contexts are live during the intro. The film's is released when the loader unmounts (R3F `forceContextLoss`). The loader is still at 0.999 opacity, with the same 650 ms curtain. Phones are unaffected (they keep the neon sign). Not yet re-measured: if the first frames hitch, start the film first and push the hero canvases back a stagger slot while the loader is up.
 
 ### `/services` WebGL budget (ADR-0029)
 

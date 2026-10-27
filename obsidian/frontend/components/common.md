@@ -12,7 +12,7 @@ providers. Conventions: [[component-conventions]].
 
 | File | Export | Role |
 |------|--------|------|
-| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/`. Reveals on `useLoaderStore.revealed` (mask fade). Phones: spring dropdown (closed links get `tabIndex=-1`). Props `{ nav, logo, cta }`. |
+| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/` (a black tile with the green `NEON_MARK`; no `logo` prop since ADR-0036 follow-up). Reveals on `useLoaderStore.revealed` (mask fade). Phones: spring dropdown (closed links get `tabIndex=-1`). Props `{ nav, logo, cta }`. |
 | `site-footer.tsx` | `SiteFooter` (server) | GetLayers composition `lumora-footer`: paper slab with rounded top, CTA row (two-tone heading + `PillLink`), brand + three link columns (from `data/content/site-links.ts`), legal bar, giant cropped IVY DEVS wordmark. External CTA hrefs open in a new tab. Props `{ heading, headingFaded, cta }`. |
 | `loader-release.tsx` | `LoaderRelease`, `releaseLoader` (client) | Flips `useLoaderStore` to ready + revealed for pages with no intro loader (sub-pages, robot view). Also makes a later client-side visit to `/` skip the intro. `views/home/robot-release.tsx` re-exports it as `RobotRelease`. |
 

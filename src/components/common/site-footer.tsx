@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PillLink } from "@/components/ui/pill-link";
 import { contactLinks, footerLinks, founders, type NavLink } from "@/data/content/site-links";
+import { NEON_MARK } from "@/lib/brand";
 import { siteConfig } from "@/lib/site";
 
 export interface SiteFooterProps {
@@ -57,7 +58,9 @@ export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
         <div className="grid grid-cols-4 gap-[2rem] border-b border-black/10 py-[3rem] max-md:grid-cols-2 max-sm:grid-cols-1">
           <div className="flex flex-col gap-[1rem]">
             <Link href="/" className="flex items-center gap-[0.75rem] text-[1.25rem] font-medium">
-              <Image src="/assets/brand/leaf.svg" alt="" width={28} height={28} />
+              <span aria-hidden="true" className="flex size-[2.25rem] items-center justify-center rounded-btn bg-nav-cta">
+                <Image src={NEON_MARK} alt="" width={26} height={26} />
+              </span>
               {siteConfig.name}
             </Link>
             <p className="m-0 max-w-[24ch] text-[0.9375rem] leading-relaxed text-black/60">

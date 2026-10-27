@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site";
 /**
  * Generated web app manifest (served at `/manifest.webmanifest`). Icons point
  * at the generated `app/icon.tsx` route so the PWA mark stays in sync with the
- * favicon and share images — all derived from the brand star.
+ * favicon and share images — all derived from the brand leaf.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

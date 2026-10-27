@@ -17,11 +17,11 @@ export default function AppleIcon() {
           height: "100%",
           alignItems: "center",
           justifyContent: "center",
-          background: `radial-gradient(60% 60% at 50% 42%, ${BRAND.violetDeep} 0%, ${BRAND.background} 72%)`,
+          background: `radial-gradient(60% 60% at 50% 42%, ${BRAND.blueDeep} 0%, ${BRAND.background} 72%)`,
         }}
       >
         <svg width="118" height="118" viewBox={LEAF_VIEWBOX}>
-          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.paper} fillRule="evenodd" />
+          <path d={`${LEAF_PATH} ${LEAF_VEIN_PATH}`} fill={BRAND.neon} fillRule="evenodd" />
         </svg>
       </div>
     ),

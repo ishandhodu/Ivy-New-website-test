@@ -9,11 +9,11 @@ import { Hover } from "@/components/animation/springs/hover";
 import { useRobot } from "@/components/common/robot-view";
 import { useLoaderStore } from "@/hooks/use-loader";
 import type { NavLink } from "@/data/content/site-links";
+import { NEON_MARK } from "@/lib/brand";
 import { fadeMask } from "@/utils/animation/fade-mask";
 
 export interface SiteHeaderProps {
   nav: NavLink[];
-  logo: string;
   /** Black call-to-action pinned to the right of the bar. */
   cta?: { label: string; href: string };
 }
@@ -43,7 +43,7 @@ export interface SiteHeaderProps {
  * a wrapper of a `position: fixed` child gets composited separately and snaps
  * instead of animating.
  */
-export const SiteHeader = ({ nav, logo, cta }: SiteHeaderProps) => {
+export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
   const robot = useRobot();
   // The robot form has no loader to wait for: the bar is served at rest.
   const revealed = useLoaderStore((s) => s.revealed) || robot;
@@ -79,7 +79,7 @@ export const SiteHeader = ({ nav, logo, cta }: SiteHeaderProps) => {
         <Link
           href="/"
           aria-label="Ivy Devs — home"
-          className="flex h-[40px] w-[40px] items-center justify-center rounded-btn bg-nav-logo"
+          className="flex h-[40px] w-[40px] items-center justify-center rounded-btn bg-nav-cta"
         >
           <Hover
             tag="span"
@@ -88,7 +88,7 @@ export const SiteHeader = ({ nav, logo, cta }: SiteHeaderProps) => {
             config={{ tension: 200, friction: 18 }}
             className="flex items-center justify-center"
           >
-            <Image src={logo} alt="" width={20} height={20} priority />
+            <Image src={NEON_MARK} alt="" width={26} height={26} priority />
           </Hover>
         </Link>
 
