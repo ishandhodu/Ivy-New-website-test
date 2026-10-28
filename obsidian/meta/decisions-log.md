@@ -10,6 +10,38 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0042 — Phones enter through a welcome screen (`/welcome`)
+
+- **Status:** Accepted
+- **Date:** 2026-10-28
+- **Context:** After ADR-0041 the owner still saw the homepage glitch on a fresh phone load, while arriving from inside the site (`/work`, then the logo) played smoothly. The code difference between the two paths:
+  - `IntroLoader` plays only on a hard load of `/`. An in-site arrival skips it, because `useLoaderStore.revealed` was already set by `LoaderRelease` on the sub-page.
+  - By then the sub-page has also loaded the site's code and the 3D engine (the `/work` hero runs the Demilune gradient).
+
+  The owner asked for a phone-only welcome page that buys about 5 s and then hands off to the homepage: a big Enter option, a distinct arrow pointing at the logo, an auto-"tap" when the timer ends, not in the nav, and users never come back to it.
+- **Decision:**
+  - (1) **Entry.** `src/proxy.ts` sends a phone's fresh open of `/` to `/welcome`: a 307 that keeps the query, with `cache-control: private, no-store`.
+    - *Phone* is `isPhoneUserAgent` (`/Mobi/i`, `utils/phone-ua.ts`).
+    - *Fresh open* is `Sec-Fetch-Dest: document`. Next 16 hides its `rsc` / `next-router-prefetch` headers from the proxy (bundled `proxy.md`, "RSC requests and rewrites"), so without Fetch Metadata the welcome page's own in-app navigation to `/` would bounce straight back. A browser that doesn't send the header (Safari < 16.4) is never redirected.
+    - *From the welcome page itself* (`Sec-Fetch-Site: same-origin` and a `Referer` path of `/welcome`) goes through: a tap on its real links before hydration, or Next's hard-navigation fallback.
+    - Bots keep the robot rewrite (D-016) and are checked first. Desktop and tablets are never redirected.
+  - (2) **The page.** `noindex` (new `noIndex` on `generateMetadata`), and not in `primaryNav`, `footerLinks` or `sitemap.ts`. The path is `welcomePath` in `site-links.ts`. The shell is `LoaderRelease` + `SiteHeader replace` + one `h-svh` screen.
+    - The design follows the owner's GetLayers picks: the template's `ai-studio-cta` skeleton (two-line heading with the second line dimmed, one line of copy, a pill), and the homepage tour's handwritten note with a `ScribbleArrow` drawn up to the logo (`[data-home-logo]`, measured like `tour-handoff.tsx`).
+    - The background is the **Cynosure** gradient (`cynosure-gradient.tsx`, roll 001, palette re-tinted to the logo green and blue), aimed at the logo.
+    - The Enter pill's fill is the 5-second timer.
+  - (3) **Warm-up.** While it counts down, `warmHome` (`views/welcome/warm-home.ts`) does three things:
+    - prefetches `/`
+    - runs the homepage scenes' own `import()`s (`preloadShowreelScenes()` in `components/3d/lazy.tsx`, the same loaders and the same chunks)
+    - decodes the homepage's first-screen images at the exact URLs it will request: `getImageProps` with the components' `sizes`, the glass leaf's texture in CORS mode, and the phone tiles
+  - (4) **Hand-off.** At 5 s the logo gets an auto-tap ripple and the page calls `router.replace("/")`. If the downloads are still in flight, the timer parks just short of full (GetLayers' "holding ceiling") and goes when they land, with a 10 s cap. A tap on the logo or Enter goes at once. Every link replaces history, so the back button never lands on `/welcome`.
+- **Consequences:**
+  - **Same path as the owner's test.** A phone reaches the homepage the way that path did: the same document, no intro curtain, and the scene chunks and first-screen images already cached. WebKit re-requested nothing after the hand-off. Chromium sent only 304 revalidations: 4.2 KB of headers for 587 KB of images.
+  - **Measured** in the same emulation (CPU ×4 + Fast 4G), swiping straight after arriving: the welcome hand-off froze 533–676 ms in total; the owner's `/work` → logo path froze 744 ms. No black frames in either.
+  - **The phone neon-sign loader is mostly bypassed now.** It remains the fallback for fresh loads the proxy lets through (old Safari, links from `/welcome` before hydration). The homepage itself is unchanged.
+  - **A refresh of `/` on a phone** goes through the welcome page again, since that is a fresh open.
+  - **SE-class phones (≈548 px tall):** on a first visit the cookie banner covers the Enter pill. The logo, the arrow and the auto hand-off still work.
+  - **To remove:** drop the proxy branch. **Contingency:** the owner's test also scrolled `/work` first, so if a fresh load still glitches after the hand-off, the next step is "swipe up to enter" on the same page.
+
 ## ADR-0041 — Phone homepage loads ready: static phone tiles, ready-gated loader
 
 - **Status:** Accepted

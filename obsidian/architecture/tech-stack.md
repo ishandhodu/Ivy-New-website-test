@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-10-26
+updated: 2026-10-28
 ---
 
 # Tech Stack
@@ -68,7 +68,8 @@ three GetLayers ports (ADR-0026): `spiral-network.tsx` ([[services-page]]),
 `UnrealBloomPass` / `OutputPass` / `ShaderPass` from `three/examples/jsm`;
 replaced on the plate by `studio-desk.tsx`, ADR-0037; its geometry in `studio/` is
 shared with the homepage intro film `studio-reveal.tsx`, ADR-0038) and
-`demilune-gradient.tsx` ([[work-page]]) — all lazy chunks via `lazy.tsx`, one
+`demilune-gradient.tsx` ([[work-page]]), plus `cynosure-gradient.tsx` for the
+phone welcome screen ([[welcome-page]], ADR-0042) — all lazy chunks via `lazy.tsx`, one
 per page above the fold. The `/services` showcase (ADR-0029) adds three more
 WebGL leaves, each inside a lazy visual chunk (`views/services/visuals/index.tsx`,
 not `lazy.tsx`) and mounted only while its chapter is open: `blocky-grid.tsx`

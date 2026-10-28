@@ -28,6 +28,13 @@ export const primaryNav: NavLink[] = [
 /** Black call-to-action pinned to the right of the header bar. */
 export const headerCta: NavLink = { label: "Book a call", href: "/contact" };
 
+/**
+ * The phone welcome screen (ADR-0042) — a page of its own, deliberately left
+ * out of `primaryNav`, `footerLinks` and the sitemap. The proxy sends a phone's
+ * fresh open of `/` there, and every way out of it replaces it in history.
+ */
+export const welcomePath = "/welcome";
+
 export const contactLinks = {
   /** Thirty-minute intro call (Ishan's Calendly, as linked from ivy-dev.com). */
   booking: "https://calendly.com/ishan-ivy-dev/30min",

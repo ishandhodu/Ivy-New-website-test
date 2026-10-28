@@ -8,6 +8,30 @@ updated: 2026-10-28
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-10-28 — Phone welcome screen (`/welcome`, ADR-0042)
+
+A phone opening ivy-dev.com fresh now lands on a one-screen welcome page first:
+- **What it shows:** "Welcome to Ivy Devs", a handwritten "tap the logo to enter" note with an arrow up to the logo, and a big Enter pill whose fill is a 5-second timer. Behind it is the GetLayers Cynosure gradient in the logo's green and blue, with every streak pointing at the logo.
+- **What it does meanwhile:** it downloads the homepage's code, 3D scenes and first-screen images.
+- **The hand-off:** at 0 the logo gets an auto-tap ripple and the page moves to the homepage in-site, so there's no reload and no intro curtain. That's the path that always played smoothly.
+- **Hidden:** it isn't in the nav, footer, sitemap or search results, and the back button never returns to it.
+
+Desktop, tablets and robots go straight to the homepage. The homepage itself is unchanged.
+- **New:**
+  - `src/app/welcome/page.tsx`
+  - `src/views/welcome.tsx`, `src/views/welcome/welcome-stage.tsx`, `src/views/welcome/warm-home.ts`
+  - `src/data/content/welcome.ts`
+  - `src/components/3d/cynosure-gradient.tsx` + `cynosure-shader.ts`
+  - `src/utils/phone-ua.ts`
+- **Changed:**
+  - `src/proxy.ts`: the phone redirect
+  - `SiteHeader`: `replace` and `data-home-logo`
+  - `PillLink`: `replace` and `aria-label`
+  - `generateMetadata`: `noIndex`
+  - `lazy.tsx`: `CynosureGradient` and `preloadShowreelScenes`
+  - `site-links.ts`: `welcomePath`
+  - `getlayers.json`: `/welcome`
+
 ## 2026-10-27 — Fix: hero "See the work" / "Book a call" clicks swallowed
 
 The pinned aurora overlay (`fixed inset-0 z-30`, `pointer-events-none`) holds an R3F `<Canvas>` whose wrapper sets its own `pointer-events: auto`, so the full-screen canvas took every click meant for the hero buttons (hit-test showed `CANVAS`). `FlameBackground` now passes `pointerEvents: "none"` on the Canvas style. Found by testing with a normal browser UA — bot UAs are rewritten to `/robot-view`, which has no stage or canvases.

@@ -1,6 +1,6 @@
 ---
 tags: [frontend, components, ui, stable]
-updated: 2026-10-25
+updated: 2026-10-28
 ---
 
 # Components Catalog — `components/ui/`
@@ -41,7 +41,7 @@ tokens these consume. First introduced with the [[home-page]] build (ADR-0014).
 
 | File | Export | Role |
 |------|--------|------|
-| `pill-link.tsx` | `PillLink` (client) | A real `next/link` styled as a button; variants `ghost` / `solid` / `ink` / `paper`; hover is a spring-driven wash overlay (`Hover`, 0 → 12 %), never a CSS transition. `external` opens a new tab with `rel="noopener noreferrer"`. Sizing via `className` (vmin on the showreel, rem on sub-pages). |
+| `pill-link.tsx` | `PillLink` (client) | A real `next/link` styled as a button; variants `ghost` / `solid` / `ink` / `paper`; hover is a spring-driven wash overlay (`Hover`, 0 → 12 %), never a CSS transition. `external` opens a new tab with `rel="noopener noreferrer"`. `replace` replaces the history entry instead of pushing one (the welcome screen's Enter pill, ADR-0042). `aria-label` names it when the visible label is too terse. Sizing via `className` (vmin on the showreel, rem on sub-pages). |
 | `section-heading.tsx` | `SectionHeading` | Sub-page section header: eyebrow with an accent lead rule, two-tone `<h2>` (second line at 40 %) revealed per line by `TextReveal`, optional lede. Pass `id` to the section's `aria-labelledby`. |
 | `text-reveal.tsx` | `TextReveal` | Now also accepts `tag="span"` — one engine per designed line *inside* a heading (a `<p>` inside `<h2>` is invalid HTML). |
 | `arrow-button.tsx` | `ArrowButton` | `rounded-chip` (undefined token) → `rounded-btn`. Still unused. |

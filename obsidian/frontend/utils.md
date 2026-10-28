@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-10-25
+updated: 2026-10-28
 ---
 
 # Catalog — Utilities
@@ -12,6 +12,15 @@ Pure helper functions in `src/utils/` (no side effects, unless noted).
 `isBot(): Promise<boolean>` — **server-only**. Reads the `user-agent` header,
 returns `true` for crawlers/audit tools. Used to skip heavy animation for bots.
 See [[seo-metadata]].
+
+## `phone-ua.ts`
+
+`isPhoneUserAgent(ua)` — `true` for a phone browser's user agent (`/Mobi/i`:
+iPhone Safari, Android phones and the in-app browsers built on them; iPadOS
+sends a desktop UA and Android tablets drop "Mobile", so tablets are `false`).
+Pure, same style as `bot-ua.ts`. Read by `src/proxy.ts`, which has no viewport
+to measure, to send a phone's fresh open of `/` to the welcome screen
+(ADR-0042, [[welcome-page]]).
 
 ## `scroll-to.ts`
 

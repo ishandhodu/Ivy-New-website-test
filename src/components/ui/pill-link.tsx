@@ -14,6 +14,10 @@ export interface PillLinkProps {
   className?: string;
   /** Open in a new tab (external project links). */
   external?: boolean;
+  /** Replace the current history entry instead of pushing one (the phone welcome screen). */
+  replace?: boolean;
+  /** Accessible name, when the visible label alone is too terse. */
+  "aria-label"?: string;
 }
 
 /** Surface + ink per variant, and the hover wash laid over it. */
@@ -30,11 +34,21 @@ const SURFACE: Record<PillLinkVariant, { base: string; wash: string }> = {
  * above the wash with `pointer-events-none` so the wash element owns the
  * hover events. Internal routes use `next/link`; `external` opens a new tab.
  */
-export const PillLink = ({ href, children, variant = "ink", className = "", external = false }: PillLinkProps) => {
+export const PillLink = ({
+  href,
+  children,
+  variant = "ink",
+  className = "",
+  external = false,
+  replace = false,
+  "aria-label": ariaLabel,
+}: PillLinkProps) => {
   const surface = SURFACE[variant];
   return (
     <Link
       href={href}
+      replace={replace}
+      aria-label={ariaLabel}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`relative isolate inline-flex items-center justify-center overflow-hidden rounded-btn leading-none ${surface.base} ${className}`}
     >

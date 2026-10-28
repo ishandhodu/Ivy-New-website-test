@@ -1,6 +1,6 @@
 ---
 tags: [frontend, page, stable]
-updated: 2026-10-27
+updated: 2026-10-28
 ---
 
 # Home Page — Ivy Devs Showreel ("The internet is being rebuilt")
@@ -96,6 +96,15 @@ without the owner asking for that specific change.
     hard cap
   - While it waits, a neon hairline under the wordmark fills.
 - Desktop's film loader is unchanged.
+
+**Phone entry (ADR-0042).** A phone's fresh open of `/` now goes through the
+welcome screen first ([[welcome-page]]). The proxy redirects it to `/welcome`,
+which counts down about 5 s while it downloads this page's route, scene chunks
+and first-screen images, then arrives here in-site. So on phones `IntroLoader`
+is skipped (`revealed` is already set) and the stage mounts from cache, exactly
+like a visit from another page. Nothing in this page changed for it. Keep the
+welcome screen's warm-up `sizes` in step with `hero-card.tsx` and
+`catalist-card.tsx`, and new scenes in step with `preloadShowreelScenes`.
 
 ## The model — one scroll, one spring
 

@@ -313,6 +313,41 @@
           "composition": "lumora-footer"
         }
       ]
+    },
+    "/welcome": {
+      "status": "built",
+      "note": "Phone-only welcome screen (ADR-0042): a phone's fresh open of / is sent here by src/proxy.ts; it warms the homepage for ~5 s, then hands off in-site.",
+      "sections": [
+        {
+          "section": "welcome",
+          "composition": "ai-studio-cta",
+          "files": [
+            "src/views/welcome.tsx",
+            "src/views/welcome/welcome-stage.tsx",
+            "src/views/welcome/warm-home.ts",
+            "src/data/content/welcome.ts"
+          ],
+          "gradient": {
+            "id": "cynosure",
+            "roll": "cynosure-001",
+            "preview": "https://www.getlayers.ai/?layer=cynosure",
+            "file": "src/components/3d/cynosure-gradient.tsx",
+            "deviations": {
+              "palette": "logo ramp, not the violet tint map: bg #000000 · A #0a2550 · B #7dff9c (--neon) · C #1c6fa6 · D #d4fbe4 (--card-ivy stops); owner's pick",
+              "aim": "burst centre aimed at the header logo ([data-home-logo]) instead of resting at the centre; a touch re-aims it, release swings it back"
+            },
+            "note": "tone kept at roll 001's: a brighter midpoint/glow put the logo's core behind the heading at ~2.3:1"
+          },
+          "reused": [
+            "tour handwritten note + ScribbleArrow (views/home/tour-hello.tsx language)",
+            "PillLink paper"
+          ],
+          "deviations": [
+            "the arrow points at the header logo, measured like tour-handoff",
+            "the pill's fill is the 5 s timer (GetLayers 'holding ceiling' at 0.92 while downloads are in flight)"
+          ]
+        }
+      ]
     }
   },
   "effects": {

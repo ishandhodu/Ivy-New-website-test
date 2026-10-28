@@ -1,6 +1,6 @@
 ---
 tags: [meta, optimization]
-updated: 2026-10-27
+updated: 2026-10-28
 ---
 
 # Optimization history — AI Studio (Superconscious)
@@ -87,6 +87,16 @@ above for the rebranded site**:
   - Fix: phones get static 1280-px WebP tiles (496 KB total), and the neon-sign loader waits for every stage scene, the tiles and settled frames (15 s cap).
   - After (Chrome at CPU ×4 + 4G, cold cache): unlock 4.9 s with all scenes up, 0 ms of freezes after unlock. Swiping at unlock went from 490 ms frozen (worst 283 ms) to 0 ms.
   - Desktop: film loader timing unchanged (5.1 vs 5.3 s), same tile URLs, layout dumps identical.
+
+- **Phone entry through `/welcome` (ADR-0042, 2026-10-28).** After ADR-0041 the owner still saw a fresh phone load glitch, while arriving from another page (`/work`, then the logo) played fine.
+  - The welcome screen reproduces that path: a fresh load elsewhere, then an in-site arrival that skips `IntroLoader`.
+  - Its countdown downloads the homepage's route, the five scenes' chunks (`preloadShowreelScenes`) and the first-screen images at the homepage's own URLs.
+  - Measured (production build):
+    - WebKit re-requested nothing after the hand-off. Chromium sent only 304 revalidations (4.2 KB of headers for 587 KB of images).
+    - Five canvases up about 0.8 s after the hand-off.
+    - Swiping straight after arriving (Chrome CPU ×4 + Fast 4G): 533–676 ms frozen in total, worst 192–217 ms, while the scenes create their contexts and compile. The owner's `/work` → logo path measured 744 ms, worst 209 ms. No black frames.
+  - Not covered: context creation and shader compiles still happen after arrival; only downloads and decodes move to the welcome screen.
+  - Don't remove or weaken the phone redirect without re-testing a fresh load on a real iPhone. If a fresh load still glitches, the owner's test also scrolled `/work` first, so the next step is "swipe up to enter" ([[welcome-page]]).
 
 ### `/services` WebGL budget (ADR-0029)
 

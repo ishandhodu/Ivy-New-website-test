@@ -22,6 +22,8 @@ interface MetadataProps {
   twitterHandle?: string;
   author?: string;
   siteName?: string;
+  /** Keep the page out of search results (`noindex`; links are still followed). */
+  noIndex?: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export function generateMetadata({
   twitterHandle = siteConfig.twitterHandle,
   author = siteConfig.author,
   siteName = siteConfig.name,
+  noIndex = false,
 }: MetadataProps = {}): Metadata {
   return {
     // Resolves every relative URL below to an absolute one.
@@ -70,7 +73,7 @@ export function generateMetadata({
     },
     manifest: "/manifest.webmanifest",
     robots: {
-      index: true,
+      index: !noIndex,
       follow: true,
     },
   };

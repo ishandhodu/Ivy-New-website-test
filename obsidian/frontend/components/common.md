@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-10-25
+updated: 2026-10-28
 ---
 
 # Catalog — Common Components
@@ -12,7 +12,7 @@ providers. Conventions: [[component-conventions]].
 
 | File | Export | Role |
 |------|--------|------|
-| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/` (a black tile with the green `NEON_MARK`; no `logo` prop since ADR-0036 follow-up). Reveals on `useLoaderStore.revealed` (mask fade). Links show at every width (no menu toggle or dropdown since ADR-0039; phone tiles are 58 px wide with 12 px type, the bar is 307 px). On phone sub-pages the bar also slides up out of the way on scroll down and back on scroll up (`useHideOnScroll` + a spring added to the entrance transform; pinned near the top). The homepage never hides it (ADR-0040). Props `{ nav, cta }`. |
+| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/` (a black tile with the green `NEON_MARK`; no `logo` prop since ADR-0036 follow-up). Reveals on `useLoaderStore.revealed` (mask fade). Links show at every width (no menu toggle or dropdown since ADR-0039; phone tiles are 58 px wide with 12 px type, the bar is 307 px). On phone sub-pages the bar also slides up out of the way on scroll down and back on scroll up (`useHideOnScroll` + a spring added to the entrance transform; pinned near the top). The homepage never hides it (ADR-0040), and neither does the welcome screen. Props `{ nav, cta, replace? }`. `replace` makes every link replace the history entry instead of pushing one; the phone welcome screen passes it, so the back button never returns there (ADR-0042). The logo link carries `data-home-logo` (an attribute only, no visual change), which the welcome screen's arrow, gradient and auto-tap ripple aim at ([[welcome-page]]). |
 | `site-footer.tsx` | `SiteFooter` (server) | GetLayers composition `lumora-footer`: paper slab with rounded top, CTA row (two-tone heading + `PillLink`), brand + three link columns (from `data/content/site-links.ts`), legal bar, giant cropped IVY DEVS wordmark. External CTA hrefs open in a new tab. Phones: the link bank is two columns (brand spans both). Props `{ heading, headingFaded, cta }`. |
 | `loader-release.tsx` | `LoaderRelease`, `releaseLoader` (client) | Flips `useLoaderStore` to ready + revealed for pages with no intro loader (sub-pages, robot view). Also makes a later client-side visit to `/` skip the intro. `views/home/robot-release.tsx` re-exports it as `RobotRelease`. |
 

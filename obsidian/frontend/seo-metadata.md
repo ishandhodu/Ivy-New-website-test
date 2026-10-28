@@ -1,6 +1,6 @@
 ---
 tags: [frontend, seo, stable]
-updated: 2026-05-21
+updated: 2026-10-28
 ---
 
 # SEO & Metadata
@@ -41,7 +41,9 @@ export const viewport = generateViewport();
   on the metadata object (Next deprecated it there).
 
 Accepted `generateMetadata` options: `title`, `description`, `url`,
-`twitterHandle`, `author`, `siteName`.
+`twitterHandle`, `author`, `siteName`, `noIndex` (→ `robots: noindex, follow`;
+used by the phone welcome screen `/welcome`, which is also left out of
+`sitemap.ts` — [[welcome-page]]).
 
 ## Brand images (generated)
 
@@ -86,6 +88,12 @@ PageSpeed, HeadlessChrome, GTmetrix, Pingdom, Bingbot, Yandexbot.
 > behaviour also borders on cloaking. Prefer the [[animation-system|reduced-motion]]
 > path (`<ReducedMotion>`): animations only touch opacity/transform, so content
 > is always in the DOM and crawlers see it regardless. Use `isBot()` sparingly.
+
+The request proxy (`src/proxy.ts`) reads the same list (`utils/bot-ua.ts`) to
+rewrite a robot's `/` to `/robot-view`. It checks that **before** it sends a
+phone's fresh open of `/` to the welcome screen (ADR-0042). So Googlebot
+Smartphone, Lighthouse mobile and PageSpeed always get the home page itself,
+never a redirect. Verified with curl on a production build, 2026-10-28.
 
 ## Static assets
 

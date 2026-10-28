@@ -9,7 +9,7 @@ import { useRobot } from "@/components/common/robot-view";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useLoaderStore } from "@/hooks/use-loader";
 import { PHONE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
-import type { NavLink } from "@/data/content/site-links";
+import { welcomePath, type NavLink } from "@/data/content/site-links";
 import { NEON_MARK } from "@/lib/brand";
 import { fadeMask } from "@/utils/animation/fade-mask";
 
@@ -17,6 +17,11 @@ export interface SiteHeaderProps {
   nav: NavLink[];
   /** Black call-to-action pinned to the right of the bar. */
   cta?: { label: string; href: string };
+  /**
+   * Every link replaces the current history entry instead of pushing one —
+   * the phone welcome screen, so the back button never returns to it.
+   */
+  replace?: boolean;
 }
 
 /**
@@ -37,7 +42,10 @@ export interface SiteHeaderProps {
  * (its showreel is left exactly as it was), and neither does desktop.
  *
  * `data-tour-target` marks what the homepage tour's arrows point at
- * (`views/home/tour-handoff.tsx`): the inline links.
+ * (`views/home/tour-handoff.tsx`): the inline links. `data-home-logo` marks
+ * the logo tile for the phone welcome screen's arrow and auto-tap
+ * (`views/welcome/welcome-stage.tsx`), which also keeps the bar from sliding
+ * away there.
  *
  * Entrance: the visible `<nav>` bar (a normal-flow element) fades + slides in
  * (the fade drawn as a uniform mask, opacity stays 1 — see `fade-mask.ts`)
@@ -46,7 +54,7 @@ export interface SiteHeaderProps {
  * a wrapper of a `position: fixed` child gets composited separately and snaps
  * instead of animating.
  */
-export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
+export const SiteHeader = ({ nav, cta, replace = false }: SiteHeaderProps) => {
   const robot = useRobot();
   // The robot form has no loader to wait for: the bar is served at rest.
   const revealed = useLoaderStore((s) => s.revealed) || robot;
@@ -59,9 +67,10 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
 
   const pathname = usePathname();
   // Phone sub-pages only: slide away on scroll down, back on scroll up. The
-  // homepage keeps the bar in place through its showreel, as it always had.
+  // homepage keeps the bar in place through its showreel, as it always had,
+  // and so does the welcome screen, whose arrow points at the logo.
   const phone = useMediaQuery(PHONE_QUERY);
-  const scrolledAway = useHideOnScroll(phone && !robot && pathname !== "/");
+  const scrolledAway = useHideOnScroll(phone && !robot && pathname !== "/" && pathname !== welcomePath);
   const hide = useSpring({
     y: scrolledAway ? 1 : 0,
     config: { tension: 320, friction: 34 },
@@ -87,7 +96,9 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
       >
         <Link
           href="/"
+          replace={replace}
           aria-label="Ivy Devs — home"
+          data-home-logo
           className="flex h-[40px] w-[40px] items-center justify-center rounded-btn bg-nav-cta"
         >
           <Hover
@@ -107,6 +118,7 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
             <li key={link.label} className="flex">
               <Link
                 href={link.href}
+                replace={replace}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 data-tour-target="link"
                 className="flex h-[40px] w-[88px] items-center justify-center rounded-btn bg-nav-item max-[760px]:w-[66px] max-sm:w-[58px]"
@@ -128,6 +140,7 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
         {cta && (
           <Link
             href={cta.href}
+            replace={replace}
             className="flex h-[40px] items-center justify-center rounded-btn bg-nav-cta px-[22px] text-[15px] font-medium text-nav-cta-ink max-[760px]:px-[16px] max-[760px]:text-[13px] max-sm:px-[12px] max-sm:text-[12px]"
           >
             {cta.label}

@@ -1,6 +1,6 @@
 ---
 tags: [moc, home]
-updated: 2026-05-21
+updated: 2026-10-28
 ---
 
 # 🧠 Ivy Devs site — Project Brain
@@ -44,6 +44,7 @@ humans and AI agents (Claude Code, Cursor).
 - [[work-page]] — `/work`: client ring, filterable 20-build archive, testimonials
 - [[services-page]] — `/services`: Spiral Network hero, disciplines, process, automations
 - [[contact-page]] — `/contact`: Pixel Glass plate, the contact form, founders
+- [[welcome-page]] — `/welcome`: the phone welcome screen a fresh open of `/` passes through (ADR-0042)
 - [[html-semantics]] — semantic, accessible, SEO-correct markup rules
 - [[seo-metadata]] — metadata generation & bot detection
 - [[components/animation-springs|Spring components catalog]]

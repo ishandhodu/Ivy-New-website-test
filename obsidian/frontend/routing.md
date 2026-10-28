@@ -1,6 +1,6 @@
 ---
 tags: [frontend, stable]
-updated: 2026-10-25
+updated: 2026-10-28
 ---
 
 # Routing
@@ -39,12 +39,21 @@ see [[component-conventions]] hard rule #6.
 | `/services` | `src/app/services/page.tsx` | `views/services.tsx` → `ServicesView` ([[services-page]]) |
 | `/contact` | `src/app/contact/page.tsx` | `views/contact.tsx` → `ContactView` ([[contact-page]]) |
 | `/privacy-policy` | `src/app/privacy-policy/page.tsx` | `views/legal` → `PrivacyPolicyView` |
+| `/welcome` | `src/app/welcome/page.tsx` | `views/welcome.tsx` → `WelcomeView` — the phone welcome screen; `noindex`, unlinked ([[welcome-page]]) |
 | `POST /api/contact` | `src/app/api/contact/route.ts` | Route Handler — contact form → Supabase + Discord ([[api-architecture]]) |
 
-Every route except `/` renders inside `layouts/sub-page-layout.tsx`
+Every route except `/` and `/welcome` renders inside `layouts/sub-page-layout.tsx`
 (`SubPageLayout`: `LoaderRelease` + the shared `SiteHeader` + `<main>` +
-`SiteFooter`). Per-page metadata comes from `generateMetadata({ title, url })`
+`SiteFooter`). `/welcome` is the same shell without the footer, its header
+links replacing history. Per-page metadata comes from `generateMetadata({ title, url })`
 — the root template appends " — Ivy Devs".
+
+**`src/proxy.ts`** (matcher `/`, `/robot-view`) runs before the CDN cache:
+- A bot asking for `/` is rewritten to `/robot-view` (D-016).
+- **A phone's fresh open of `/` is redirected (307) to `/welcome`** (ADR-0042, [[welcome-page]]). A fresh open means a phone UA (`utils/phone-ua.ts`) plus `Sec-Fetch-Dest: document`, not coming from `/welcome` itself.
+  - Next hides its own `rsc` / `next-router-prefetch` headers from the proxy, so the browser's Fetch Metadata is what keeps in-app navigations and prefetches of `/` from being redirected.
+  - Never redirect `/` on anything that an in-app navigation also sends.
+- A person on `/robot-view` is sent to `/`.
 
 ## Special files
 
