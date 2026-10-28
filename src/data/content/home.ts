@@ -33,10 +33,6 @@ export interface PortfolioItem {
   video?: string;
   /** First frame, shown until (or instead of) the video. */
   poster: string;
-  /** Phone-size (390×844) recording of the same live site, for portrait phones. */
-  videoMobile?: string;
-  /** First frame of `videoMobile`. */
-  posterMobile?: string;
   href: string;
 }
 
@@ -110,8 +106,9 @@ export interface ShowreelContent {
   tour: {
     /** Beat 1, on arrival — first visit only. */
     hello: TourNote;
-    /** Beat 2, at the final block — arrows up to the nav links. */
-    handoff: TourNote;
+    /** Beat 2, at the final block — arrows up to the nav links (or, on a
+     *  phone, to the menu button that hides them). */
+    handoff: { desktop: TourNote; phone: TourNote };
   };
 }
 
@@ -193,8 +190,6 @@ export const homeContent: ShowreelContent = {
         days: 21,
         video: `${A}/portfolio-footyup.mp4`,
         poster: `${A}/portfolio-footyup.jpg`,
-        videoMobile: `${A}/portfolio-footyup-mobile.mp4`,
-        posterMobile: `${A}/portfolio-footyup-mobile.jpg`,
         href: "https://www.footyup.net/",
       },
       {
@@ -204,8 +199,6 @@ export const homeContent: ShowreelContent = {
         days: 14,
         video: `${A}/portfolio-eastwick.mp4`,
         poster: `${A}/portfolio-eastwick.jpg`,
-        videoMobile: `${A}/portfolio-eastwick-mobile.mp4`,
-        posterMobile: `${A}/portfolio-eastwick-mobile.jpg`,
         href: "https://eastwickexternalservices.org/",
       },
       {
@@ -215,8 +208,6 @@ export const homeContent: ShowreelContent = {
         days: 18,
         video: `${A}/portfolio-outfittr.mp4`,
         poster: `${A}/portfolio-outfittr.jpg`,
-        videoMobile: `${A}/portfolio-outfittr-mobile.mp4`,
-        posterMobile: `${A}/portfolio-outfittr-mobile.jpg`,
         href: "https://outfittrs.com/",
       },
     ],
@@ -230,6 +221,9 @@ export const homeContent: ShowreelContent = {
   },
   tour: {
     hello: { lead: "hi! welcome to Ivy Devs", follow: "scroll through, we'll show you around" },
-    handoff: { lead: "that was the tour!", follow: "now go see Work, Services & Contact" },
+    handoff: {
+      desktop: { lead: "that was the tour!", follow: "now go see Work, Services & Contact" },
+      phone: { lead: "that was the tour!", follow: "tap here for Work, Services & Contact" },
+    },
   },
 };

@@ -66,22 +66,23 @@ site and never find Work / Services / Contact. Two handwritten beats (Caveat,
 Robots never see it (the robot form renders `RobotHome`). Fades are drawn with
 `fadeMask`; landmarks are `aside`s named "Welcome note" / "Where to next".
 
-## Phone layout (2026-10-27, ADR-0039)
+## Phones: the showreel is left as built (ADR-0040)
 
-Portrait phones run the **same** choreography, timeline, scenes and timing as
-desktop. Only layout changed, in the places where the desktop composition didn't
-fit a portrait screen:
+The phone layer (ADR-0039) does **not** reach inside the showreel. A first pass
+retuned its phone layout (flight tile shape, portfolio phone clips and card
+shape, card-face text, sphere copy width, final-leaf position, CTA placement)
+and the owner read it as the scroll animation being broken on his iPhone, so on
+2026-10-27 every showreel file went back to its `e5b9b08` state. What phones get
+on `/` beyond desktop's choreography is outside the scroll animation:
 
 | Where | Phone change |
 |-------|--------------|
-| Hero headline | `max-sm:pt-[3.5rem]` clears the header pill; the hello note moved to 19vh so it doesn't sit on the headline. |
-| Product + sphere card faces | Cards are 64vmin wide on phones vs 42vmin on desktop, so every size inside is ×1.5 under `max-sm:` — the desktop face's proportions (labels were 5–8 px). The product screenshot's `sizes` is `64vmin` on phones. |
-| Carousel CTA, final CTA button | ≥44 px tap targets. |
-| Sphere body | `MOBILE.sphereBodyWVmin` 82 → 56, text 4.2 → 3.8vmin, so the bottom-left copy clears the bottom-right "with a / pulse" heading (all copy kept). |
-| Portfolio | Phone-size recordings of the same live sites (`portfolio-<slug>-mobile.{mp4,jpg}`, 720×1558, 0.35–2.2 MB, captured at 390×844 @2x via a CDP screencast) in 78vw cards at the clip's 360:779 shape, centred. `PfVideo` picks them with `useMediaQuery(PHONE_QUERY)` once the `portfolio` flag mounts it, so desktop never fetches them. Tag line and "Visit site" sized up. |
-| Camera-flight tiles | `MOBILE.gridTileHScale` 0.5 / `gridTileAspect` 1 → `gridItemSize()` makes them near-square (from the vh height) like desktop's, instead of 45vw × 70vh slivers. Positions, depths, fades unchanged. |
-| Final block | `TargetStar`'s leaf on a portrait canvas sits at x 0, just above the middle, fitted to ~74 % of the width (x = 1.72 was off the right edge, behind the copy); `CtaBlock` copy is bottom-anchored under it. Same sway, material, lights. |
-| Header | Slides away on scroll down, back on scroll up; pinned while the tour handoff points at the menu ([[components/common]]). |
+| Header | The inline Work / Services / Contact bar (every page, ADR-0039). It does **not** hide on scroll on `/` (sub-pages only). |
+| Hero headline | `max-sm:pt-[3.5rem]`, so the wider link bar doesn't cover "The internet is"; the hello note sits at 19vh to clear it. Static first screen only. |
+| Aurora canvas | `pointerEvents: "none"` on the R3F canvas (`flame-background.tsx`): its wrapper's default `pointer-events: auto` beat the parent's `pointer-events-none`, so the full-screen overlay swallowed taps meant for the hero and final-block buttons (all sizes). |
+
+Do not change the showreel's geometry, timeline, scenes or cards for phones
+without the owner asking for that specific change.
 
 ## The model — one scroll, one spring
 

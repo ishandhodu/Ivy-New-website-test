@@ -12,6 +12,10 @@ This is a human-curated log — not a mirror of `git log`.
 
 The pinned aurora overlay (`fixed inset-0 z-30`, `pointer-events-none`) holds an R3F `<Canvas>` whose wrapper sets its own `pointer-events: auto`, so the full-screen canvas took every click meant for the hero buttons (hit-test showed `CANVAS`). `FlameBackground` now passes `pointerEvents: "none"` on the Canvas style. Found by testing with a normal browser UA — bot UAs are rewritten to `/robot-view`, which has no stage or canvases.
 
+## 2026-10-27 — Homepage restored on phones (ADR-0040)
+
+The homepage showreel is back to its pre-ADR-0039 code (`e5b9b08`) on phones: the original fly-through tiles, portfolio cards (desktop clips), card faces, sphere copy, final leaf and CTA. The phone portfolio clips were deleted. Still on phones: the inline Work / Services / Contact bar, which no longer hides while scrolling the homepage, and the hero headline sitting just below it. The aurora canvas still lets taps through to the hero buttons. Other pages are unchanged.
+
 ## 2026-10-27 — Phone-only layout pass (ADR-0039)
 
 Phones get a layout pass; desktop and all motion are unchanged.

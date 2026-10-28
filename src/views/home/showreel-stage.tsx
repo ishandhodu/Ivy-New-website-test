@@ -30,7 +30,6 @@ import {
   carouselTransform,
   carouselCtaReveal,
   cameraRigTransform,
-  gridItemSize,
   gridItemTransform,
   gridItemRadius,
   gridOpacity,
@@ -113,8 +112,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
     [p],
   );
 
-  // The 14 parallax-grid tiles are built ONCE per layout (`geo` sizes them on a
-  // portrait phone; it settles before the flight is reached). They're inline in this component,
+  // The 14 parallax-grid tiles are built ONCE. They're inline in this component,
   // which re-renders on every `setVis` flip below; without memoising, React would
   // reconcile all 14 `animated.div`s and re-apply their (static) 3D transforms
   // each time, flashing the tiles for a frame as you scroll past scene
@@ -135,7 +133,8 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           aria-hidden="true"
           className="absolute left-1/2 top-1/2 z-[-1] overflow-hidden bg-cover bg-center"
           style={{
-            ...gridItemSize(item, geo),
+            width: item.w,
+            height: item.h,
             // The optimizer's WebP (w=1080) rather than the raw file: the
             // original nine sources were 0.4–3.2 MB each — 11 MB, the page's
             // whole weight.
@@ -150,7 +149,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           }}
         />
       )),
-    [s.gridOpacity, gridImages, geo],
+    [s.gridOpacity, gridImages],
   );
 
   // Which scenes are on-screen lives in `useSceneVisibility` now: each flag
@@ -333,7 +332,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           >
             <Link
               href={content.carouselCta.href}
-              className="pointer-events-auto inline-flex items-center justify-center rounded-btn bg-ink px-[4.2vmin] py-[2vmin] text-[2.1vmin] leading-none text-paper max-sm:px-[5.5vmin] max-sm:py-[3.8vmin] max-sm:text-[3.6vmin]"
+              className="pointer-events-auto inline-flex items-center justify-center rounded-btn bg-ink px-[4.2vmin] py-[2vmin] text-[2.1vmin] leading-none text-paper"
             >
               {content.carouselCta.label}
             </Link>

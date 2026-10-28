@@ -47,7 +47,7 @@ The [[home-page]] Showreel's scroll choreography — a pure port of the original
 `p` (0→1) returning a CSS value (transform/size/opacity string or number), e.g.
 `carouselTransform(p)`, `card1Width(p)`, `starMaskSize(p)`, `cameraRigTransform(p)`,
 `portfolioTransform(p)`, `gridOpacity(p)`, plus the `heroLetterStyle` /
-`blockLetterStyle` letter selectors and the `GRID_ITEMS` table, plus `gridItemSize(item, geo)` (the tile box: the original vw × vh, or near-square from the vh height where the layout sets `gridTileHScale`, i.e. portrait phones, ADR-0039). Tour helpers (ADR-0030): `tourHandoff(p)` (boolean, p7 >= 0.9, final block reached) and `tourHelloFade(p)` (hello note opacity, twice as fast as `heroContentFade`). `heroSliderMask(p)` (ADR-0035) returns the hero leaf card's feathered-edge `mask-image` (two intersected linear gradients, 22 % / 16 % per edge at rest, shrinking with `heroContentFade`, `none` once the copy is gone); the robot view uses `heroSliderMask(0)`. A few take a live
+`blockLetterStyle` letter selectors and the `GRID_ITEMS` table. Tour helpers (ADR-0030): `tourHandoff(p)` (boolean, p7 >= 0.9, final block reached) and `tourHelloFade(p)` (hello note opacity, twice as fast as `heroContentFade`). `heroSliderMask(p)` (ADR-0035) returns the hero leaf card's feathered-edge `mask-image` (two intersected linear gradients, 22 % / 16 % per edge at rest, shrinking with `heroContentFade`, `none` once the copy is gone); the robot view uses `heroSliderMask(0)`. A few take a live
 `vmin` (px) where a CSS `calc` can't stay unit-only (the sphere counter-scales) —
 those also take an optional `geo` (default `DESKTOP_GEO`). The pure-string builders
 emit `var(--sr-*)` for the per-layout card geometry. Consumed via `p.to(selector)`.
@@ -58,8 +58,7 @@ See [[decisions-log]] ADR-0016, ADR-0024.
 Single source of truth for the Showreel's **responsive** proportional constants
 (ADR-0024). Exports `GEO[mobile|tablet|desktop]` + `DESKTOP_GEO` (carousel card
 size/radius/fly-back, sphere heading + body scales, physical `trackVh`, the hero
-leaf card's rest offset `heroLeafXVw`, and the phone-only camera-flight tile shape
-`gridTileHScale` / `gridTileAspect`, `null` / 1 off phones), the shared
+leaf card's rest offset `heroLeafXVw`), the shared
 constant `PERSP` (never per-layout), and `geoCssVars(geo)` → the `--sr-*` map that
 `useShowreelLayout` writes onto the document root. The two delivery paths (CSS vars
 for pure-string/JSX geometry, numeric `geo` for the JS-math counter-scales) both

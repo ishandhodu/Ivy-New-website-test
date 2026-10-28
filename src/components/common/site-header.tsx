@@ -9,7 +9,6 @@ import { useRobot } from "@/components/common/robot-view";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useLoaderStore } from "@/hooks/use-loader";
 import { PHONE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
-import { useTour } from "@/hooks/use-tour";
 import type { NavLink } from "@/data/content/site-links";
 import { NEON_MARK } from "@/lib/brand";
 import { fadeMask } from "@/utils/animation/fade-mask";
@@ -32,10 +31,10 @@ export interface SiteHeaderProps {
  *
  * Responsive: the links stay in the bar at every width (a phone's bar is the
  * same bar, with smaller tiles) — a menu behind an icon went unnoticed, so
- * there isn't one. Phones also slide the bar up out of the way while the
- * visitor scrolls down and bring it back on any scroll up (`useHideOnScroll`).
- * It stays put near the top and once the homepage tour's arrows point at it.
- * Desktop never hides it.
+ * there isn't one. On the sub-pages, phones also slide the bar up out of the
+ * way while the visitor scrolls down and bring it back on any scroll up
+ * (`useHideOnScroll`); it stays put near the top. The homepage never hides it
+ * (its showreel is left exactly as it was), and neither does desktop.
  *
  * `data-tour-target` marks what the homepage tour's arrows point at
  * (`views/home/tour-handoff.tsx`): the inline links.
@@ -59,14 +58,12 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
   });
 
   const pathname = usePathname();
-  // Phone-only: slide away on scroll down, back on scroll up; pinned while the
-  // homepage tour's arrows point at the links (the flag outlives a navigation
-  // away from `/`, hence the path check).
+  // Phone sub-pages only: slide away on scroll down, back on scroll up. The
+  // homepage keeps the bar in place through its showreel, as it always had.
   const phone = useMediaQuery(PHONE_QUERY);
-  const handoff = useTour((s) => s.handoff) && pathname === "/";
-  const scrolledAway = useHideOnScroll(phone && !robot);
+  const scrolledAway = useHideOnScroll(phone && !robot && pathname !== "/");
   const hide = useSpring({
-    y: scrolledAway && !handoff ? 1 : 0,
+    y: scrolledAway ? 1 : 0,
     config: { tension: 320, friction: 34 },
   });
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);

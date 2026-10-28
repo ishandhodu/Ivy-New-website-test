@@ -10,6 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0040 — Homepage showreel excluded from the phone layer
+
+- **Status:** Accepted
+- **Date:** 2026-10-27
+- **Context:** After ADR-0039 shipped (commit `81c78b3`, pushed), the owner reported that on his iPhone the homepage had "completely lost the animation": scrolling just went to a black screen. Chrome's iPhone emulation (scripted scrolls and real touch-swipe gestures) and Playwright WebKit both played the pushed build end to end, with no errors and no lost WebGL contexts, so no single defect was found. What did change inside the showreel on phones: the fly-through tiles (smaller, square, so the flight read emptier), the portfolio cards and their phone clips, the card-face text, the sphere copy, the final leaf and CTA placement, and a header that slid away mid-showreel.
+- **Decision:** Every showreel file returns to its `e5b9b08` state: `showreel-stage`, `portfolio`, `catalist-card`, `sphere-card`, `cta-block`, `tour-handoff`, `target-star`, `geometry.ts`, `timeline.ts`, `home.ts`. The phone portfolio clips are deleted. Kept, because they sit outside the scroll animation: the inline nav bar (ADR-0039 follow-up), now **not** hiding on `/`; the hero headline offset and hello note position, so the wider bar doesn't cover the headline; and the aurora canvas's `pointerEvents: "none"` (a hero-tap fix made in `81c78b3`).
+- **Consequences:** The homepage on phones matches `e5b9b08` frame for frame in Chrome and WebKit, apart from the header bar and the headline's starting offset. Desktop layout dumps are identical. Rule going forward: phone work never reaches inside the showreel unless the owner asks for that specific change.
+
 ## ADR-0039 — Phone-only layout layer (desktop untouched, motion untouched)
 
 - **Status:** Accepted

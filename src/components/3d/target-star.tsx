@@ -116,23 +116,13 @@ function LeafModel() {
   }, [gl, scene]);
 
   // Placement as the star had it; a slow sway (period ≈ 14 s) + bob.
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const group = modelGroupRef.current;
     if (!group) return;
     spin.current += Math.min(delta, 0.05) * (TWO_PI / 14);
     const t = spin.current;
-    const bob = Math.sin(t * 0.8) * 0.04;
-    if (state.size.width >= state.size.height) {
-      group.position.set(1.72, -0.2 + bob, -0.33);
-      group.scale.setScalar(1.0); // the pointed logo leaf is wider than the old one: 1.5 ran off the frame and over the copy
-    } else {
-      // Portrait (phones): x = 1.72 is past the narrow frame's right edge, behind
-      // the copy. Centre the leaf just above the middle, between the tour note
-      // and the bottom-anchored CTA, fitted to ~3/4 of the frame's width. Same
-      // sway, bob and material.
-      group.position.set(0, state.viewport.height * 0.03 + bob, -0.33);
-      group.scale.setScalar(Math.min(1, (state.viewport.width * 0.74) / 2.4));
-    }
+    group.position.set(1.72, -0.2 + Math.sin(t * 0.8) * 0.04, -0.33);
+    group.scale.setScalar(1.0); // the pointed logo leaf is wider than the old one: 1.5 ran off the frame and over the copy
     group.rotation.set(-10 * DEG + Math.sin(t * 0.6) * 4 * DEG, -22 * DEG + Math.sin(t) * 35 * DEG, -8 * DEG);
   });
 

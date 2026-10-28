@@ -74,9 +74,9 @@ above for the rebranded site**:
 - **Desktop intro film (ADR-0038, 2026-10-26).** On desktop the loader mounts its own R3F canvas (`StudioReveal`, lazy slot 0, `FrameCap`, dpr ≤ 1.5) **while** the hero gradient and glass leaf warm up underneath, so three contexts are live during the intro. The film's is released when the loader unmounts (R3F `forceContextLoss`). The loader is still at 0.999 opacity, with the same 650 ms curtain. Phones are unaffected (they keep the neon sign). Not yet re-measured: if the first frames hitch, start the film first and push the hero canvases back a stagger slot while the loader is up.
 
 - **Phone layout pass (ADR-0039, 2026-10-27).** Layout only; desktop's served HTML, layout and motion are unchanged (offset-metric dump identical at 1440×900 / 1280×800). Phone-relevant costs:
-  - Portfolio phones fetch `portfolio-<slug>-mobile.mp4` (0.35 / 1.5 / 2.2 MB, 720×1558) instead of the 1600×1000 clips (0.27 / 2.9 / 3.0 MB), still flag-gated.
+  - The homepage showreel is back to its `e5b9b08` state on phones (ADR-0040): the phone portfolio clips are gone, phones load the 1600×1000 clips as before. The header no longer hides on `/`.
   - The `/services` showcase on phones is the pinned stage, so one visual at rest (≤ 2 during a 600 ms cross-fade, with the settle gate). The old stacked layout could mount two side by side at chapter boundaries.
-  - The header adds one passive scroll listener on phones.
+  - The header adds one passive scroll listener on phone sub-pages.
   - The cookie banner (the phone LCP element) is smaller.
   - Re-measure mobile Lighthouse and scroll before trusting the numbers above.
 
