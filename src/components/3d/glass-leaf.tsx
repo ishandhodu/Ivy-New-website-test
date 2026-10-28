@@ -332,7 +332,7 @@ export function GlassLeaf({ className, active = true }: GlassLeafProps) {
         resize={{ offsetSize: true, scroll: false }}
       >
         <Scene still={still} />
-        <Prewarm />
+        <Prewarm name="glass-leaf" />
       </Canvas>
     </div>
   );

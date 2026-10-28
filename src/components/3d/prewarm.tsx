@@ -3,6 +3,8 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 
+import { markStageWarm, type StagePart } from "@/hooks/use-stage-warm";
+
 /**
  * Draws a `frameloop`-gated canvas once, at mount, so its first live frame is
  * a plain frame.
@@ -17,21 +19,28 @@ import { useEffect } from "react";
  *
  * Mount it as the canvas's last child, inside the same Suspense as anything
  * that loads (a model), so the whole scene is in the graph when it runs.
+ *
+ * `name` (the homepage scenes) reports the scene warm once that frame is
+ * drawn, or once it has failed, so nothing waits on it; the phone intro loader
+ * lifts only when every stage scene has (`use-stage-warm.ts`).
  */
-export function Prewarm() {
+export function Prewarm({ name }: { name?: StagePart }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     let live = true;
     gl.compileAsync(scene, camera)
       .then(() => {
-        if (live) gl.render(scene, camera);
+        if (!live) return;
+        gl.render(scene, camera);
+        if (name) markStageWarm(name);
       })
       .catch(() => {
         /* a lost context: the first live frame compiles instead */
+        if (live && name) markStageWarm(name);
       });
     return () => {
       live = false;
     };
-  }, [gl, scene, camera]);
+  }, [gl, scene, camera, name]);
   return null;
 }

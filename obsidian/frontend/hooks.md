@@ -38,6 +38,7 @@ components — don't call them directly unless extending the engine.
 | `useHideOnScroll` | `use-hide-on-scroll.ts` | `true` while the visitor scrolls down past the top 64 px, `false` on any scroll up (8 px threshold); always `false` when its `enabled` arg is off. Passive native `scroll` listener (Lenis leaves touch scrolling native). Drives the phone header's slide-away on sub-pages (ADR-0039; off on `/`, ADR-0040); callers gate it on `PHONE_QUERY`. |
 | `useAdaptiveGrid` | `use-adaptive-grid.ts` | Scales the root `<html>` font-size up while the viewport exceeds `baseWidth` — powers `<AdaptiveGrid>`, see [[components/common]] |
 
+| `useStageWarm` / `markStageWarm` / `useStageWarmCount` | `use-stage-warm.ts` | Zustand record of which homepage stage parts are warm (`STAGE_PARTS`: the five scenes, each via its `<Prewarm name>`, plus `tiles`, which the stage reports after decoding the phone tiles). The neon-sign intro loader waits for all of them before it lifts (ADR-0041). Same shape as `use-scene-visibility.ts`. See [[home-page]] |
 | `useTour` / `updateTourHandoff` | `use-tour.ts` | Zustand flag `handoff` (the visitor reached the final block), written from the stage's scroll frame, committed only on a flip; only `TourHandoff` reads it. Same shape as `use-scene-visibility.ts`. See [[home-page]] |
 
 > [!note] Shared render loop

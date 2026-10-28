@@ -288,7 +288,7 @@ export function TargetStar({
         <directionalLight color={0xcfe0ff} intensity={0.9} position={[-3.0, -1.5, 2.0]} />
         <Suspense fallback={null}>
           <LeafModel />
-          <Prewarm />
+          <Prewarm name="target" />
         </Suspense>
       </Canvas>
     </div>

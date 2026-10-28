@@ -79,6 +79,10 @@ export interface ShowreelContent {
   carouselCta: NavLink;
   /** Screenshots for the 14 parallax-grid tiles of the camera flight. */
   gridImages: string[];
+  /** The same tiles as static 1280-px WebPs (`public/assets/work/tiles/`) for
+   *  portrait phones: a fraction of the decode memory, and nothing for the
+   *  image optimizer to generate on a cold cache. */
+  gridImagesPhone: string[];
   sphere: {
     headingTop: string;
     headingBottom: string[];
@@ -113,6 +117,13 @@ export interface ShowreelContent {
 }
 
 const A = "/assets/showreel";
+
+/** Fourteen of the twenty builds for the camera-flight tiles, ordered so
+ *  neighbouring tiles differ. */
+const GRID_SLUGS = [
+  "footyup", "napoli", "student-prince", "medspa", "eastwick", "theodores", "outfittr",
+  "dental", "real-estate", "tattoo", "farmers", "law", "napoli-bar", "fitness",
+];
 
 export const homeContent: ShowreelContent = {
   logo: "/assets/brand/leaf.svg",
@@ -164,11 +175,8 @@ export const homeContent: ShowreelContent = {
     leadStrong: "a full marketplace with payments and messaging.",
   },
   carouselCta: { label: "See all 20 builds", href: "/work" },
-  // Fourteen of the twenty builds, ordered so neighbouring tiles differ.
-  gridImages: [
-    "footyup", "napoli", "student-prince", "medspa", "eastwick", "theodores", "outfittr",
-    "dental", "real-estate", "tattoo", "farmers", "law", "napoli-bar", "fitness",
-  ].map((slug) => projectBySlug(slug)?.image ?? ""),
+  gridImages: GRID_SLUGS.map((slug) => projectBySlug(slug)?.image ?? ""),
+  gridImagesPhone: GRID_SLUGS.map((slug) => `/assets/work/tiles/${slug}.webp`),
   sphere: {
     headingTop: "Software",
     headingBottom: ["with a", "pulse"],

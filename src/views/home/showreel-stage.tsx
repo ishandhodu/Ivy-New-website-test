@@ -8,6 +8,7 @@ import { useShowreelLayout } from "@/hooks/use-showreel-layout";
 import { ProgressTrigger } from "@/components/animation/springs/progress-trigger";
 import { FlameBackground, TargetStar } from "@/components/3d/lazy";
 import { updateSceneVisibility, useSceneFlag } from "@/hooks/use-scene-visibility";
+import { markStageWarm } from "@/hooks/use-stage-warm";
 import { HeroCard } from "@/views/home/hero-card";
 import { CatalistCard } from "@/views/home/catalist-card";
 import { SphereCard } from "@/views/home/sphere-card";
@@ -70,7 +71,7 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
   // Active responsive geometry. Drives the `--sr-*` CSS vars (written onto the
   // document root by the hook) consumed by the card/sphere sizing + the timeline
   // string builders; `geo` is passed to the sphere's JS-math counter-scales.
-  const { geo } = useShowreelLayout();
+  const { layout, geo } = useShowreelLayout();
 
   const trackRef = useRef<HTMLDivElement>(null);
   const [{ p }, api] = useSpring(() => ({ p: 0 }));
@@ -124,7 +125,45 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
   // tiles instead pinned each to a persistent GPU layer that the camera flight
   // scales to many screens wide — 14 enormous layers re-compositing on scroll-back
   // = severe lag. Plain tiles + the synced rAF render smoothly without the cost.
-  const { gridImages } = content;
+  const { gridImages, gridImagesPhone } = content;
+  // Portrait phones: the static 1280-px WebPs. The optimizer's `src` is the
+  // srcset's largest candidate (w=2560), so fourteen ~3 MP decodes (~160 MB)
+  // landed on the phone at load, and on a cold cache each took seconds to
+  // generate: the black, laggy first scroll on iPhone. Known before the stage's
+  // first render (the layout snapshot is eager), so phones never fetch both.
+  const phoneTiles = layout === "mobile";
+  const tileUrls = useMemo(
+    () =>
+      GRID_ITEMS.map((_, i) =>
+        phoneTiles
+          ? gridImagesPhone[i % gridImagesPhone.length]
+          : getImageProps({ src: gridImages[i % gridImages.length], alt: "", width: 1080, height: 1080 }).props.src,
+      ),
+    [phoneTiles, gridImages, gridImagesPhone],
+  );
+  // Phones decode them up front: the phone intro loader waits for this (with
+  // the scenes) before it lets the first scroll in (`use-stage-warm.ts`).
+  // Elsewhere nothing extra is decoded; the part is simply reported ready.
+  // Only once mounted: the hydration render still has the server's layout.
+  useEffect(() => {
+    if (!mounted) return;
+    if (!phoneTiles) {
+      markStageWarm("tiles");
+      return;
+    }
+    let live = true;
+    const decodes = tileUrls.map((url) => {
+      const img = new Image();
+      img.src = url;
+      return img.decode();
+    });
+    void Promise.allSettled(decodes).then(() => {
+      if (live) markStageWarm("tiles");
+    });
+    return () => {
+      live = false;
+    };
+  }, [mounted, phoneTiles, tileUrls]);
   const gridTiles = useMemo(
     () =>
       GRID_ITEMS.map((item, i) => (
@@ -142,14 +181,14 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
             // tile: an <img> layer under a rounded, 3D-transformed clip needs
             // a mask per tile, and fourteen of them ran the phone at 30 fps
             // (50 % dropped frames, measured 2026-09-30).
-            backgroundImage: `url(${getImageProps({ src: gridImages[i % gridImages.length], alt: "", width: 1080, height: 1080 }).props.src})`,
+            backgroundImage: `url(${tileUrls[i]})`,
             transform: gridItemTransform(item),
             borderRadius: gridItemRadius(item),
             opacity: s.gridOpacity,
           }}
         />
       )),
-    [s.gridOpacity, gridImages],
+    [s.gridOpacity, tileUrls],
   );
 
   // Which scenes are on-screen lives in `useSceneVisibility` now: each flag

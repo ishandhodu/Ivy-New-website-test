@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-10-27
+updated: 2026-10-28
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,23 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0041 — Phone homepage loads ready: static phone tiles, ready-gated loader
+
+- **Status:** Accepted
+- **Date:** 2026-10-28
+- **Context:** On iPhone Safari the homepage showed a black screen and lagged if you scrolled straight away, and played properly only after ~30 s. Measured on local production builds (Chrome at phone-class CPU + 4G, WebKit, cold vs warm image cache):
+  - The neon-sign loader lifted on a timer (≈2.6–4 s), not when the stage was ready. On a cold cache, scroll unlocked at 4.2 s while 4 of the 5 WebGL scenes only existed from 6.3–6.9 s.
+  - The 14 flight tiles used `getImageProps(...).props.src`, which is the srcset's largest candidate: `w=2560` of 2160×1350 sources. That meant ~160 MB of decoded images on a phone, and each was a 2–5 s AVIF encode on a cold optimizer cache. Freezes recurred for ~28 s after unlock.
+- **Decision:**
+  - (1) Portrait phones load static 1280-px WebP tiles (`public/assets/work/tiles/`, 496 KB total, `gridImagesPhone` in `home.ts`). Desktop and tablet keep the optimizer URL.
+  - (2) A `use-stage-warm.ts` store: each homepage scene's `<Prewarm name>` reports after its compile and first frame (or failure), and the stage reports `tiles` after decoding them.
+  - (3) In neon-sign mode only (phones, reduced motion), `IntroLoader` lifts once the minimum and the flicker are done, every part is warm, and 15 consecutive frames are under 40 ms (or 2.5 s after warm). There's a 15 s hard cap, and a neon hairline fills meanwhile.
+- **Consequences:**
+  - The phone loader can stay up longer on a slow first load, by design, instead of opening onto a stage that is still loading.
+  - Cold-cache phone run: all scenes up before unlock, 0 ms of freezes after it. A swipe at unlock went from 490 ms frozen to 0.
+  - Desktop: film loader, tile URLs and layout are unchanged.
+  - Not addressed: five WebGL contexts on one page (the standing lead in [[optimization-history]]).
 
 ## ADR-0040 — Homepage showreel excluded from the phone layer
 

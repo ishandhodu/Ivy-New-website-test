@@ -239,7 +239,7 @@ export function ParticleSphere({
       >
         <Sphere count={count} disperse={disperse} />
         <FrameCap />
-        <Prewarm />
+        <Prewarm name="sphere" />
       </Canvas>
     </div>
   );

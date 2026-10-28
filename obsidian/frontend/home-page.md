@@ -84,6 +84,19 @@ on `/` beyond desktop's choreography is outside the scroll animation:
 Do not change the showreel's geometry, timeline, scenes or cards for phones
 without the owner asking for that specific change.
 
+**Phone load (ADR-0041).** Two loading changes, invisible in the showreel itself:
+- The camera-flight tiles on portrait phones are static 1280-px WebPs
+  (`gridImagesPhone` → `public/assets/work/tiles/`), not the optimizer's 2560-px
+  output. The stage decodes them up front and reports `tiles` warm.
+- The **neon-sign loader** (phones, reduced motion) lifts only once the stage is
+  ready:
+  - all five scenes' `<Prewarm name>` have reported (`use-stage-warm.ts`)
+  - the tiles are decoded
+  - 15 consecutive frames come in under 40 ms (or 2.5 s after warm), with a 15 s
+    hard cap
+  - While it waits, a neon hairline under the wordmark fills.
+- Desktop's film loader is unchanged.
+
 ## The model — one scroll, one spring
 
 The whole experience is a single tall scroll **track** (`TRACK_VH = 2000vh`)

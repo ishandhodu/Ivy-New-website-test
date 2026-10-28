@@ -4,6 +4,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
+import { Prewarm } from "./prewarm";
+
 // Fullscreen quad: a [2,2] plane already spans local -1..1, so we map its
 // position straight to clip space (no camera transform). Note: three's
 // ShaderMaterial auto-declares `attribute vec3 position`, so we reuse it
@@ -280,6 +282,7 @@ export function HeroGradient({
         resize={{ offsetSize: true, scroll: false, debounce: { scroll: 0, resize: 200 } }}
       >
         <GradientPlane active={active} />
+        <Prewarm name="hero-gradient" />
       </Canvas>
     </div>
   );

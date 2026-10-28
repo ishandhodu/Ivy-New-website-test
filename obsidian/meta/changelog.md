@@ -1,6 +1,6 @@
 ---
 tags: [meta, changelog]
-updated: 2026-10-27
+updated: 2026-10-28
 ---
 
 # Changelog
@@ -11,6 +11,14 @@ This is a human-curated log — not a mirror of `git log`.
 ## 2026-10-27 — Fix: hero "See the work" / "Book a call" clicks swallowed
 
 The pinned aurora overlay (`fixed inset-0 z-30`, `pointer-events-none`) holds an R3F `<Canvas>` whose wrapper sets its own `pointer-events: auto`, so the full-screen canvas took every click meant for the hero buttons (hit-test showed `CANVAS`). `FlameBackground` now passes `pointerEvents: "none"` on the Canvas style. Found by testing with a normal browser UA — bot UAs are rewritten to `/robot-view`, which has no stage or canvases.
+
+## 2026-10-28 — Homepage ready from the first scroll on phones (ADR-0041)
+
+On iPhone the homepage went black and lagged if you scrolled straight away. Two causes: the logo loader lifted on a timer before the 3D scenes had loaded, and the fly-through screenshots were 2560 px (≈160 MB decoded, seconds each to generate on a cold image cache). Now:
+- Phones load static 1280-px WebP tiles (`public/assets/work/tiles/`).
+- The phone loader waits until every scene has compiled and drawn, the tiles are decoded and frames are smooth (15 s cap), with a thin neon progress line under the logo.
+- New: `src/hooks/use-stage-warm.ts`. `Prewarm` takes a `name`.
+- Desktop unchanged.
 
 ## 2026-10-27 — Homepage restored on phones (ADR-0040)
 

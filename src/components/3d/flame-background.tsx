@@ -108,7 +108,7 @@ export function FlameBackground({
       >
         <FlameMesh />
         <FrameCap />
-        <Prewarm />
+        <Prewarm name="aurora" />
       </Canvas>
     </div>
   );

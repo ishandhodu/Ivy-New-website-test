@@ -10,6 +10,8 @@ import type { RevealTargets } from "@/components/3d/studio-reveal";
 import { useLoaderStore } from "@/hooks/use-loader";
 import { useScroll } from "@/hooks/smooth-scroll/use-scroll";
 import { useMotionOff } from "@/hooks/animation/use-motion-off";
+import { STAGE_PARTS, useStageWarmCount } from "@/hooks/use-stage-warm";
+import { subscribeToTicker } from "@/lib/animation/ticker";
 import { NEON_LEAF } from "@/lib/brand";
 
 /** Neon flicker steps, [opacity, ms] — a couple of stutters, then steady. */
@@ -30,6 +32,20 @@ const MAX_WAIT = 9000;
 const FILM_FALLBACK_MS = 1500;
 /** Film mode: the DOM logo's beat on screen after the handoff, before the curtain may lift. */
 const FILM_LIT_HOLD = 260;
+
+/**
+ * Neon-sign mode (phones): the curtain also waits for the stage, every scene
+ * compiled and drawn and the tiles decoded (`use-stage-warm.ts`), then for the
+ * frames to come back under budget. On a phone that warm-up outlasted the
+ * timer, so the first scroll landed on a stage still loading: black, then lag.
+ * Never longer than this (ms).
+ */
+const STAGE_CAP = 15000;
+/** "Back under budget": this many consecutive frames, each shorter than this (ms)… */
+const SETTLE_FRAMES = 15;
+const SETTLE_FRAME_MS = 40;
+/** …or this long after the stage is warm, whichever comes first (ms). */
+const SETTLE_MAX = 2500;
 
 /** The film plays on desktop-class screens only; phones keep the neon sign (ADR-0038). */
 const filmCapable = (): boolean =>
@@ -142,13 +158,55 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
     };
   }, [minDuration, reduced, skip, mode]);
 
+  // Neon-sign mode: hold for the stage (desktop's film paces itself, unchanged).
+  const gated = mode === "flicker";
+  const warmCount = useStageWarmCount();
+  const stageWarm = warmCount >= STAGE_PARTS.length;
+  const [settled, setSettled] = useState(false);
+  const [capped, setCapped] = useState(false);
+  useEffect(() => {
+    if (skip || !gated) return;
+    const id = window.setTimeout(() => setCapped(true), STAGE_CAP);
+    return () => window.clearTimeout(id);
+  }, [skip, gated]);
+  // Frames back under budget: the warm-up's heavy work (shader compiles, image
+  // decodes, uploads) has drained, so scrolling won't hitch.
+  useEffect(() => {
+    if (skip || !gated || !stageWarm || settled) return;
+    let calm = 0;
+    let last = performance.now();
+    const settle = () => setSettled(true);
+    const fallback = window.setTimeout(settle, SETTLE_MAX);
+    const unsubscribe = subscribeToTicker(
+      (time) => {
+        calm = time - last < SETTLE_FRAME_MS ? calm + 1 : 0;
+        last = time;
+        if (calm >= SETTLE_FRAMES) settle();
+      },
+      () => 0,
+    );
+    return () => {
+      unsubscribe();
+      window.clearTimeout(fallback);
+    };
+  }, [skip, gated, stageWarm, settled]);
+  const stageReady = !gated || settled || capped;
+
   // Reveal the page + release scroll.
   useEffect(() => {
-    if (skip || !minDone || !lit || exiting) return;
+    if (skip || !minDone || !lit || !stageReady || exiting) return;
     setReady(true);
     setPhase("exiting");
     startScroll();
-  }, [skip, minDone, lit, exiting, setReady, startScroll]);
+  }, [skip, minDone, lit, stageReady, exiting, setReady, startScroll]);
+
+  // A hairline under the lit sign fills as the stage warms, so a longer wait on
+  // a slow phone reads as loading, not frozen. Neon-sign mode only.
+  const wait = useSpring({
+    o: gated && lit && !stageReady && !exiting ? 1 : 0,
+    p: warmCount / STAGE_PARTS.length,
+    config: { tension: 120, friction: 26 },
+  });
 
   // Neon switch-on: each tube flickers to life — a few stutters, then steady —
   // the leaf first, the wordmark after it. Opacity steps on one spring value
@@ -329,6 +387,19 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
             className="h-auto w-[min(30vmin,230px)]"
           />
         </animated.div>
+        {/* Positioned out of the flow, so the logo sits exactly where it did. */}
+        {gated && (
+          <animated.span
+            aria-hidden="true"
+            className="absolute -bottom-[5vmin] left-1/2 block h-px w-[min(30vmin,230px)] -translate-x-1/2 overflow-hidden bg-neon/15"
+            style={{ opacity: wait.o }}
+          >
+            <animated.span
+              className="absolute inset-0 origin-left bg-neon"
+              style={{ transform: wait.p.to((v) => `scaleX(${v})`) }}
+            />
+          </animated.span>
+        )}
       </animated.div>
     </animated.div>
   );

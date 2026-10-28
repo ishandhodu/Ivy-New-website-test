@@ -80,6 +80,14 @@ above for the rebranded site**:
   - The cookie banner (the phone LCP element) is smaller.
   - Re-measure mobile Lighthouse and scroll before trusting the numbers above.
 
+- **Phone load on iPhone (ADR-0041, 2026-10-28).** Symptom: a black screen and lag if you scrolled right away, smooth after ~30 s. Measured locally:
+  - The phone loader lifted on a timer, before the scenes existed. Cold cache: unlock 4.2 s, 4 of 5 canvases at 6.3–6.9 s.
+  - The tiles requested `w=2560`: 14 × 2160×1350 decodes, ~160 MB.
+  - Each tile was a 2–5 s AVIF encode on a cold optimizer cache, with freezes recurring for ~28 s after unlock.
+  - Fix: phones get static 1280-px WebP tiles (496 KB total), and the neon-sign loader waits for every stage scene, the tiles and settled frames (15 s cap).
+  - After (Chrome at CPU ×4 + 4G, cold cache): unlock 4.9 s with all scenes up, 0 ms of freezes after unlock. Swiping at unlock went from 490 ms frozen (worst 283 ms) to 0 ms.
+  - Desktop: film loader timing unchanged (5.1 vs 5.3 s), same tile URLs, layout dumps identical.
+
 ### `/services` WebGL budget (ADR-0029)
 
 The six-service showcase mounts **one visual at a time** (two during a 600 ms
@@ -105,7 +113,10 @@ trusting the numbers above for `/services`.
   people mobile 69 → 83.
 - **Grid tiles use the optimizer's WebP as `background-image`**
   (`getImageProps` w=1080), not raw PNGs and **not `<Image fill>`** — page
-  11.4 → 0.8 MB. `<Image fill>` inside the rounded 3D-transformed tiles took
+  11.4 → 0.8 MB. Note: `getImageProps(...).props.src` is the srcset's
+  *largest* candidate, so desktop tiles actually request `w=2560` (2160-px
+  sources). **Portrait phones use static 1280-px WebPs instead**
+  (`public/assets/work/tiles/`, ADR-0041); keep it that way. `<Image fill>` inside the rounded 3D-transformed tiles took
   phone scroll from 2 % to 50 % dropped frames. Tile files were renamed: a
   `%20` in a `next/image` src is encoded twice → 404.
 - **The hero LCP image is `preload()`ed from the server view** (since ADR-0033
@@ -118,7 +129,8 @@ trusting the numbers above for `/services`.
   `src/components/3d/lazy.tsx`. three/fiber/drei were in the main chunk.
 - **Gated canvases are prewarmed** — `src/components/3d/prewarm.tsx` compiles and
   draws one hidden frame per gated canvas at mount (they compiled on their flag
-  flip, mid-scroll).
+  flip, mid-scroll). The homepage's five pass a `name` and report warm
+  (`use-stage-warm.ts`); the phone loader waits for them (ADR-0041).
 - **Scene flags are read at the leaf** — `src/hooks/use-scene-visibility.ts`
   (zustand); only the canvas/video that needs a flag reads it. When
   `HeroCard`/`SphereCard`/`Portfolio` read it, a flip re-rendered every
