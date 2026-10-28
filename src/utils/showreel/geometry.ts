@@ -61,6 +61,14 @@ export interface ShowreelGeo {
   /** Hero leaf card's rest offset right of centre (vw), so it clears the
    *  headline. 0 where the card is near full-width (portrait). */
   heroLeafXVw: number;
+  /** Camera-flight tiles, phones only (`null` keeps the original vw × vh box).
+   *  The raw tiles are vw wide and vh tall: about 1:1 on a landscape screen,
+   *  but 0.3:1 slivers on a portrait phone. When set, both sides come from
+   *  the tile's vh height × this scale, so the tiles keep the desktop's
+   *  screenshot shape. Positions, depths and timing are untouched. */
+  gridTileHScale: number | null;
+  /** Tile width / height when `gridTileHScale` is set. */
+  gridTileAspect: number;
 }
 
 const DESKTOP: ShowreelGeo = {
@@ -75,6 +83,8 @@ const DESKTOP: ShowreelGeo = {
   sphereBodyWVmin: 52,
   sphereBodyTextVmin: 2.4,
   heroLeafXVw: 16,
+  gridTileHScale: null,
+  gridTileAspect: 1,
 };
 
 // Portrait tablet (~640–1024px). Cards grow toward the narrow width; headings
@@ -91,6 +101,8 @@ const TABLET: ShowreelGeo = {
   sphereBodyWVmin: 64,
   sphereBodyTextVmin: 3.0,
   heroLeafXVw: 0,
+  gridTileHScale: null,
+  gridTileAspect: 1,
 };
 
 // Portrait phone (<640px). Largest cards relative to the (width-bound) vmin and
@@ -104,9 +116,13 @@ const MOBILE: ShowreelGeo = {
   heroPadVmin: 8,
   heading1Vmin: 10,
   heading2Vmin: 12,
-  sphereBodyWVmin: 82,
-  sphereBodyTextVmin: 4.2,
+  // Narrower and a touch smaller than the full width, so the bottom-left body
+  // clears the bottom-right "with a / pulse" heading (82vmin ran under it).
+  sphereBodyWVmin: 56,
+  sphereBodyTextVmin: 3.8,
   heroLeafXVw: 0,
+  gridTileHScale: 0.5,
+  gridTileAspect: 1,
 };
 
 export const GEO: Record<ShowreelLayout, ShowreelGeo> = {

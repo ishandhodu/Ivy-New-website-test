@@ -162,7 +162,7 @@ export const TestimonialCoverflow = ({ testimonials, eyebrow, heading, headingFa
       ref={viewRef}
       aria-labelledby={headingId}
       onFocus={onFocusIn}
-      className="relative isolate flex min-h-svh flex-col items-center justify-center gap-[clamp(1.5rem,4vh,3rem)] overflow-hidden bg-background bg-[radial-gradient(140%_100%_at_50%_-8%,var(--surface-raised)_0%,transparent_55%)] px-[1rem] py-[clamp(4rem,10vh,7rem)] text-paper [--cw:22rem] max-sm:[--cw:17rem]"
+      className="relative isolate flex min-h-svh flex-col items-center justify-center gap-[clamp(1.5rem,4vh,3rem)] overflow-hidden bg-background bg-[radial-gradient(140%_100%_at_50%_-8%,var(--surface-raised)_0%,transparent_55%)] px-[1rem] py-[clamp(4rem,10vh,7rem)] text-paper [--cw:22rem] max-sm:min-h-0 max-sm:[--cw:17rem] max-sm:[--ratio:1.36]"
     >
       {/* `SectionHeading`'s markup, centred: the text engine lays each line out as a flex row. */}
       <header className="flex flex-col items-center gap-[1.25rem] text-center">
@@ -192,8 +192,10 @@ export const TestimonialCoverflow = ({ testimonials, eyebrow, heading, headingFa
           tabIndex={0}
           onKeyDown={onKeyDown}
           {...handlers}
-          onMouseEnter={() => setHovering(true)}
-          onMouseLeave={() => setHovering(false)}
+          // A real mouse only: iOS emulates mouseenter on a tap and never sends
+          // the leave, which left autoplay paused for good.
+          onPointerEnter={(e) => e.pointerType === "mouse" && setHovering(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setHovering(false)}
           className={`relative grid h-[calc(var(--ch)+5.625rem)] w-full touch-pan-y select-none place-items-center outline-none [perspective-origin:50%_44%] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent ${
             pressed ? "cursor-grabbing" : "cursor-grab"
           }`}

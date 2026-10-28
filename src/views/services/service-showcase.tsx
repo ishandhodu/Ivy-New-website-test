@@ -17,8 +17,14 @@ export interface ServiceShowcaseProps {
   services: Service[];
 }
 
-/** The pinned stage from Tailwind `lg` up; below it the chapters stack. */
+/** The pinned stage from Tailwind `lg` up… */
 const STAGE_QUERY = "(min-width: 64rem)";
+/**
+ * …and below it, the same pinned stage laid out for a portrait screen (rail,
+ * panel, then copy, stacked in one viewport). Server-false like `STAGE_QUERY`,
+ * so the served markup (the stacked chapters) is unchanged.
+ */
+const COMPACT_QUERY = "(max-width: 63.99rem)";
 /** Scroll length of one chapter (the track adds one screen for the pin). */
 const CHAPTER_LVH = 90;
 /** Visual cross-fade: the outgoing visual unmounts once it has faded out. */
@@ -76,8 +82,12 @@ const copyStyle = (y: SpringValue<number>): CSSProperties =>
  * live visual. Scroll walks the chapters (`floor(progress × n)`); the copy
  * swaps on the colonnade conveyor and the visual cross-fades, mounting only
  * the open chapter's (plus the outgoing one while it fades) — and only where
- * scrolling settles, never for chapters a fling or rail jump passes. Below `lg` the
- * same chapters stack, each with its visual mounted only while on screen.
+ * scrolling settles, never for chapters a fling or rail jump passes. Below `lg`
+ * (phones, tablets) the stage is the same one, with the same chapter maths,
+ * cross-fade and settle gate, laid out for a portrait screen: the rail on top,
+ * the visual panel, then the chapter copy, all in one pinned viewport. Before
+ * hydration, and for robots, the chapters stack, each with its visual mounted
+ * only while on screen.
  *
  * One copy DOM serves both layouts, so robots and screen readers get all six
  * services, in order, once.
@@ -87,6 +97,11 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
   const still = useMotionOff();
   const robot = useRobot();
   const staged = useMediaQuery(STAGE_QUERY);
+  // Portrait stage: the desktop's pinned showcase below `lg` (not for robots,
+  // who keep the stacked chapters). `pinned` drives the behaviour, `compact`
+  // only the layout classes, so desktop never takes a phone branch.
+  const compact = useMediaQuery(COMPACT_QUERY) && !robot;
+  const pinned = staged || compact;
   const lenis = useScroll((s) => s.lenis);
 
   const trackRef = useRef<HTMLElement>(null);
@@ -157,10 +172,10 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
 
   // Fetch the first chunks as the section approaches.
   useEffect(() => {
-    if (!near || !staged) return;
+    if (!near || !pinned) return;
     preloadVisual(services[activeRef.current]?.visual.kind);
     preloadVisual(services[activeRef.current + 1]?.visual.kind);
-  }, [near, staged, services]);
+  }, [near, pinned, services]);
 
   const onProgress = useCallback(
     ({ progress }: { progress: number }) => {
@@ -196,7 +211,7 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
   if (n === 0) return null;
 
   const total = String(n).padStart(2, "0");
-  const live = staged && near && !robot;
+  const live = pinned && near && !robot;
 
   return (
     <ProgressTrigger
@@ -206,26 +221,36 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
       start="top top"
       end="bottom bottom"
       frameInterval={0}
-      enabled={staged}
+      enabled={pinned}
       onChange={onProgress}
-      className="relative lg:h-[calc(100lvh+var(--chapters)*var(--chapter-h))]"
+      className={compact ? "relative h-[calc(100lvh+var(--chapters)*var(--chapter-h))]" : "relative lg:h-[calc(100lvh+var(--chapters)*var(--chapter-h))]"}
       style={{ "--chapters": n, "--chapter-h": `${CHAPTER_LVH}lvh` } as CSSProperties}
     >
-      <div className="lg:sticky lg:top-0 lg:h-lvh">
-        <div className="mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-[3rem] px-[2.5rem] py-[6rem] max-sm:px-[1.25rem] max-sm:py-[4rem] lg:h-full lg:grid-cols-12 lg:items-center lg:gap-[2.5rem] lg:py-0">
-          <div className="flex flex-col gap-[2.75rem] lg:col-span-5 lg:pt-[4rem]">
-            <nav aria-label="Service chapters" className="hidden lg:block">
+      {/* Portrait: the stage is `lvh` tall like desktop's, with its content in
+          the top `svh`, so nothing sits under Safari's toolbars when they show. */}
+      <div className={compact ? "sticky top-0 h-lvh" : "lg:sticky lg:top-0 lg:h-lvh"}>
+        <div
+          className={
+            compact
+              ? "mx-auto flex h-svh w-full max-w-[40rem] flex-col gap-[0.875rem] px-[1.25rem] pb-[1.25rem] pt-[3.75rem]"
+              : "mx-auto grid w-full max-w-[90rem] grid-cols-1 gap-[3rem] px-[2.5rem] py-[6rem] max-sm:px-[1.25rem] max-sm:py-[4rem] lg:h-full lg:grid-cols-12 lg:items-center lg:gap-[2.5rem] lg:py-0"
+          }
+        >
+          {/* Portrait: `contents`, so the rail, the panel and the copy order
+              themselves in the one column. */}
+          <div className={compact ? "contents" : "flex flex-col gap-[2.75rem] lg:col-span-5 lg:pt-[4rem]"}>
+            <nav aria-label="Service chapters" className={compact ? "order-1" : "hidden lg:block"}>
               <ol className="m-0 flex list-none gap-[0.375rem] p-0">
                 {services.map((service, i) => {
                   const on = i === active;
                   return (
-                    <li key={service.id}>
+                    <li key={service.id} className={compact ? "flex-1" : undefined}>
                       <button
                         type="button"
                         aria-current={on ? "step" : undefined}
                         aria-label={`${service.index} ${service.title}`}
                         onClick={() => jump(i)}
-                        className={`relative flex h-[2.25rem] w-[3rem] cursor-pointer items-center justify-center overflow-hidden rounded-btn border text-[0.75rem] tabular-nums tracking-[0.1em] outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 ${on ? "border-accent text-paper" : "border-line text-ink-subtle hover:text-paper"}`}
+                        className={`relative flex h-[2.25rem] ${compact ? "w-full" : "w-[3rem]"} cursor-pointer items-center justify-center overflow-hidden rounded-btn border text-[0.75rem] tabular-nums tracking-[0.1em] outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 ${on ? "border-accent text-paper" : "border-line text-ink-subtle hover:text-paper"}`}
                       >
                         {service.index}
                         {on && (
@@ -242,31 +267,60 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
               </ol>
             </nav>
 
-            <ol className="m-0 flex list-none flex-col gap-[5rem] p-0 max-sm:gap-[4rem] lg:grid lg:gap-0">
+            {/* Portrait: the chapters share one grid cell (like desktop's), so
+                the copy block is as tall as the longest chapter and the panel
+                above it never resizes between chapters. Same copy, tighter type,
+                the points wrapped as small chips. */}
+            <ol className={compact ? "order-3 m-0 grid list-none p-0" : "m-0 flex list-none flex-col gap-[5rem] p-0 max-sm:gap-[4rem] lg:grid lg:gap-0"}>
               {services.map((service, i) => (
                 <animated.li
                   key={service.id}
-                  aria-current={staged && i === active ? "step" : undefined}
-                  className={`flex flex-col gap-[1.5rem] lg:[grid-area:1/1] ${i === 0 ? "" : "lg:[mask-image:linear-gradient(transparent,transparent)]"} ${staged && i !== active ? "lg:pointer-events-none" : ""}`}
-                  style={staged ? copyStyle(motion.y[i]) : undefined}
+                  aria-current={pinned && i === active ? "step" : undefined}
+                  className={
+                    compact
+                      ? `flex flex-col gap-[0.625rem] [grid-area:1/1] ${i !== active ? "pointer-events-none" : ""}`
+                      : `flex flex-col gap-[1.5rem] lg:[grid-area:1/1] ${i === 0 ? "" : "lg:[mask-image:linear-gradient(transparent,transparent)]"} ${staged && i !== active ? "lg:pointer-events-none" : ""}`
+                  }
+                  style={pinned ? copyStyle(motion.y[i]) : undefined}
                 >
                   <p className="m-0 flex items-center gap-[0.75rem] text-[0.75rem] tabular-nums tracking-[0.18em] text-ink-subtle">
                     <span className="text-accent">{service.index}</span>
                     <span aria-hidden="true" className="h-px w-[2rem] bg-line" />
                     <span>/ {total}</span>
                   </p>
-                  <h2 className="m-0 max-w-[14ch] text-[clamp(2.25rem,3.6vw,3.75rem)] font-normal leading-[0.98] tracking-[-0.03em] text-paper">
+                  <h2
+                    className={
+                      compact
+                        ? "m-0 text-[1.75rem] font-normal leading-[1] tracking-[-0.03em] text-paper"
+                        : "m-0 max-w-[14ch] text-[clamp(2.25rem,3.6vw,3.75rem)] font-normal leading-[0.98] tracking-[-0.03em] text-paper"
+                    }
+                  >
                     {service.title}
                   </h2>
-                  <p className="m-0 max-w-[36ch] text-[1.1875rem] leading-[1.35] tracking-[-0.01em] text-ink-muted">{service.lead}</p>
-                  <ul className="m-0 flex list-none flex-col p-0">
+                  <p
+                    className={
+                      compact
+                        ? "m-0 text-[0.9375rem] leading-[1.4] tracking-[-0.01em] text-ink-muted"
+                        : "m-0 max-w-[36ch] text-[1.1875rem] leading-[1.35] tracking-[-0.01em] text-ink-muted"
+                    }
+                  >
+                    {service.lead}
+                  </p>
+                  <ul className={compact ? "m-0 flex list-none flex-wrap gap-[0.375rem] p-0" : "m-0 flex list-none flex-col p-0"}>
                     {service.points.map((point) => (
-                      <li key={point} className="border-t border-line py-[0.7rem] text-[0.9375rem] leading-[1.4] text-ink-muted">
+                      <li
+                        key={point}
+                        className={
+                          compact
+                            ? "rounded-full border border-line px-[0.625rem] py-[0.3rem] text-[0.75rem] leading-[1.3] text-ink-muted"
+                            : "border-t border-line py-[0.7rem] text-[0.9375rem] leading-[1.4] text-ink-muted"
+                        }
+                      >
                         {point}
                       </li>
                     ))}
                   </ul>
-                  {!staged && !robot && <MobileVisual visual={service.visual} index={service.index} still={still} />}
+                  {!pinned && !robot && <MobileVisual visual={service.visual} index={service.index} still={still} />}
                 </animated.li>
               ))}
             </ol>
@@ -277,7 +331,11 @@ export const ServiceShowcase = ({ services }: ServiceShowcaseProps) => {
               nearRef.current = el;
               viewRef.current = el;
             }}
-            className="relative hidden h-[min(78lvh,48rem)] overflow-hidden rounded-panel border border-line bg-surface lg:col-span-7 lg:block"
+            className={
+              compact
+                ? "relative order-2 min-h-[30svh] flex-1 overflow-hidden rounded-panel border border-line bg-surface"
+                : "relative hidden h-[min(78lvh,48rem)] overflow-hidden rounded-panel border border-line bg-surface lg:col-span-7 lg:block"
+            }
           >
             {live &&
               shown.map((i) => (

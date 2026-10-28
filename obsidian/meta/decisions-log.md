@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-10-26
+updated: 2026-10-27
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,14 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0039 — Phone-only layout layer (desktop untouched, motion untouched)
+
+- **Status:** Accepted
+- **Date:** 2026-10-27
+- **Context:** On an iPhone the site read as vertical, cramped and long. The header pill covered headings, the homepage camera flight showed sliver-shaped tiles, the portfolio cropped desktop recordings into strips, and the final leaf sat off-screen. `/services` was ~18 screens of stacked chapters and `/work` had a 10-row chip wall. The owner's brief: the desktop is the reference and must not change; on phones **every animation, effect, scene and timing stays**, only the layout changes; keep all copy. Choices made with the owner: services keep the pinned scroll on phones (not a swipe deck), the portfolio gets phone-size recordings, and the header hides on scroll down. Follow-up the same day: the phone menu toggle and dropdown are gone, the bar shows Work / Services / Contact inline (people didn't know to tap the icon). The tour's menu-button branch and its `phone` copy went with it.
+- **Decision:** A phone layer that desktop can never reach. Every change sits behind one of: `max-sm:` / `max-md:` / `max-lg:` classes; the showreel's `mobile` geo entry (new fields `gridTileHScale` / `gridTileAspect`, `null` / 1 elsewhere, plus a narrower sphere body); or a server-false `useMediaQuery` (`PHONE_QUERY` = `max-sm`, and the services showcase's `(max-width: 63.99rem)`). The services showcase runs its desktop logic below `lg` (`pinned = staged || compact`), with the portrait layout applied as JS-conditional classes. The server still serves the stacked chapters, so desktop's served HTML is unchanged. New: `use-hide-on-scroll.ts`, `portfolio-<slug>-mobile.{mp4,jpg}`. Not changed on phones: `trackVh`, phase timings and the target reveal, the services hero dive and chapter length, the process pin spacing, board drift, DPRs and shaders, and the hint labels.
+- **Consequences:** Desktop parity checked at 1440×900 and 1280×800 against a HEAD build: an offset-metric layout dump of every element was identical on all four pages, and screenshots differ only in animated scene frames. Phone length: `/work` 5 → 4 screens, `/contact` 6 → 4.5, `/services` 18 → 15 (chapters keep desktop's 90lvh). The services phone stage now holds the desktop's one live visual at rest; the stacked layout could hold two. Two bugs were fixed along the way: the contact plate kept its sticky `top` after becoming `relative` below `md`, and Chrome mis-simplifies `calc(a - 1 * (b + c))`, so the header transform uses flat terms. Known and not done: iOS toolbar collapse shifts the showreel's `p` slightly (`innerHeight` read per frame in the protected `hooks/animation/`).
 
 ## ADR-0038 — Intro loader: the studio film on desktop
 

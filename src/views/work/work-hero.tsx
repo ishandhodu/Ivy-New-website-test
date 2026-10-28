@@ -24,7 +24,7 @@ export interface WorkHeroProps {
 export const WorkHero = ({ heading, headingFaded, body, cta, secondary }: WorkHeroProps) => {
   const [ref, inView] = useInView({ rootMargin: "0px" });
   return (
-    <section ref={ref} aria-labelledby="work-heading" className="relative flex min-h-lvh flex-col justify-between overflow-hidden px-[2.5rem] pb-[2.5rem] pt-[8rem] max-sm:px-[1.25rem] max-sm:pb-[1.5rem] max-sm:pt-[6.5rem]">
+    <section ref={ref} aria-labelledby="work-heading" className="relative flex min-h-lvh flex-col justify-between overflow-hidden px-[2.5rem] pb-[2.5rem] pt-[8rem] max-sm:min-h-[78svh] max-sm:px-[1.25rem] max-sm:pb-[1.5rem] max-sm:pt-[6.5rem]">
       <DemiluneGradient className="absolute inset-0 -z-0" active={inView} />
 
       <h1 id="work-heading" className="relative z-[1] m-0 flex max-w-[14ch] flex-col text-[clamp(3rem,7.4vw,8.75rem)] font-normal leading-[0.9] tracking-[-0.04em]">

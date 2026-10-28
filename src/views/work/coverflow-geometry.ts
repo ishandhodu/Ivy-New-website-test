@@ -24,9 +24,13 @@ export const COVERFLOW = {
 } as const;
 export const SOURCE_GAP_PX = 164;
 
-/** Card geometry as custom properties off `--cw` (set per breakpoint on the section). */
+/**
+ * Card geometry as custom properties off `--cw` (set per breakpoint on the
+ * section). `--ratio` overrides the card's height ratio, e.g. on phones, where
+ * the narrower card wraps a quote onto more lines.
+ */
 export const COVERFLOW_VARS = {
-  "--ch": `calc(var(--cw) * ${COVERFLOW.cardRatio})`,
+  "--ch": `calc(var(--cw) * var(--ratio, ${COVERFLOW.cardRatio}))`,
   "--gap": `calc(var(--cw) * ${COVERFLOW.gap})`,
   "--depth": `calc(var(--cw) * ${COVERFLOW.depth})`,
   "--drop": `calc(var(--cw) * ${COVERFLOW.drop})`,

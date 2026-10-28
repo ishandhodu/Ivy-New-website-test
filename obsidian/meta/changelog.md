@@ -1,12 +1,25 @@
 ---
 tags: [meta, changelog]
-updated: 2026-10-26
+updated: 2026-10-27
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-10-27 — Fix: hero "See the work" / "Book a call" clicks swallowed
+
+The pinned aurora overlay (`fixed inset-0 z-30`, `pointer-events-none`) holds an R3F `<Canvas>` whose wrapper sets its own `pointer-events: auto`, so the full-screen canvas took every click meant for the hero buttons (hit-test showed `CANVAS`). `FlameBackground` now passes `pointerEvents: "none"` on the Canvas style. Found by testing with a normal browser UA — bot UAs are rewritten to `/robot-view`, which has no stage or canvases.
+
+## 2026-10-27 — Phone-only layout pass (ADR-0039)
+
+Phones get a layout pass; desktop and all motion are unchanged.
+- **Every page:** the header shows Work / Services / Contact inline on phones (no hamburger menu; desktop unchanged) and slides away on scroll down and back on scroll up (`use-hide-on-scroll.ts`). The homepage tour's arrows point at the three links on phones, with the desktop copy. The cookie banner is compact (same copy) and the footer's links sit in two columns.
+- **`/`:** the hero headline clears the header. Card faces are scaled ×1.5 to match desktop proportions. The portfolio plays new phone-size recordings of Footy Up, Eastwick and Outfittr in portrait cards. The flight tiles are near-square, not slivers. The sphere copy no longer overlaps "with a pulse", the final leaf is centred above a bottom-anchored CTA, and tap targets are bigger.
+- **`/services`:** the pinned showcase now runs on phones: rail → visual → chapter copy in one pinned viewport, with points as chips. The workflow and dashboard visuals fill more of the panel, and the quote card no longer collides with its toast. The process cover band is slimmer and the pile no longer re-pins when the iOS toolbar resizes. Automations show in two columns.
+- **`/work`:** a shorter hero and stage, a smaller bottom scrim, three-column wall tiles, a single swipeable chip row, testimonial cards tall enough for the quotes, and autoplay that no longer dies after a tap.
+- **`/contact`:** heading → plate → form order. The plate no longer slides 112 px over the form, and the founders sit side by side.
 
 ## 2026-10-26 — Intro loader: the studio film (ADR-0038)
 

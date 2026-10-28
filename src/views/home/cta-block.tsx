@@ -27,7 +27,7 @@ export interface CtaBlockProps {
 // re-created by the stage's visibility re-renders (avoids a one-frame reset).
 export const CtaBlock = memo(({ p, heading, headingFaded, sub, button, href }: CtaBlockProps) => (
   <animated.div
-    className="pointer-events-none absolute inset-0 z-[2] flex flex-col items-start justify-center gap-[2.5vmin] p-[9vmin]"
+    className="pointer-events-none absolute inset-0 z-[2] flex flex-col items-start justify-center gap-[2.5vmin] p-[9vmin] max-sm:justify-end max-sm:pb-[14vmin]"
     style={{
       opacity: p.to(ctaReveal),
       transform: p.to((v) => `translateY(${(1 - ctaReveal(v)) * 6}vh)`),
@@ -39,7 +39,7 @@ export const CtaBlock = memo(({ p, heading, headingFaded, sub, button, href }: C
     </h2>
     <p className="m-0 max-w-[26vw] max-sm:max-w-[80vw] text-[2.2vmin] max-sm:text-[3.4vmin] leading-snug text-paper/70">{sub}</p>
     <span className="pointer-events-auto mt-[1.5vmin]">
-      <PillLink href={href} variant="paper" className="px-[4.6vmin] py-[2.2vmin] text-[2.5vmin]">
+      <PillLink href={href} variant="paper" className="px-[4.6vmin] py-[2.2vmin] text-[2.5vmin] max-sm:px-[6vmin] max-sm:py-[4vmin] max-sm:text-[3.8vmin]">
         {button}
       </PillLink>
     </span>

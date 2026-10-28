@@ -42,12 +42,12 @@ export const CookieBanner = () => {
           opacity: style.opacity,
           transform: style.y.to((v) => `translateY(${v}px)`),
         }}
-        className="fixed bottom-4 left-4 right-4 z-50 flex flex-col gap-3 rounded-xl border border-foreground/10 bg-background/95 p-5 font-sans text-foreground shadow-2xl backdrop-blur-xl sm:bottom-12 sm:left-auto sm:right-12 sm:w-[420px] sm:p-6"
+        className="fixed bottom-4 left-4 right-4 z-50 flex flex-col gap-3 rounded-xl border border-foreground/10 bg-background/95 p-5 font-sans text-foreground shadow-2xl backdrop-blur-xl max-sm:bottom-3 max-sm:left-3 max-sm:right-3 max-sm:gap-2 max-sm:p-4 sm:bottom-12 sm:left-auto sm:right-12 sm:w-[420px] sm:p-6"
       >
-        <h2 className="text-base font-medium leading-snug sm:text-lg">
+        <h2 className="text-base font-medium leading-snug max-sm:text-[0.875rem] sm:text-lg">
           This website uses cookies
         </h2>
-        <p className="text-sm leading-relaxed text-foreground/70">
+        <p className="text-sm leading-relaxed text-foreground/70 max-sm:text-[0.6875rem] max-sm:leading-snug">
           We use cookies to keep the site working, learn how it&apos;s used, and
           improve what we ship next. Accept everything, reject the non-essential,
           or pick category by category. See our{" "}
@@ -61,7 +61,7 @@ export const CookieBanner = () => {
           </Link>
           .
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-2 max-sm:mt-0 max-sm:flex-nowrap">
           <CookieButton onClick={acceptAll}>Accept all</CookieButton>
           <CookieButton variant="secondary" onClick={rejectAll}>
             Reject all
@@ -69,7 +69,7 @@ export const CookieBanner = () => {
           <button
             type="button"
             onClick={openModal}
-            className="px-2 py-2 text-sm font-medium leading-none text-foreground underline underline-offset-2 hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="px-2 py-2 text-sm font-medium leading-none text-foreground underline underline-offset-2 hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground max-sm:whitespace-nowrap max-sm:px-1 max-sm:text-[0.75rem]"
           >
             Manage preferences
           </button>

@@ -16,7 +16,7 @@ export interface CookieButtonProps {
 }
 
 const base =
-  "rounded-lg px-4 py-2 text-sm font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "rounded-lg px-4 py-2 text-sm font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[0.75rem]";
 
 const variants: Record<NonNullable<CookieButtonProps["variant"]>, string> = {
   primary: "bg-foreground text-background hover:opacity-90",

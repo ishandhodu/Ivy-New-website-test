@@ -12,8 +12,8 @@ providers. Conventions: [[component-conventions]].
 
 | File | Export | Role |
 |------|--------|------|
-| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/` (a black tile with the green `NEON_MARK`; no `logo` prop since ADR-0036 follow-up). Reveals on `useLoaderStore.revealed` (mask fade). Phones: spring dropdown (closed links get `tabIndex=-1`). Props `{ nav, logo, cta }`. |
-| `site-footer.tsx` | `SiteFooter` (server) | GetLayers composition `lumora-footer`: paper slab with rounded top, CTA row (two-tone heading + `PillLink`), brand + three link columns (from `data/content/site-links.ts`), legal bar, giant cropped IVY DEVS wordmark. External CTA hrefs open in a new tab. Props `{ heading, headingFaded, cta }`. |
+| `site-header.tsx` | `SiteHeader` (client) | The segmented header bar (moved here from `views/home/` — now shared). `next/link` everywhere, `aria-current="page"` + bold on the active route, logo → `/` (a black tile with the green `NEON_MARK`; no `logo` prop since ADR-0036 follow-up). Reveals on `useLoaderStore.revealed` (mask fade). Links show at every width (no menu toggle or dropdown since ADR-0039; phone tiles are 58 px wide with 12 px type, the bar is 307 px). Phones also slide the bar up out of the way on scroll down and back on scroll up (`useHideOnScroll` + a spring added to the entrance transform; pinned near the top and while the homepage tour's arrows point at the links). Props `{ nav, cta }`. |
+| `site-footer.tsx` | `SiteFooter` (server) | GetLayers composition `lumora-footer`: paper slab with rounded top, CTA row (two-tone heading + `PillLink`), brand + three link columns (from `data/content/site-links.ts`), legal bar, giant cropped IVY DEVS wordmark. External CTA hrefs open in a new tab. Phones: the link bank is two columns (brand spans both). Props `{ heading, headingFaded, cta }`. |
 | `loader-release.tsx` | `LoaderRelease`, `releaseLoader` (client) | Flips `useLoaderStore` to ready + revealed for pages with no intro loader (sub-pages, robot view). Also makes a later client-side visit to `/` skip the intro. `views/home/robot-release.tsx` re-exports it as `RobotRelease`. |
 
 Sub-pages compose these through `src/layouts/sub-page-layout.tsx`
@@ -29,7 +29,7 @@ category **preferences modal**. No third-party library (the old
 |------|------|
 | `Cookie.tsx` | Mount component — hydrates the store, renders banner + modal |
 | `LazyCookie.tsx` | `next/dynamic` `ssr:false` wrapper — keeps cookie JS out of first-load |
-| `CookieBanner.tsx` | Bottom-right consent banner |
+| `CookieBanner.tsx` | Bottom-right consent banner (phones: tighter padding/type and one button row, same copy — it is the phone LCP element) |
 | `CookiePreferencesModal.tsx` | Category preferences dialog with per-category toggles |
 | `CookieButton.tsx` | Local button primitive — `primary` / `secondary` variants |
 | `cookieStore.ts` | Zustand store + `localStorage` persistence. "Accept all" grants analytics + marketing (it used to save the reject values — fixed 2026-10-25). |

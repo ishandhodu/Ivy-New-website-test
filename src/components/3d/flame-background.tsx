@@ -92,7 +92,10 @@ export function FlameBackground({
   return (
     <div className={className}>
       <Canvas
-        style={{ width: "100%", height: "100%" }}
+        // R3F's wrapper sets `pointer-events: auto`, which beats the parent's
+        // `pointer-events-none` — this full-screen overlay was swallowing every
+        // click meant for the hero buttons beneath it.
+        style={{ width: "100%", height: "100%", pointerEvents: "none" }}
         gl={{ alpha: true }}
         dpr={[1, 2]}
         frameloop={active ? "always" : "never"}

@@ -34,8 +34,14 @@ const PARAMS = {
   backgroundType: "color",
   background: "rgba(0,0,0,0)",
 };
-/** Portrait stages (phones) get smaller tiles, so a column of them still reads as a wall. */
+/** Portrait stages (tablets) get smaller tiles, so a column of them still reads as a wall. */
 const PORTRAIT_SCALE = 0.13;
+/**
+ * A phone's stage (portrait, under this many CSS px wide) is short (60svh), so
+ * it keeps the preset's 0.2: about three columns across, the desktop wall's
+ * density. At 0.13 the tiles were ~65 px thumbnails.
+ */
+const PHONE_MAX_WIDTH = 640;
 const STILL_T = 0.12;
 /** Optimizer WebP at ~640 px — a tile is a fifth of the stage's height. */
 const TEXTURE_WIDTH = 320;
@@ -139,7 +145,7 @@ export const WorkWall = memo(({ projects, onHover, onOpen }: WorkWallProps) => {
       t: m.t,
       width: canvas.width,
       height: canvas.height,
-      params: canvas.height > canvas.width ? { ...PARAMS, scaleIntensity: PORTRAIT_SCALE } : PARAMS,
+      params: canvas.height > canvas.width && canvas.clientWidth >= PHONE_MAX_WIDTH ? { ...PARAMS, scaleIntensity: PORTRAIT_SCALE } : PARAMS,
       images: images.current,
       offset: { x: m.ox, y: m.oy },
     };

@@ -164,7 +164,7 @@ export const InstantQuote = ({ visual, active, still }: VisualProps<"instant-quo
       {/* Missed-call toast (decoration). */}
       <animated.div
         aria-hidden="true"
-        className="absolute right-[1.5rem] top-[3.75rem] flex w-[min(17rem,70cqw)] items-center gap-[0.75rem] rounded-[1rem] border border-glass-border bg-surface-raised/85 p-[0.75rem] shadow-2xl backdrop-blur-xl"
+        className="absolute right-[1.5rem] top-[3.75rem] flex w-[min(17rem,70cqw)] items-center gap-[0.75rem] rounded-[1rem] border border-glass-border bg-surface-raised/85 p-[0.75rem] shadow-2xl backdrop-blur-xl [@container_(max-height:22rem)]:hidden"
         style={{
           opacity: toastSpring.t,
           transform: toastSpring.t.to((v) => (v >= 1 ? "none" : `translateY(${(v - 1) * 1.25}rem) scale(${0.96 + 0.04 * v})`)),
@@ -185,7 +185,7 @@ export const InstantQuote = ({ visual, active, still }: VisualProps<"instant-quo
       <animated.form
         onSubmit={(e) => e.preventDefault()}
         aria-label="Instant quote demo"
-        className="absolute bottom-[1.5rem] left-[1.5rem] flex w-[min(25rem,calc(100cqw-3rem))] flex-col gap-[1.25rem] rounded-[1.25rem] border border-glass-border bg-surface/80 p-[1.5rem] shadow-2xl backdrop-blur-xl"
+        className="absolute bottom-[1.5rem] left-[1.5rem] flex w-[min(25rem,calc(100cqw-3rem))] flex-col gap-[1.25rem] rounded-[1.25rem] border border-glass-border bg-surface/80 p-[1.5rem] shadow-2xl backdrop-blur-xl [@container_(max-height:22rem)]:bottom-[0.75rem] [@container_(max-height:22rem)]:left-[0.75rem] [@container_(max-height:22rem)]:w-[calc(100cqw-1.5rem)] [@container_(max-height:22rem)]:gap-[0.75rem] [@container_(max-height:22rem)]:p-[1rem]"
         style={{ opacity: rise, transform: rise.to((v) => (v >= 1 ? "none" : `translateY(${1 - v}rem)`)) }}
       >
         <fieldset className="m-0 flex flex-col gap-[0.6rem] border-0 p-0">
@@ -242,11 +242,11 @@ export const InstantQuote = ({ visual, active, still }: VisualProps<"instant-quo
           </animated.div>
         </div>
 
-        <div className="flex items-end justify-between gap-[1rem] border-t border-line pt-[1rem]">
+        <div className="flex items-end justify-between gap-[1rem] border-t border-line pt-[1rem] [@container_(max-height:22rem)]:pt-[0.6rem]">
           <span className="text-[0.6875rem] uppercase tracking-[0.16em] text-ink-subtle">{visual.priceLabel}</span>
           <output htmlFor={`${uid}-size`} aria-live="polite" className="text-paper">
             <span className="sr-only">{money(price)}</span>
-            <PriceRoll price={money(price)} columns={columns} still={still} className="text-[2.75rem] font-medium leading-none tracking-[-0.03em]" />
+            <PriceRoll price={money(price)} columns={columns} still={still} className="text-[2.75rem] font-medium leading-none tracking-[-0.03em] [@container_(max-height:22rem)]:text-[2rem]" />
           </output>
         </div>
       </animated.form>

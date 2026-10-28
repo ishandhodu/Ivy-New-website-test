@@ -44,12 +44,12 @@ export const ProcessCard = ({ step, total, motion: m }: ProcessCardProps) => (
       filter: m.br.to((b) => (b >= 0.9999 ? "none" : `brightness(${b})`)),
     }}
   >
-    <div aria-hidden="true" className="relative overflow-hidden rounded-[1rem] bg-surface-raised max-sm:aspect-[16/9]">
+    <div aria-hidden="true" className="relative overflow-hidden rounded-[1rem] bg-surface-raised max-sm:aspect-[16/6]">
       <animated.div
         className="absolute inset-0 flex items-end bg-[radial-gradient(110%_80%_at_20%_0%,var(--accent-soft),transparent_70%)] p-[1.5rem] max-sm:p-[1rem]"
         style={{ transform: m.cover.to((v) => `scale(${1.12 - 0.12 * v})`) }}
       >
-        <span className="text-[9rem] leading-[0.8] tracking-[-0.04em] text-paper max-sm:text-[5.5rem]">{step.index}</span>
+        <span className="text-[9rem] leading-[0.8] tracking-[-0.04em] text-paper max-sm:text-[4rem]">{step.index}</span>
       </animated.div>
     </div>
 

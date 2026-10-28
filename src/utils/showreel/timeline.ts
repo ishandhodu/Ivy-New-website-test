@@ -376,6 +376,15 @@ export const GRID_ITEMS: GridItem[] = RAW_GRID.map((it, index) => {
   return { ...it, z, scale };
 });
 
+/** A tile's box. The original vw × vh, except where the layout sets
+ *  `gridTileHScale` (portrait phones): there both sides derive from the vh
+ *  height, so a tile stays near-square like on desktop, not a 0.3:1 sliver. */
+export const gridItemSize = (item: GridItem, geo: ShowreelGeo = DESKTOP_GEO) => {
+  if (geo.gridTileHScale === null) return { width: item.w, height: item.h };
+  const h = parseFloat(item.h) * geo.gridTileHScale;
+  return { width: `${h * geo.gridTileAspect}vh`, height: `${h}vh` };
+};
+
 export const gridItemTransform = (item: GridItem) =>
   `translate(calc(-50% + ${item.tx}vw), calc(-50% + ${item.ty}vh)) translateZ(${item.z}px) scale(${item.scale})`;
 export const gridItemRadius = (item: GridItem) => `${12 / item.scale}px`;

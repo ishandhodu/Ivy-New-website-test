@@ -8,7 +8,8 @@ import { useRobot } from "@/components/common/robot-view";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { ProcessStep } from "@/data/content/services";
 import { useMotionOff } from "@/hooks/animation/use-motion-off";
-import { useWindowHeight } from "@/hooks/use-window-size";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { useWindowHeight, useWindowWidth } from "@/hooks/use-window-size";
 import { ProcessCard, type CardMotion, type RevealKey } from "@/views/services/process-card";
 
 export interface ProcessStackProps {
@@ -91,6 +92,11 @@ export const ProcessStack = ({ steps, eyebrow, heading, headingFaded }: ProcessS
   const still = useMotionOff();
   const robot = useRobot();
   const vh = useWindowHeight();
+  const vw = useWindowWidth();
+  // Phones re-pin on a width change only: iOS Safari's toolbars change the
+  // height mid-scroll, and re-pinning on that made the whole pile jump.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const pinKey = phone ? vw : vh;
   const n = steps.length;
 
   const items = useRef<(HTMLLIElement | null)[]>([]);
@@ -144,7 +150,8 @@ export const ProcessStack = ({ steps, eyebrow, heading, headingFaded }: ProcessS
 
   // Pin positions: centre the pile (the middle card mid-viewport, the rest
   // fanned around it), never above the baseVh floor. Re-run on card resize
-  // (the observer fires once on attach) and on viewport-height changes.
+  // (the observer fires once on attach) and on viewport-height changes (width
+  // changes on phones, see `pinKey`).
   useEffect(() => {
     const first = items.current[0];
     if (!first) return;
@@ -162,7 +169,7 @@ export const ProcessStack = ({ steps, eyebrow, heading, headingFaded }: ProcessS
     const observer = new ResizeObserver(measure);
     observer.observe(first);
     return () => observer.disconnect();
-  }, [vh, n]);
+  }, [pinKey, n]);
 
   // Re-read the pile once the new pins are committed (no scroll may follow).
   useEffect(() => {

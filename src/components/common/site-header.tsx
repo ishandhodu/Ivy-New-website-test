@@ -3,11 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { animated, easings, useSpring } from "@react-spring/web";
+import { animated, easings, to, useSpring } from "@react-spring/web";
 import { Hover } from "@/components/animation/springs/hover";
 import { useRobot } from "@/components/common/robot-view";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useLoaderStore } from "@/hooks/use-loader";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { useTour } from "@/hooks/use-tour";
 import type { NavLink } from "@/data/content/site-links";
 import { NEON_MARK } from "@/lib/brand";
 import { fadeMask } from "@/utils/animation/fade-mask";
@@ -28,13 +30,15 @@ export interface SiteHeaderProps {
  * tiles, and a black CTA. The logo spins 90° on hover and links fade — both
  * spring-driven (no CSS transitions).
  *
- * Responsive: the full link row only fits from `sm` up. On phones (`max-sm`) the
- * links collapse behind a menu toggle into a spring-animated dropdown beneath the
- * bar (logo + CTA stay in the bar), so the segmented bar never overflows the
- * narrow viewport.
+ * Responsive: the links stay in the bar at every width (a phone's bar is the
+ * same bar, with smaller tiles) — a menu behind an icon went unnoticed, so
+ * there isn't one. Phones also slide the bar up out of the way while the
+ * visitor scrolls down and bring it back on any scroll up (`useHideOnScroll`).
+ * It stays put near the top and once the homepage tour's arrows point at it.
+ * Desktop never hides it.
  *
  * `data-tour-target` marks what the homepage tour's arrows point at
- * (`views/home/tour-handoff.tsx`): the inline links, or the phone menu button.
+ * (`views/home/tour-handoff.tsx`): the inline links.
  *
  * Entrance: the visible `<nav>` bar (a normal-flow element) fades + slides in
  * (the fade drawn as a uniform mask, opacity stays 1 — see `fade-mask.ts`)
@@ -54,15 +58,18 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
     config: { duration: 700, easing: easings.easeInOutCubic },
   });
 
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // Mobile dropdown open/close — spring-driven (no CSS transitions per house rules).
-  const menu = useSpring({
-    opacity: open ? 1 : 0,
-    y: open ? 0 : -8,
-    config: { tension: 260, friction: 26 },
+  // Phone-only: slide away on scroll down, back on scroll up; pinned while the
+  // homepage tour's arrows point at the links (the flag outlives a navigation
+  // away from `/`, hence the path check).
+  const phone = useMediaQuery(PHONE_QUERY);
+  const handoff = useTour((s) => s.handoff) && pathname === "/";
+  const scrolledAway = useHideOnScroll(phone && !robot);
+  const hide = useSpring({
+    y: scrolledAway && !handoff ? 1 : 0,
+    config: { tension: 320, friction: 34 },
   });
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="pointer-events-none fixed left-0 top-[2vmin] z-[100] flex w-full flex-col items-center">
@@ -73,7 +80,12 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
           // a contrast check sampled mid-entrance reads the resting colours.
           maskImage: reveal.opacity.to(fadeMask),
           WebkitMaskImage: reveal.opacity.to(fadeMask),
-          transform: reveal.y.to((y) => `translateY(${y}px)`),
+          // `hide` (phones only) lifts the bar by its own height plus the top
+          // offset; at 0 the string is the desktop's plain entrance transform.
+          // Flat terms: Chrome mis-simplifies `calc(a - 1 * (b + c))` to `a - b + c`.
+          transform: to([reveal.y, hide.y], (y, h) =>
+            h === 0 ? `translateY(${y}px)` : `translateY(calc(${y}px - ${h * 100}% - ${h * 2}vmin - ${h * 4}px))`,
+          ),
         }}
       >
         <Link
@@ -92,22 +104,22 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
           </Hover>
         </Link>
 
-        {/* Inline link row — visible from `sm` up. */}
-        <ul className="hidden items-stretch gap-[1px] sm:flex">
+        {/* Link row — every width; tiles shrink on narrower screens. */}
+        <ul className="flex items-stretch gap-[1px]">
           {nav.map((link) => (
             <li key={link.label} className="flex">
               <Link
                 href={link.href}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 data-tour-target="link"
-                className="flex h-[40px] w-[88px] items-center justify-center rounded-btn bg-nav-item max-[760px]:w-[66px]"
+                className="flex h-[40px] w-[88px] items-center justify-center rounded-btn bg-nav-item max-[760px]:w-[66px] max-sm:w-[58px]"
               >
                 <Hover
                   tag="span"
                   from={{ opacity: 1 }}
                   to={{ opacity: 0.55 }}
                   config={{ tension: 300, friction: 26 }}
-                  className={`block text-[15px] text-nav-ink max-[760px]:text-[13px] ${isCurrent(link.href) ? "font-bold" : ""}`}
+                  className={`block text-[15px] text-nav-ink max-[760px]:text-[13px] max-sm:text-[12px] ${isCurrent(link.href) ? "font-bold" : ""}`}
                 >
                   {link.label}
                 </Hover>
@@ -116,60 +128,15 @@ export const SiteHeader = ({ nav, cta }: SiteHeaderProps) => {
           ))}
         </ul>
 
-        {/* Menu toggle — phones only (`max-sm`). */}
-        <button
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          data-tour-target="menu"
-          className="flex h-[40px] w-[40px] items-center justify-center rounded-btn bg-nav-item sm:hidden"
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="text-nav-ink">
-            {open ? (
-              <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            ) : (
-              <path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            )}
-          </svg>
-        </button>
-
         {cta && (
           <Link
             href={cta.href}
-            className="flex h-[40px] items-center justify-center rounded-btn bg-nav-cta px-[22px] text-[15px] font-medium text-nav-cta-ink max-[760px]:px-[16px] max-[760px]:text-[13px]"
+            className="flex h-[40px] items-center justify-center rounded-btn bg-nav-cta px-[22px] text-[15px] font-medium text-nav-cta-ink max-[760px]:px-[16px] max-[760px]:text-[13px] max-sm:px-[12px] max-sm:text-[12px]"
           >
             {cta.label}
           </Link>
         )}
       </animated.nav>
-
-      {/* Mobile dropdown — stacked links, beneath the bar. `max-sm` only; kept in
-          the DOM so the spring can animate it, but pointer-events gated on `open`
-          so the closed (invisible) panel isn't clickable. */}
-      <animated.div
-        className="pointer-events-none mt-[1vmin] w-[calc(100%-8vmin)] max-w-[420px] overflow-hidden rounded-btn bg-nav-surface p-[1px] sm:hidden"
-        style={{
-          opacity: menu.opacity,
-          transform: menu.y.to((y) => `translateY(${y}px)`),
-        }}
-      >
-        <ul className={`flex flex-col gap-[1px] ${open ? "pointer-events-auto" : ""}`}>
-          {nav.map((link) => (
-            <li key={link.label} className="flex">
-              <Link
-                href={link.href}
-                onClick={() => setOpen(false)}
-                aria-current={isCurrent(link.href) ? "page" : undefined}
-                tabIndex={open ? undefined : -1}
-                className="flex h-[44px] w-full items-center justify-center rounded-btn bg-nav-item text-[15px] text-nav-ink"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </animated.div>
     </header>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useSpringValue } from "@react-spring/web";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Handle } from "@/components/animation/springs/handle";
 import { Hover } from "@/components/animation/springs/hover";
@@ -59,6 +60,31 @@ export const ProjectWall = ({ projects, eyebrow, heading, headingFaded, lede, hi
     return () => window.removeEventListener("hashchange", openFromHash);
   }, [projects, onOpen]);
 
+  // The phone chip row scrolls sideways: glide the focused chip to its middle.
+  // (A wrapped row — desktop — has nothing to scroll, so this is a no-op there.)
+  const chipsRef = useRef<HTMLUListElement>(null);
+  const chipGlide = useSpringValue(0, { config: { tension: 220, friction: 30 } });
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.children[focus] as HTMLElement | undefined;
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const max = row.scrollWidth - row.clientWidth;
+    const to = Math.min(max, Math.max(0, chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2));
+    chipGlide.set(row.scrollLeft);
+    void chipGlide.start({
+      to,
+      onChange: () => {
+        row.scrollLeft = chipGlide.get();
+      },
+    });
+  }, [focus, chipGlide]);
+  useEffect(
+    () => () => {
+      chipGlide.stop();
+    },
+    [chipGlide],
+  );
+
   const current = projects[focus];
 
   return (
@@ -76,13 +102,13 @@ export const ProjectWall = ({ projects, eyebrow, heading, headingFaded, lede, hi
           className="pointer-events-none absolute left-[2.5rem] top-[3rem] z-[2] max-w-[40rem] max-sm:static max-sm:px-[1.25rem] max-sm:pb-[1.5rem] max-sm:pt-[2.5rem]"
         />
 
-        <div className="absolute inset-0 max-sm:relative max-sm:inset-auto max-sm:h-[75svh]">
+        <div className="absolute inset-0 max-sm:relative max-sm:inset-auto max-sm:h-[60svh]">
           <WorkWall projects={projects} onHover={onHover} onOpen={onOpen} />
 
           {/* Scrims: the heading and the row read over any screenshot, and the
               board melts into the page at every edge so it never ends on a line. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[24rem] bg-linear-to-b from-background via-background/75 to-transparent max-sm:h-[5rem] max-sm:via-transparent" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[13rem] bg-linear-to-t from-background via-background/85 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[13rem] bg-linear-to-t from-background via-background/85 to-transparent max-sm:h-[7rem]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[6rem] bg-linear-to-r from-background to-transparent max-sm:w-[2rem]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[6rem] bg-linear-to-l from-background to-transparent max-sm:w-[2rem]" />
 
@@ -125,14 +151,19 @@ export const ProjectWall = ({ projects, eyebrow, heading, headingFaded, lede, hi
         </div>
       </div>
 
-      <nav aria-label="All projects" className="px-[2.5rem] pb-[2rem] pt-[1.5rem] max-sm:px-[1.25rem]">
-        <ul className="m-0 flex list-none flex-wrap gap-[0.5rem] p-0">
+      {/* Phones: one swipeable row instead of ~10 wrapped rows — every chip
+          stays (the accessible way in), the focused one glides into view. */}
+      <nav aria-label="All projects" className="px-[2.5rem] pb-[2rem] pt-[1.5rem] max-sm:px-0 max-sm:pb-[1.5rem] max-sm:pt-[1.25rem]">
+        <ul
+          ref={chipsRef}
+          className="m-0 flex list-none flex-wrap gap-[0.5rem] p-0 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-[1.25rem] max-sm:py-[0.25rem] scrollbar-none max-sm:[mask-image:linear-gradient(90deg,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]"
+        >
           {projects.map((p, i) => (
-            <li key={p.slug}>
+            <li key={p.slug} className="max-sm:shrink-0">
               <button
                 type="button"
                 onClick={() => onOpen(i)}
-                className={`rounded-full border px-[1rem] py-[0.55rem] text-[0.875rem] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`rounded-full border px-[1rem] py-[0.55rem] text-[0.875rem] leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:whitespace-nowrap ${
                   i === focus ? "border-accent/70 bg-accent-soft text-paper" : "border-line text-ink-muted"
                 }`}
               >

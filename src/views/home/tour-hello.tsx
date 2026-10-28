@@ -79,7 +79,7 @@ const HelloNote = ({ p, note }: TourHelloProps) => {
   return (
     <animated.aside
       aria-label="Welcome note"
-      className="pointer-events-none fixed right-[7vw] top-1/2 z-[99] flex -translate-y-1/2 -rotate-3 flex-col items-center font-hand text-paper drop-shadow-lg max-sm:right-[5vw] max-sm:top-[13vh] max-sm:translate-y-0"
+      className="pointer-events-none fixed right-[7vw] top-1/2 z-[99] flex -translate-y-1/2 -rotate-3 flex-col items-center font-hand text-paper drop-shadow-lg max-sm:right-[5vw] max-sm:top-[19vh] max-sm:translate-y-0"
       style={{
         maskImage: mask,
         WebkitMaskImage: mask,

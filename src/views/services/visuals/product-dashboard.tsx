@@ -450,7 +450,9 @@ export const ProductDashboard = ({ visual, active, still }: VisualProps<"product
     pointer.y.start(0);
   };
 
-  const box = "min(86cqw,calc(86cqh*720/560))";
+  // The frame's width (and its em, width/45) as a custom property, so a narrow
+  // (phone) panel can let it fill more of the frame via a container query.
+  const box = "var(--dash-box)";
 
   return (
     <div
@@ -461,7 +463,7 @@ export const ProductDashboard = ({ visual, active, still }: VisualProps<"product
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_45%_at_55%_45%,var(--accent-soft),transparent_70%)]" />
       <animated.div
-        className="relative aspect-[720/560] [transform-style:preserve-3d]"
+        className="relative aspect-[720/560] [--dash-box:min(86cqw,calc(86cqh*720/560))] [transform-style:preserve-3d] @max-[30rem]:[--dash-box:min(98cqw,calc(94cqh*720/560))]"
         style={{
           width: box,
           fontSize: `calc(${box} / 45)`,

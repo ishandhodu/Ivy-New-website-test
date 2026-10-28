@@ -21,25 +21,19 @@ const GAP = 10;
 /** Arrows draw one after another, offset by this share of one arrow's draw. */
 const STAGGER = 0.35;
 
-interface Target extends Point {
-  /** `link` — a desktop nav link; `menu` — the phone menu button hiding them. */
-  kind: string;
-}
-
 interface Arrow {
   from: Point;
   to: Point;
   bend: number;
 }
 
-/** Bottom-centre of every visible `[data-tour-target]` in the header. The
- *  hidden variant (the phone button on desktop, the link row on a phone) is
- *  `display: none`, so it measures 0 wide and drops out. */
-const measureTargets = (): Target[] =>
+/** Bottom-centre of every visible `[data-tour-target]` in the header (the nav
+ *  links, at every width). One that isn't rendered measures 0 wide and drops out. */
+const measureTargets = (): Point[] =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-tour-target]"))
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
-    .filter(({ r }) => r.width > 0)
-    .map(({ el, r }) => ({ x: r.left + r.width / 2, y: r.bottom + GAP, kind: el.dataset.tourTarget ?? "link" }));
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0)
+    .map((r) => ({ x: r.left + r.width / 2, y: r.bottom + GAP }));
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
@@ -47,14 +41,14 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x
 /**
  * Tour beat 2 — when the visitor reaches the final block (`useTour().handoff`,
  * flipped from the stage's scroll frame), a handwritten note appears under the
- * nav and hand-drawn arrows draw themselves up to Work, Services and Contact
- * (on a phone: one arrow to the menu button). Every visit; scrolling back up
- * fades it out and unmounts it, so the next arrival redraws it.
+ * nav and hand-drawn arrows draw themselves up to Work, Services and Contact.
+ * Every visit; scrolling back up fades it out and unmounts it, so the next
+ * arrival redraws it.
  *
  * Arrows aim at the header's measured `[data-tour-target]`s (re-measured on
  * resize), so they follow the real bar at any width. The fade is a mask
  * (`fadeMask`); the layer is click-through and sits under the header (z 99 <
- * 100), so the phone menu's dropdown covers it when opened.
+ * 100).
  */
 // `memo`: the copy is stable — only the `handoff` flag re-renders this leaf.
 export const TourHandoff = memo(({ copy }: TourHandoffProps) => {
@@ -72,11 +66,11 @@ TourHandoff.displayName = "TourHandoff";
 const HandoffLayer = ({ a, copy }: { a: SpringValue<number> } & TourHandoffProps) => {
   const { width, height } = useWindowSize();
   const noteRef = useRef<HTMLElement>(null);
-  const [targets, setTargets] = useState<Target[] | null>(null);
+  const [targets, setTargets] = useState<Point[] | null>(null);
   const [arrows, setArrows] = useState<Arrow[]>([]);
 
-  // Two passes, both before paint: find the targets (which picks the copy),
-  // then aim the arrows from the rendered note.
+  // Two passes, both before paint: find the targets, then aim the arrows from
+  // the rendered note.
   useLayoutEffect(() => {
     setTargets(measureTargets());
   }, [width, height]);
@@ -108,7 +102,7 @@ const HandoffLayer = ({ a, copy }: { a: SpringValue<number> } & TourHandoffProps
     config: { duration: 750 * span, easing: easings.easeInOutSine },
   });
 
-  const note = targets?.length === 1 && targets[0].kind === "menu" ? copy.phone : copy.desktop;
+  const note = copy;
   const mask = a.to(fadeMask);
 
   return (

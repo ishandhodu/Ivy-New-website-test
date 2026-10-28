@@ -256,7 +256,7 @@ export const WorkflowWindow = ({ visual, active, still }: VisualProps<"workflow-
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_40%_at_62%_42%,var(--accent-soft),transparent_70%),radial-gradient(30%_30%_at_30%_70%,color-mix(in_srgb,var(--accent-light)_8%,transparent),transparent_70%)]" />
 
       <animated.div
-        className="relative aspect-[720/560] w-[min(88cqw,calc(84cqh*720/560))] text-[calc(min(88cqw,calc(84cqh*720/560))/45)]"
+        className="relative aspect-[720/560] w-[min(88cqw,calc(84cqh*720/560))] text-[calc(min(88cqw,calc(84cqh*720/560))/45)] @max-[30rem]:w-[min(98cqw,calc(94cqh*720/560))] @max-[30rem]:text-[calc(min(98cqw,calc(94cqh*720/560))/45)]"
         style={{
           transform: to([pointer.x, pointer.y], (x, y) =>
             x === 0 && y === 0 ? "none" : `perspective(${TILT.perspective}px) rotateX(${-y * TILT.deg}deg) rotateY(${x * TILT.deg}deg)`,

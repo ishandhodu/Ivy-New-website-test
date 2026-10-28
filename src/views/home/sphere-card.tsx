@@ -114,14 +114,14 @@ export const SphereCard = memo(({
         className="absolute inset-0 overflow-hidden rounded-card"
         style={{ background: "var(--card-ivy)" }}
       >
-        <div className="flex size-full flex-col p-[3.2vmin] font-sans text-paper">
+        <div className="flex size-full flex-col p-[3.2vmin] font-sans text-paper max-sm:p-[4.8vmin]">
           <div className="flex items-center justify-between">
-            <span className="rounded-full border border-glass-border bg-glass-dark px-[1.8vmin] py-[0.8vmin] text-[1.4vmin] tracking-[0.02em] backdrop-blur-[10px]">
+            <span className="rounded-full border border-glass-border bg-glass-dark px-[1.8vmin] py-[0.8vmin] text-[1.4vmin] tracking-[0.02em] backdrop-blur-[10px] max-sm:px-[2.7vmin] max-sm:py-[1.2vmin] max-sm:text-[2.1vmin]">
               {cardLabel}
             </span>
-            <span className="text-[1.5vmin] tracking-[0.02em] opacity-85">{cardUrl}</span>
+            <span className="text-[1.5vmin] tracking-[0.02em] opacity-85 max-sm:text-[2.25vmin]">{cardUrl}</span>
           </div>
-          <h3 className="mt-auto max-w-[88%] text-[4.4vmin] font-normal leading-[1.05]">
+          <h3 className="mt-auto max-w-[88%] text-[4.4vmin] font-normal leading-[1.05] max-sm:text-[6.6vmin]">
             {cardHeading}
           </h3>
         </div>

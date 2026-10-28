@@ -100,7 +100,7 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock, g
           fades on scroll so the hero copy clears cleanly (no layout shift — it's
           absolutely positioned). Sits BELOW the image card. */}
       <animated.header
-        className="pointer-events-none absolute inset-0 z-[3] flex p-[40px] max-sm:p-5"
+        className="pointer-events-none absolute inset-0 z-[3] flex p-[40px] max-sm:p-5 max-sm:pt-[3.5rem]"
         style={{ opacity: p.to(heroContentFade) }}
       >
         <h1 className="flex flex-col items-start text-left text-[7vw] font-normal leading-[0.95] tracking-[-0.03em] text-white">

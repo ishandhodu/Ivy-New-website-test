@@ -39,7 +39,7 @@ export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
     <footer className="relative overflow-hidden rounded-t-[2.5rem] bg-paper text-ink">
       <div className="relative z-[1] mx-auto flex w-full max-w-[90rem] flex-col px-[2.5rem] pt-[5rem] max-sm:px-[1.25rem] max-sm:pt-[3.5rem]">
         {/* Tier 1 — the closing line + one pill. */}
-        <div className="flex items-end justify-between gap-[2rem] border-b border-black/10 pb-[3.5rem] max-md:flex-col max-md:items-start">
+        <div className="flex items-end justify-between gap-[2rem] border-b border-black/10 pb-[3.5rem] max-md:flex-col max-md:items-start max-sm:gap-[1.5rem] max-sm:pb-[2.5rem]">
           <h2 className="m-0 flex max-w-[16ch] flex-col text-[clamp(2.5rem,5vw,5.5rem)] font-normal leading-[0.95] tracking-[-0.03em]">
             <span>{heading}</span>
             <span className="opacity-40">{headingFaded}</span>
@@ -55,8 +55,8 @@ export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
         </div>
 
         {/* Tier 2 — brand + three link columns. */}
-        <div className="grid grid-cols-4 gap-[2rem] border-b border-black/10 py-[3rem] max-md:grid-cols-2 max-sm:grid-cols-1">
-          <div className="flex flex-col gap-[1rem]">
+        <div className="grid grid-cols-4 gap-[2rem] border-b border-black/10 py-[3rem] max-md:grid-cols-2 max-sm:gap-x-[1rem] max-sm:gap-y-[1.75rem] max-sm:py-[2.25rem]">
+          <div className="flex flex-col gap-[1rem] max-sm:col-span-2 max-sm:gap-[0.75rem]">
             <Link href="/" className="flex items-center gap-[0.75rem] text-[1.25rem] font-medium">
               <span aria-hidden="true" className="flex size-[2.25rem] items-center justify-center rounded-btn bg-nav-cta">
                 <Image src={NEON_MARK} alt="" width={26} height={26} />
@@ -76,7 +76,7 @@ export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
                     <Link
                       href={link.href}
                       {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="text-[0.9375rem] underline-offset-4 hover:underline focus-visible:underline"
+                      className="text-[0.9375rem] underline-offset-4 hover:underline focus-visible:underline max-sm:break-all max-sm:text-[0.875rem]"
                     >
                       {link.label}
                       {link.external && <span className="sr-only"> (opens in a new tab)</span>}

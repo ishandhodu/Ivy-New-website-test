@@ -25,7 +25,7 @@ export const FoundersStrip = ({ founders, heading, lede }: FoundersStripProps) =
         </h2>
         <p className="m-0 max-w-[34ch] text-[1.0625rem] leading-relaxed text-ink-muted">{lede}</p>
       </div>
-      <ul className="col-span-8 m-0 grid list-none grid-cols-2 gap-[1.5rem] p-0 max-md:col-span-1 max-sm:grid-cols-1">
+      <ul className="col-span-8 m-0 grid list-none grid-cols-2 gap-[1.5rem] p-0 max-md:col-span-1 max-sm:gap-[0.75rem]">
         {founders.map((f, i) => (
           <Inview
             key={f.email}
@@ -36,7 +36,7 @@ export const FoundersStrip = ({ founders, heading, lede }: FoundersStripProps) =
             delayIn={i * 120}
             className="flex flex-col overflow-hidden rounded-panel border border-line bg-surface"
           >
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-ink">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-ink max-sm:aspect-[3/4]">
               <video
                 className="absolute inset-0 size-full object-cover object-top"
                 src={f.video}
@@ -50,11 +50,11 @@ export const FoundersStrip = ({ founders, heading, lede }: FoundersStripProps) =
               />
               <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
             </div>
-            <div className="flex flex-col gap-[0.35rem] p-[1.5rem]">
-              <h3 className="m-0 text-[1.375rem] font-normal tracking-[-0.01em]">{f.name}</h3>
-              <p className="m-0 text-[0.875rem] uppercase tracking-[0.14em] text-ink-subtle">{f.role}</p>
-              <p className="m-0 text-[0.9375rem] text-ink-muted">{f.focus}</p>
-              <a href={`mailto:${f.email}`} className="mt-[0.75rem] self-start text-[0.9375rem] underline underline-offset-4">
+            <div className="flex flex-col gap-[0.35rem] p-[1.5rem] max-sm:gap-[0.25rem] max-sm:p-[0.875rem]">
+              <h3 className="m-0 text-[1.375rem] font-normal tracking-[-0.01em] max-sm:text-[1.0625rem]">{f.name}</h3>
+              <p className="m-0 text-[0.875rem] uppercase tracking-[0.14em] text-ink-subtle max-sm:text-[0.625rem]">{f.role}</p>
+              <p className="m-0 text-[0.9375rem] text-ink-muted max-sm:text-[0.8125rem] max-sm:leading-[1.35]">{f.focus}</p>
+              <a href={`mailto:${f.email}`} className="mt-[0.75rem] self-start text-[0.9375rem] underline underline-offset-4 max-sm:mt-[0.5rem] max-sm:break-all max-sm:text-[0.75rem]">
                 {f.email}
               </a>
             </div>
