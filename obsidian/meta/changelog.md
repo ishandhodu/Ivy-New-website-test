@@ -1,12 +1,19 @@
 ---
 tags: [meta, changelog]
-updated: 2026-10-28
+updated: 2026-11-06
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-11-06 — Desktop intro film plays in full on first visits (ADR-0043)
+
+On a first visit the desktop intro could skip ahead to the logo, or swap the film for the neon sign; a refresh played it fine.
+- **Fix:** the film now waits on its dark opening frame until the 3D scene is drawing smoothly and the tab is in view, then plays from the start.
+- **Fallback:** the neon sign takes over only if the film's code hasn't arrived after 4 s (was 1.5 s), never once the film is on screen.
+- **Changed:** `src/components/3d/studio-reveal.tsx`, `src/views/home/intro-loader.tsx`
 
 ## 2026-10-28 — Phone welcome screen (`/welcome`, ADR-0042)
 

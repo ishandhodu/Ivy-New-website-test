@@ -36,6 +36,18 @@ const FOV_END = 60;
 const LEAF_STEPS = [[0.85, 35], [0.1, 50], [0.9, 35], [0.25, 80], [1, 40], [0.55, 50], [1, 90]] as const;
 const WORD_STEPS = [[0.9, 35], [0.15, 55], [1, 40], [0.6, 45], [1, 80]] as const;
 
+/**
+ * The timeline holds on the dark opening frame until the scene draws smoothly:
+ * this many consecutive frames, each shorter than this (ms)… On a cold first
+ * visit the opening frames are shader compiles and uploads (each one long),
+ * and a timeline started at mount had played half the film by the time the
+ * canvas showed — the visitor landed on the logo.
+ */
+const CALM_FRAMES = 4;
+const CALM_FRAME_MS = 50;
+/** …or this long after the first frame, whichever comes first (ms). */
+const CALM_MAX = 3000;
+
 /** Full intensities of the rim light and the two character fills (contact-plate values). */
 const EXTRA_LIGHTS = [0.65, 0.7, 0.5] as const;
 
@@ -79,6 +91,12 @@ function Film({ getTargets, onFirstFrame, onHandoff, skip }: FilmProps) {
   const cb = useRef({ getTargets, onFirstFrame, onHandoff });
   /** Set by a skip: the timeline's pending beats stand down. */
   const skipped = useRef(false);
+  /** Resolves once the scene draws smoothly (`CALM_FRAMES`) — the timeline waits on it. */
+  const calm = useMemo(() => {
+    let resolve = () => {};
+    const ready = new Promise<void>((r) => (resolve = r));
+    return { ready, resolve, count: 0, last: 0, firstAt: 0 };
+  }, []);
   useEffect(() => {
     cb.current = { getTargets, onFirstFrame, onHandoff };
   });
@@ -143,7 +161,9 @@ function Film({ getTargets, onFirstFrame, onHandoff, skip }: FilmProps) {
     };
   }, [built, scene, tl]);
 
-  // The timeline. Starts once the logo art has decoded.
+  // The timeline. Starts once the logo art has decoded, the scene draws
+  // smoothly and the tab is in view (a background tab doesn't draw, but its
+  // timers still run).
   useEffect(() => {
     let mounted = true;
     // Stopping a spring resolves its promise, so every await re-checks this.
@@ -163,6 +183,17 @@ function Film({ getTargets, onFirstFrame, onHandoff, skip }: FilmProps) {
         images.current = { leaf, word };
       } catch {
         /* no art: the loader's DOM logo still lands at the handoff */
+      }
+      await calm.ready;
+      if (document.visibilityState !== "visible") {
+        await new Promise<void>((r) => {
+          const onShow = () => {
+            if (document.visibilityState !== "visible") return;
+            document.removeEventListener("visibilitychange", onShow);
+            r();
+          };
+          document.addEventListener("visibilitychange", onShow);
+        });
       }
       if (!on()) return;
       // Lights up out of the dark; slow dolly in under the whole scene.
@@ -229,8 +260,16 @@ function Film({ getTargets, onFirstFrame, onHandoff, skip }: FilmProps) {
     const dt = Math.min(0.05, delta);
     if (!f.first) {
       f.first = true;
+      calm.firstAt = now;
       cb.current.onFirstFrame?.();
+    } else if (calm.count < CALM_FRAMES) {
+      calm.count = now - calm.last < CALM_FRAME_MS ? calm.count + 1 : 0;
+      if (calm.count >= CALM_FRAMES || now - calm.firstAt > CALM_MAX) {
+        calm.count = CALM_FRAMES;
+        calm.resolve();
+      }
     }
+    calm.last = now;
     const lights = tl.lights.get();
     const green = tl.green.get();
     const swivel = tl.swivel.get();

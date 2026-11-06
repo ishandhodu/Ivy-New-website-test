@@ -1,6 +1,6 @@
 ---
 tags: [meta, decision]
-updated: 2026-10-28
+updated: 2026-11-06
 ---
 
 # Decisions Log (ADRs)
@@ -9,6 +9,20 @@ Architecture Decision Records. Each entry captures a choice, its context, and it
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
+
+## ADR-0043 — Desktop intro film waits for the scene before it plays
+
+- **Status:** Accepted
+- **Date:** 2026-11-06
+- **Context:** The owner saw the desktop film skip ahead to the logo on other people's laptops (first visits), while a refresh played it in full. Three causes, all on a cold cache:
+  - The film's timeline started at mount. Its first frames are shader compiles and uploads, and the timeline ran through them, so the first frame a visitor saw could already be near the logo.
+  - The 1.5 s fallback to the neon sign counted from mount, so a cold chunk download tripped it.
+  - That timer, due during a long first-frame freeze, fired straight after it and replaced a film that was about to play (seen: a 1.8 s freeze, then the neon sign).
+  - Measured (production build, cold cache, Fast 4G, Apple M5 Metal): the old code fell back to the sign at 6× CPU throttle and ran the film's first ~1.4 s through janky frames at 4×.
+- **Decision:**
+  - `studio-reveal.tsx`: the timeline holds on the dark opening frame until 4 consecutive frames under 50 ms (or 3 s after the first frame), and until the tab is visible.
+  - `intro-loader.tsx`: the fallback is 4 s, counted only while the tab is visible, and never fires once the film's canvas exists (only a missing chunk falls back; a WebGL failure still goes through `FilmBoundary`). The 9 s hard cap restarts at the film's first frame, so a slow download can't cut the film's ending.
+- **Consequences:** On a slow first load the opening black holds a little longer (the film starts from black anyway). After the fix, every run (1×, 4×, 6× CPU) played the whole film, with the handoff 3.3–3.6 s after the frames settled. Phones (neon sign) and the click/key skip are unchanged.
 
 ## ADR-0042 — Phones enter through a welcome screen (`/welcome`)
 

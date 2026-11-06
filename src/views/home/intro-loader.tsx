@@ -28,8 +28,13 @@ const LEAF_FLICKER = [
 const LIT_HOLD = 450;
 /** The curtain lifts by now whatever happens (ms) — an image that never loads. */
 const MAX_WAIT = 9000;
-/** Film mode: if the 3D scene hasn't drawn by now (slow chunk, no WebGL), play the neon sign instead. */
-const FILM_FALLBACK_MS = 1500;
+/**
+ * Film mode: if the 3D scene hasn't drawn by now (a slow chunk), play the
+ * neon sign instead. Counted while the tab is in view only. 1.5 s used to trip
+ * on a first visit's cold download, so newcomers got the sign, not the film.
+ * No WebGL doesn't wait on this: the canvas throws and `FilmBoundary` hands over.
+ */
+const FILM_FALLBACK_MS = 4000;
 /** Film mode: the DOM logo's beat on screen after the handoff, before the curtain may lift. */
 const FILM_LIT_HOLD = 260;
 
@@ -144,19 +149,23 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
     stopScroll();
     return () => startScroll();
   }, [skip, startScroll, stopScroll]);
+  // The film's hard cap restarts at its first frame, so a slow download can't
+  // cut its ending.
+  const [filmLive, setFilmLive] = useState(false);
   useEffect(() => {
     if (skip || mode === "pending") return;
     // The film paces itself — its end is the minimum.
     const min = window.setTimeout(() => setMinDone(true), mode === "film" ? 0 : reduced ? 700 : minDuration);
+    return () => window.clearTimeout(min);
+  }, [minDuration, reduced, skip, mode]);
+  useEffect(() => {
+    if (skip || mode === "pending") return;
     const cap = window.setTimeout(() => {
       setLit(true);
       setMinDone(true);
     }, MAX_WAIT);
-    return () => {
-      window.clearTimeout(min);
-      window.clearTimeout(cap);
-    };
-  }, [minDuration, reduced, skip, mode]);
+    return () => window.clearTimeout(cap);
+  }, [skip, mode, filmLive]);
 
   // Neon-sign mode: hold for the stage (desktop's film paces itself, unchanged).
   const gated = mode === "flicker";
@@ -249,15 +258,32 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
   // ── Film mode ──
   const leafImg = useRef<HTMLImageElement>(null);
   const wordImg = useRef<HTMLImageElement>(null);
-  const [filmLive, setFilmLive] = useState(false);
   const [skipFilm, setSkipFilm] = useState(false);
   const filmOpacity = useSpringValue(1);
 
-  // The film never drew → the neon sign instead (the canvas unmounts).
+  // The film never arrived → the neon sign instead (the canvas unmounts). A
+  // background tab draws nothing, so the clock runs only while it's in view.
+  // A canvas already there is the film warming up: its first frame can freeze
+  // the page for seconds on a cold load, and this timer, due during the freeze,
+  // used to fire straight after it and swap a film that was about to play for
+  // the sign. The hard cap still covers a canvas that never draws.
+  const filmBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (mode !== "film" || filmLive) return;
-    const id = window.setTimeout(() => setMode("flicker"), FILM_FALLBACK_MS);
-    return () => window.clearTimeout(id);
+    let id = 0;
+    const fallBack = () => {
+      if (!filmBox.current?.querySelector("canvas")) setMode("flicker");
+    };
+    const arm = () => {
+      window.clearTimeout(id);
+      if (document.visibilityState === "visible") id = window.setTimeout(fallBack, FILM_FALLBACK_MS);
+    };
+    arm();
+    document.addEventListener("visibilitychange", arm);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("visibilitychange", arm);
+    };
   }, [mode, filmLive]);
 
   // Click or any key skips to the fly-in.
@@ -334,7 +360,7 @@ export const IntroLoader = ({ minDuration = 2600 }: IntroLoaderProps) => {
       }}
     >
       {mode === "film" && (
-        <animated.div className="absolute inset-0" style={{ opacity: filmOpacity }}>
+        <animated.div ref={filmBox} className="absolute inset-0" style={{ opacity: filmOpacity }}>
           <FilmBoundary onError={onFilmError}>
             <StudioReveal
               className="absolute inset-0"
