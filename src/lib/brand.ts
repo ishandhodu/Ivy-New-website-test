@@ -3,8 +3,7 @@
  * owner's neon logo.
  *
  * The single source of truth for the flat logo geometry, shared by the generated
- * icons (`app/icon.tsx`, `app/apple-icon.tsx`), share images
- * (`app/opengraph-image.tsx`, `app/twitter-image.tsx`) and the chrome 3D leaf
+ * icons (`app/icon.tsx`, `app/apple-icon.tsx`) and the chrome 3D leaf
  * (`components/3d/leaf-geometry.ts`). Mirrors `public/assets/brand/leaf.svg`
  * (with veins) and `leaf-solid.svg` (silhouette only, used as the sphere mask).
  * The outline is `NEON_LEAF.path` below (traced from the logo, 520 x 560 px

@@ -47,20 +47,22 @@ used by the phone welcome screen `/welcome`, which is also left out of
 
 ## Brand images (generated)
 
-Favicon, Apple icon, OG and Twitter images are **generated from the brand star +
-copy** — never hand-made binaries (ADR-0020). The star geometry + palette live in
+Favicon and Apple icon are **generated from the brand mark** (ADR-0020). The OG
+and Twitter share card is the exception: a designed poster committed as a JPG
+(ADR-0045), because `next/og` can't do the blends, blur and 3D transforms it needs. The star geometry + palette live in
 `src/lib/brand.ts`; each route renders it with `next/og`:
 
 | File convention | Route | Output |
 |-----------------|-------|--------|
 | `app/icon.tsx` | `/icon` | 512² favicon (also the PWA icon) |
 | `app/apple-icon.tsx` | `/apple-icon` | 180² Apple touch icon |
-| `app/opengraph-image.tsx` | `/opengraph-image` | 1200×630 share card (star + name + tagline) |
-| `app/twitter-image.tsx` | `/twitter-image` | re-exports the OG card |
+| `app/opengraph-image.jpg` (+ `.alt.txt`) | `/opengraph-image.jpg` | 1200×630 share poster (glass leaf + service cards) |
+| `app/twitter-image.jpg` (+ `.alt.txt`) | `/twitter-image.jpg` | same poster |
 | `app/manifest.ts` | `/manifest.webmanifest` | PWA manifest (icons → `/icon`) |
 
-To restyle the brand imagery, edit `src/lib/brand.ts` (geometry/palette) or the
-copy in `siteConfig` — every image updates together. There is no static
+To restyle the icons, edit `src/lib/brand.ts` (geometry/palette). To change the
+share poster, edit `design/share-card/share-card.html` and re-render it (see ADR-0045
+for the command); it does not follow `siteConfig` or `brand.ts` automatically. There is no static
 `/favicon.ico`; modern browsers use the `<link rel="icon">` PNG from `app/icon.tsx`.
 
 ## robots.txt & sitemap.xml

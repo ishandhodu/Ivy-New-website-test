@@ -14,6 +14,7 @@ the **app** (`src/`) and this **vault** (`obsidian/`).
 next16-claude-starter/
 ├── src/                     ← application code (see below)
 ├── public/                  ← static assets (see "public/" section below)
+├── design/share-card/       ← HTML source of the link-preview poster (ADR-0045)
 ├── obsidian/                ← this Obsidian vault — ALL project documentation
 ├── .claude/settings.json    ← Claude Code hooks — automate the vault workflow
 ├── app config files         ← next.config.ts, tsconfig, eslint, postcss
@@ -46,8 +47,8 @@ src/
 │   ├── globals.css         # Tailwind v4 config + design tokens
 │   ├── icon.tsx            # → /icon — generated favicon (next/og, brand star)
 │   ├── apple-icon.tsx      # → /apple-icon — generated Apple touch icon
-│   ├── opengraph-image.tsx # → /opengraph-image — generated OG share card
-│   ├── twitter-image.tsx   # → /twitter-image — re-exports the OG card
+│   ├── opengraph-image.jpg # → share poster (+ .alt.txt); source in design/share-card/
+│   ├── twitter-image.jpg   # → same poster for X/Twitter (+ .alt.txt)
 │   └── manifest.ts         # → /manifest.webmanifest — generated PWA manifest
 │
 ├── views/                  # Page-level components — one per route

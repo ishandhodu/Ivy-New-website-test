@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Zen;src:url(../../src/app/fonts/ZenKakuGothicNew-Bold.woff2);font-weight:700}
+@font-face{font-family:Zen;src:url(../../src/app/fonts/ZenKakuGothicNew-Medium.woff2);font-weight:500}
+@font-face{font-family:Zen;src:url(../../src/app/fonts/ZenKakuGothicNew-Regular.woff2);font-weight:400}
+:root{--neon:#7dff9c;--paper:#f5f1ec;--teal:#3ff0c8;--blue:#0a2550}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#000}
+body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
+.bg{position:absolute;inset:0;background:url(../../public/assets/robot/hero-gradient-desktop.webp) center/cover;filter:saturate(1.15) brightness(.78);transform:scaleX(-1)}
+.vign{position:absolute;inset:0;background:
+  radial-gradient(60% 80% at 74% 46%,rgba(0,0,0,0) 0%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.7) 100%),
+  linear-gradient(90deg,rgba(0,4,14,.92) 0%,rgba(0,6,20,.72) 34%,rgba(0,0,0,0) 62%)}
+/* perspective grid floor */
+.floor{position:absolute;left:-200px;right:-200px;bottom:-40px;height:330px;perspective:420px;perspective-origin:68% 0%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 55%);}
+.floor i{position:absolute;inset:0 0 -400px 0;transform:rotateX(72deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(125,255,156,.32) 1.4px,transparent 1.4px),linear-gradient(90deg,rgba(125,255,156,.32) 1.4px,transparent 1.4px);
+  background-size:56px 56px}
+.stars{position:absolute;inset:0}
+.stars b{position:absolute;width:2px;height:2px;border-radius:50%;background:#cfffe0;box-shadow:0 0 6px #7dff9c}
+
+/* hero leaf */
+.halo{position:absolute;left:792px;top:330px;width:620px;height:620px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(125,255,156,.42) 0%,rgba(63,240,200,.18) 32%,rgba(10,37,80,0) 66%)}
+.leaf{position:absolute;left:792px;top:318px;width:440px;transform:translate(-50%,-50%);
+  mix-blend-mode:screen;-webkit-mask-image:radial-gradient(50% 47% at 50% 55%,#000 60%,transparent 100%);filter:saturate(1.3) contrast(1.4) brightness(1.05)}
+.ring{position:absolute;left:792px;top:350px;border-radius:50%;border:1.5px solid rgba(125,255,156,.35);transform:translate(-50%,-50%) rotateX(74deg);box-shadow:0 0 18px rgba(125,255,156,.35),inset 0 0 18px rgba(125,255,156,.2)}
+
+/* copy */
+.copy{position:absolute;left:64px;top:62px;width:520px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:.22em;font-weight:500;color:rgba(245,241,236,.72);text-transform:uppercase}
+.eyebrow img{width:30px;filter:drop-shadow(0 0 8px rgba(125,255,156,.8))}
+h1{margin-top:26px;font-size:104px;line-height:.92;font-weight:700;letter-spacing:-.045em}
+h1 span{display:block;background:linear-gradient(100deg,#fff 0%,#d9ffe4 45%,#7dff9c 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(125,255,156,.25))}
+.sub{margin-top:22px;font-size:27px;line-height:1.28;font-weight:500;color:rgba(245,241,236,.86);letter-spacing:-.01em}
+.sub em{font-style:normal;color:var(--neon)}
+.chips{position:absolute;left:64px;bottom:56px;display:flex;flex-wrap:nowrap;gap:9px}
+.chip{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;font-size:15.5px;white-space:nowrap;font-weight:500;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon)}
+
+/* floating glass cards */
+.card{position:absolute;border-radius:16px;padding:14px 16px;font-size:13px;
+  background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 60%,rgba(125,255,156,.06));
+  border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 60px rgba(0,0,0,.55),0 0 40px rgba(63,240,200,.08)}
+.lbl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(125,255,156,.95);font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.lbl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+/* 1 — 3D website browser */
+.web{left:548px;top:40px;width:210px;transform:perspective(900px) rotateY(20deg) rotateX(6deg) rotateZ(-4deg)}
+.win{border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#020a18}
+.bar{height:18px;display:flex;align-items:center;gap:4px;padding:0 7px;background:rgba(255,255,255,.07)}
+.bar s{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+.bar u{margin-left:8px;height:7px;flex:1;border-radius:4px;background:rgba(255,255,255,.1)}
+.view{height:84px;position:relative;background:radial-gradient(70% 90% at 50% 100%,rgba(63,240,200,.5),rgba(10,37,80,.6) 55%,#020a18)}
+.view svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* 2 — AI agent chat */
+.chat{left:962px;top:84px;width:218px;transform:perspective(900px) rotateY(-20deg) rotateZ(3deg)}
+.msg{padding:8px 10px;border-radius:11px 11px 11px 3px;background:rgba(255,255,255,.1);line-height:1.35;color:rgba(245,241,236,.9)}
+.msg.me{margin-top:7px;border-radius:11px 11px 3px 11px;background:linear-gradient(135deg,rgba(125,255,156,.9),rgba(63,240,200,.85));color:#03140a;font-weight:700;white-space:nowrap;font-size:12.5px}
+.typing{display:flex;gap:4px;margin-top:8px}.typing i{width:5px;height:5px;border-radius:50%;background:rgba(245,241,236,.6)}
+
+/* 3 — automation flow */
+.flow{left:652px;top:470px;width:282px;background:linear-gradient(160deg,rgba(4,18,38,.72),rgba(4,24,40,.55));transform:perspective(900px) rotateY(14deg) rotateX(-8deg) rotateZ(2deg)}
+.nodes{display:flex;align-items:center;justify-content:space-between;position:relative}
+.node{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(2,10,24,.75);border:1px solid rgba(125,255,156,.5);box-shadow:0 0 16px rgba(125,255,156,.3);font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--paper);position:relative;z-index:1}
+.wire{position:absolute;left:22px;right:22px;top:50%;height:2px;background:linear-gradient(90deg,var(--neon),var(--teal),var(--neon));box-shadow:0 0 10px var(--neon)}
+.wire b{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 22px var(--neon)}
+.nlab{display:flex;justify-content:space-between;margin-top:7px;font-size:9.5px;color:rgba(245,241,236,.65);letter-spacing:.04em}
+
+/* 4 — CRM / ERP dashboard */
+.crm{left:960px;top:388px;width:214px;transform:perspective(900px) rotateY(-16deg) rotateX(-6deg) rotateZ(-2deg)}
+.kpi{display:flex;align-items:baseline;gap:8px}.kpi b{font-size:30px;font-weight:700;letter-spacing:-.03em}.kpi span{color:var(--neon);font-weight:700;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:52px;margin-top:8px}
+.bars i{flex:1;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,var(--neon),rgba(63,240,200,.25))}
+.bars i:nth-child(-n+4){background:linear-gradient(180deg,rgba(245,241,236,.45),rgba(245,241,236,.08))}
+.mods{display:flex;gap:5px;margin-top:9px}.mods em{font-style:normal;font-size:9.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.09);color:rgba(245,241,236,.8)}
+
+.url{position:absolute;right:30px;bottom:22px;font-size:14px;letter-spacing:.14em;color:rgba(245,241,236,.55);font-weight:500}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style></head>
+<body>
+<div class="bg"></div>
+<div class="floor"><i></i></div>
+<div class="vign"></div>
+<div class="stars" id="stars"></div>
+
+<div class="halo"></div>
+<div class="ring" style="width:560px;height:560px"></div>
+<div class="ring" style="width:700px;height:700px;opacity:.5"></div>
+<img class="leaf" src="../../public/assets/showreel/glass-leaf-v2.jpg">
+
+<!-- service cards -->
+<div class="card web">
+  <div class="lbl">3D Websites</div>
+  <div class="win"><div class="bar"><s></s><s></s><s></s><u></u></div>
+    <div class="view"><svg width="86" height="86" viewBox="-50 -50 100 100" fill="none" stroke="#7dff9c" stroke-width="1.2" opacity=".95" style="filter:drop-shadow(0 0 6px #7dff9c)">
+      <circle r="42"/><ellipse rx="42" ry="14"/><ellipse rx="42" ry="30"/><ellipse rx="14" ry="42"/><ellipse rx="30" ry="42"/><line x1="0" y1="-42" x2="0" y2="42"/><line x1="-42" y1="0" x2="42" y2="0"/>
+    </svg></div></div>
+</div>
+
+<div class="card chat">
+  <div class="lbl">AI Agent</div>
+  <div class="msg">New lead from your site — qualified &amp; booked for Tue 10am.</div>
+  <div class="msg me">3 calls booked overnight ✓</div>
+  <div class="typing"><i></i><i></i><i></i></div>
+</div>
+
+<div class="card flow">
+  <div class="lbl">Automations</div>
+  <div class="nodes"><div class="wire"><b style="left:30%"></b><b style="left:74%"></b></div>
+    <div class="node">FORM</div><div class="node">AI</div><div class="node">CRM</div><div class="node">SLACK</div><div class="node">ERP</div></div>
+  <div class="nlab"><span>Lead in</span><span>Qualify</span><span>Sync</span><span>Notify</span><span>Invoice</span></div>
+</div>
+
+<div class="card crm">
+  <div class="lbl">CRM · ERP</div>
+  <div class="kpi"><b>$482k</b><span>▲ 38%</span></div>
+  <div class="bars"><i style="height:30%"></i><i style="height:38%"></i><i style="height:34%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:74%"></i><i style="height:100%"></i></div>
+  <div class="mods"><em>Pipeline</em><em>Inventory</em><em>Billing</em></div>
+</div>
+
+<div class="copy">
+  <div class="eyebrow"><img src="../../public/assets/brand/leaf-neon.svg">AI-native studio · Boston</div>
+  <h1><span>Ivy Devs</span></h1>
+  <p class="sub">We build the websites, AI agents &amp; systems that <em>run your business</em> — while you sleep.</p>
+</div>
+<div class="chips">
+  <div class="chip"><i></i>3D Websites</div>
+  <div class="chip"><i></i>AI Integrations</div>
+  <div class="chip"><i></i>Automations</div>
+  <div class="chip"><i></i>CRMs &amp; ERPs</div>
+</div>
+<div class="url">IVY-DEV.COM</div>
+<div class="grain"></div>
+<script>
+let s=7,r=()=>(s=(s*16807)%2147483647)/2147483647,h='';
+for(let i=0;i<70;i++){const x=r()*1200,y=r()*360,o=.2+r()*.7,z=r()<.15?3:2;h+=`<b style="left:${x}px;top:${y}px;opacity:${o};width:${z}px;height:${z}px"></b>`}
+document.getElementById('stars').innerHTML=h;
+</script>
+</body></html>

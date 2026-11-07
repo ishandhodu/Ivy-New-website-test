@@ -8,6 +8,12 @@ updated: 2026-11-07
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-11-07 — New link-preview poster (ADR-0045)
+
+Shared links to ivy-dev.com showed a plain leaf-and-name card.
+- **Change:** the preview is now a designed poster: the glass leaf, with floating cards for 3D websites, AI agents, automations and CRM/ERP, and the four services as chips.
+- **Changed:** `src/app/opengraph-image.jpg` and `twitter-image.jpg` (+ `.alt.txt`) replace the generated `.tsx` cards; source in `design/share-card/share-card.html`.
+
 ## 2026-11-07 — Contact form works without Supabase (ADR-0044)
 
 Every contact form submission was failing because the Supabase project it saved to no longer exists, and the Discord ping only ran after that save.
