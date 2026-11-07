@@ -1,12 +1,22 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-06
+updated: 2026-11-07
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0044 — Contact form: Discord is the inbox, Supabase optional
+
+- **Status:** Accepted (amends ADR-0027)
+- **Date:** 2026-11-07
+- **Context:** The Supabase project died (NXDOMAIN). Under ADR-0027 the Supabase insert had to succeed before Discord was pinged, so every submission failed with "We couldn't send your message" and Discord never heard about it. The owner only needs the Discord notification.
+- **Decision:** `/api/contact` posts to every configured destination in parallel (Discord webhook, Supabase if both of its env vars are set). It returns success if any one accepts the message; 502 if every configured one failed; 503 in production if none is configured (dev logs the submission). The Discord timeout is now 8 s (was 4 s), since it is no longer best-effort.
+- **Consequences:** Supabase is optional, and a dead or misconfigured project no longer blocks a lead. With Discord as the only destination, the Discord channel is the only record: deleting a message there loses it. No new dependency.
 
 ---
 

@@ -94,14 +94,15 @@ Server Components instead (no client request at all).
 
 | Endpoint | Does | Secrets |
 |----------|------|---------|
-| `POST /api/contact` | Validates the contact form (zod: `projectType` enum from `data/content/contact.ts`, `name`, `email`, `message` 10–600, honeypot `company`), inserts into Supabase `ivdevs_contact_inquiries` over REST, then posts a Discord embed best-effort. Returns `{ data: { ref } }` (`NOC-XXXXXX`). A filled honeypot gets the same success reply and is dropped. | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DISCORD_WEBHOOK_URL` |
+| `POST /api/contact` | Validates the contact form (zod: `projectType` enum from `data/content/contact.ts`, `name`, `email`, `message` 10–600, honeypot `company`), delivers in parallel to every configured destination — a Discord webhook embed and/or Supabase `ivdevs_contact_inquiries` over REST — and succeeds if any one accepts it (502 only if all configured ones fail, 503 in production if none is configured). Returns `{ data: { ref } }` (`NOC-XXXXXX`). A filled honeypot gets the same success reply and is dropped. | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DISCORD_WEBHOOK_URL` |
 
 The client side is `views/contact/contact-form.tsx`, calling it through
-`apiFetch` (`src/lib/api-client.ts`). ADR: [[decisions-log]] ADR-0027.
+`apiFetch` (`src/lib/api-client.ts`). ADRs: [[decisions-log]] ADR-0027, ADR-0044.
 
-> [!warning] Supabase status (2026-10-25)
-> The project in the old ivy-dev.com `supabase-config.js` no longer resolves
-> (NXDOMAIN). Create a new Supabase project, run
+> [!note] Supabase is optional (2026-11-07, ADR-0044)
+> The old Supabase project no longer resolves (NXDOMAIN, 2026-10-25), so Discord
+> is the inbox. To add a Supabase copy again, create a project, run
 > `supabase/migrations/0001_ivdevs_contact_inquiries.sql` (table + check
 > constraints + anon-INSERT-only RLS), then set `SUPABASE_URL` /
-> `SUPABASE_ANON_KEY`. Network failures map to a 502 `upstream_unreachable`.
+> `SUPABASE_ANON_KEY`. A Supabase failure no longer fails the request while
+> Discord accepts the message.

@@ -21,9 +21,9 @@ Rules for handling configuration and secrets.
 |------|-------|---------|
 | `NEXT_PUBLIC_SITE_URL` | public | Site origin (no trailing slash). Drives canonical URLs, OG/Twitter tags, `robots.txt`, `sitemap.xml`, JSON-LD. Falls back to `http://localhost:3000` when unset — **set it in production**. See [[seo-metadata]]. |
 | `VERCEL_PROJECT_PRODUCTION_URL` | server-only (Vercel system) | Fallback origin when `NEXT_PUBLIC_SITE_URL` is unset; final fallback `https://ivy-dev.com`. |
-| `SUPABASE_URL` | server-only | Supabase project the contact form writes to (table `ivdevs_contact_inquiries`). Unset → dev logs the submission, production returns 503. ADR-0027. |
+| `SUPABASE_URL` | server-only | Optional Supabase project the contact form also writes to (table `ivdevs_contact_inquiries`). ADR-0027, ADR-0044. |
 | `SUPABASE_ANON_KEY` | server-only | The project's anon key (RLS allows anon INSERT only). Kept server-side even though it is "public" by Supabase's design — the browser never calls Supabase. |
-| `DISCORD_WEBHOOK_URL` | server-only | Optional Discord incoming webhook — one embed per new inquiry, best-effort. |
+| `DISCORD_WEBHOOK_URL` | server-only | Discord incoming webhook — the contact inbox, one embed per inquiry. Set this and/or Supabase; with neither, dev logs the submission and production returns 503 (ADR-0044). |
 
 `CONTACT_ENDPOINT` was removed in the rebrand (ADR-0027). An empty `KEY=` in a
 copied `.env.example` is treated as unset (an empty URL would fail the build).

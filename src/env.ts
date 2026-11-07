@@ -22,13 +22,13 @@ const serverSchema = z.object({
    */
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   /**
-   * Supabase project the contact form writes to (table
+   * Optional Supabase project the contact form also writes to (table
    * `ivdevs_contact_inquiries`, RLS: anon may INSERT only). Server-only — the
    * browser never sees either value; it posts to `/api/contact`.
    */
   SUPABASE_URL: z.url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
-  /** Discord incoming-webhook URL — a ping per new inquiry (best-effort). */
+  /** Discord incoming-webhook URL — the contact inbox, one embed per inquiry (ADR-0044). */
   DISCORD_WEBHOOK_URL: z.url().optional(),
 });
 

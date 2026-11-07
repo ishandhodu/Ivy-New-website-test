@@ -1,12 +1,18 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-06
+updated: 2026-11-07
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-11-07 — Contact form works without Supabase (ADR-0044)
+
+Every contact form submission was failing because the Supabase project it saved to no longer exists, and the Discord ping only ran after that save.
+- **Fix:** the form now sends to Discord and Supabase independently and counts as sent if either one takes it. Supabase is optional; only `DISCORD_WEBHOOK_URL` is needed.
+- **Changed:** `src/app/api/contact/route.ts`, `src/env.ts`, `.env.example`
 
 ## 2026-11-06 — Desktop intro film plays in full on first visits (ADR-0043)
 
