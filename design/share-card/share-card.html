@@ -32,7 +32,7 @@ body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
 .brand{position:absolute;left:0;right:0;top:446px;text-align:center}
 .brand h1{font-size:92px;line-height:1;font-weight:700;letter-spacing:-.045em;
   background:linear-gradient(180deg,#fff 10%,#c9ffd8 60%,#7dff9c 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(125,255,156,.35))}
-.brand p{margin-top:12px;font-size:21px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,241,236,.78)}
+.brand p{margin-top:12px;font-size:24px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,241,236,.78)}
 
 /* service cards — one big label + one big visual each */
 .card{position:absolute;width:356px;height:240px;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;
@@ -42,6 +42,8 @@ body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
 .card h2{font-size:41px;line-height:1.02;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:12px}
 .card h2::before{content:"";flex:none;width:13px;height:13px;border-radius:50%;background:var(--neon);box-shadow:0 0 14px var(--neon)}
 .vis{flex:1;display:flex;align-items:center;justify-content:center;margin-top:12px}
+.tl h2{align-items:flex-start}.tl h2::before{margin-top:15px}
+.tag3d{gap:22px;margin-top:6px}.tag3d b{font-size:58px;font-weight:700;letter-spacing:-.04em;color:var(--neon);text-shadow:0 0 24px rgba(125,255,156,.6)}
 
 .tl{left:28px;top:30px;transform:perspective(1000px) rotateY(14deg) rotateZ(-2deg)}
 .tr{right:28px;top:30px;transform:perspective(1000px) rotateY(-14deg) rotateZ(2deg)}
@@ -73,10 +75,10 @@ body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
 <div class="ring" style="width:680px;height:680px;opacity:.5"></div>
 <img class="leaf" src="../../public/assets/showreel/glass-leaf-v2.jpg" alt="">
 
-<div class="brand"><h1>Ivy Devs</h1><p>AI-native studio · Boston</p></div>
+<div class="brand"><h1>Ivy Devs</h1><p>AI-native agency</p></div>
 
-<div class="card tl"><h2>3D Websites</h2>
-  <div class="vis"><svg width="128" height="128" viewBox="-50 -50 100 100" fill="none" stroke="#7dff9c" stroke-width="1.6" style="filter:drop-shadow(0 0 8px #7dff9c)">
+<div class="card tl"><h2>Websites that<br>get noticed</h2>
+  <div class="vis tag3d"><b>3D</b><svg width="98" height="98" viewBox="-50 -50 100 100" fill="none" stroke="#7dff9c" stroke-width="1.6" style="filter:drop-shadow(0 0 8px #7dff9c)">
     <circle r="44"/><ellipse rx="44" ry="15"/><ellipse rx="44" ry="31"/><ellipse rx="15" ry="44"/><ellipse rx="31" ry="44"/><line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
   </svg></div></div>
 
