@@ -8,6 +8,12 @@ updated: 2026-11-07
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-11-07 — Link-preview poster made readable at chat size (ADR-0045)
+
+Chat apps show the preview about 590 px wide, so the first poster's labels shrank to about 4 pt and couldn't be read.
+- **Change:** the poster now has four large corner cards (3D Websites, AI Integrations, Automations, CRMs & ERPs), each with one big visual, around the glass leaf, with "Ivy Devs" under it. The long sentence and the small chips are gone.
+- **Changed:** `design/share-card/share-card.html`, `src/app/opengraph-image.jpg`, `src/app/twitter-image.jpg`
+
 ## 2026-11-07 — New link-preview poster (ADR-0045)
 
 Shared links to ivy-dev.com showed a plain leaf-and-name card.

@@ -56,7 +56,7 @@ and Twitter share card is the exception: a designed poster committed as a JPG
 |-----------------|-------|--------|
 | `app/icon.tsx` | `/icon` | 512² favicon (also the PWA icon) |
 | `app/apple-icon.tsx` | `/apple-icon` | 180² Apple touch icon |
-| `app/opengraph-image.jpg` (+ `.alt.txt`) | `/opengraph-image.jpg` | 1200×630 share poster (glass leaf + service cards) |
+| `app/opengraph-image.jpg` (+ `.alt.txt`) | `/opengraph-image.jpg` | 1200×630 share poster (glass leaf + four service cards) |
 | `app/twitter-image.jpg` (+ `.alt.txt`) | `/twitter-image.jpg` | same poster |
 | `app/manifest.ts` | `/manifest.webmanifest` | PWA manifest (icons → `/icon`) |
 
