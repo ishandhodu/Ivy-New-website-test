@@ -388,8 +388,8 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           the final block. Fixed overlays at the root — outside the 3D-transformed
           stage, so `fixed` is relative to the viewport. */}
       <TourHello p={p} note={content.tour.hello} />
-      {/* "Scroll down to continue" capsule, centred on the hero — every visit,
-          not on phones. A click nudges the page into the hero's turn. */}
+      {/* "Scroll down to continue" pill on the hero — every visit, every width
+          (on phones, after /welcome). A click nudges the page into the turn. */}
       <ScrollCue p={p} copy={content.tour.cue} />
       <TourHandoff copy={content.tour.handoff} />
 

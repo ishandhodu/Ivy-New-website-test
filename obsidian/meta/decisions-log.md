@@ -10,13 +10,14 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
-## ADR-0046 — Centred "scroll down" cue on the homepage hero
+## ADR-0046 — "Scroll down" cue on the homepage hero
 
 - **Status:** Accepted (extends ADR-0030)
 - **Date:** 2026-11-08
-- **Context:** Visitors landed on the hero and clicked "See the work" or "Book a call" straight away. They never learned that scrolling drives the showreel. The hello note is small, handwritten, at the side, and shown once per browser. The owner asked for a big, centred, animated cue that can be clicked.
-- **Decision:** `views/home/scroll-cue.tsx`, a fixed overlay at the stage root next to the tour notes (z 99). It shows on every visit, on desktop and tablet only: the phone showreel is off-limits (ADR-0040) and phones enter through `/welcome`. It is a frosted-glass capsule with a mouse, the label and chevrons, a green halo, a sheen and a magnetic hover. Every loop is a react-spring loop gated on `useMotionOff`. A click nudges 25 vh through `lenis.scrollTo` (the owner chose a short nudge over a full glide), which starts the hero's turn and fades the cue (`scrollCueFade`). The hello note stays as it is (owner's choice). Below `xl` the cue sits at 45 % so the two don't overlap.
-- **Consequences:** The first screen has one more element, and on a first visit the hello note shows as well. The showreel's timeline and choreography are unchanged; the only addition to `timeline.ts` is the new selector. The button comes late in the tab order (it is rendered after the stage); keyboard users can scroll anyway.
+- **Context:** Visitors landed on the hero and clicked "See the work" or "Book a call" straight away. They never learned that scrolling drives the showreel. The hello note is small, handwritten, at the side, and shown once per browser. The owner asked for a prominent animated cue that can be clicked.
+- **Decision:** `views/home/scroll-cue.tsx`, a fixed overlay at the stage root next to the tour notes. It is a small frosted-glass pill with a mouse, the label, chevrons, a faint green halo, a sheen and a magnetic hover. Every loop is a react-spring loop gated on `useMotionOff`. A click or tap nudges 25 vh through `lenis.scrollTo` (the owner chose a short nudge), which starts the hero's turn and fades the pill (`scrollCueFade`). The hello note stays as it is (owner's choice).
+- **Revision, same day:** the first cut was a large capsule at the screen centre, desktop and tablet only. The owner found it too big and said it covered the leaf, so it became a pill placed from the hero's measured layout. On `xl` and up it sits on the buttons' row; narrower, it sits above the hero copy. It stays under the cookie banner. The owner then asked for it on phones too, after `/welcome`. It is an overlay only, and the phone showreel itself is untouched (ADR-0040 still holds). `hero-card.tsx` gained only two `data-` hooks.
+- **Consequences:** the first screen has one more element, and on a first visit the hello note shows as well. Its position follows the hero's layout through the two `data-scroll-cue-*` attributes, so moving the hero copy or buttons moves the pill. Placement is measured only at the top, so a resize mid-scroll keeps the last spot. The button comes late in the tab order (it is rendered after the stage).
 
 ---
 

@@ -8,6 +8,11 @@ updated: 2026-11-08
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-11-08 — Scroll cue: smaller, placed by the hero, on phones too (ADR-0046)
+
+- **Change:** the centred capsule was too big and covered the leaf, so it is now a compact pill. On wide screens it sits on the hero buttons' row; on narrower screens and phones it sits just above the hero copy. Phones get it too: it appears after `/welcome` hands off. It sits under the cookie banner, and the mouse icon is hidden on touch screens.
+- **Changed:** `src/views/home/scroll-cue.tsx`, `src/views/home/hero-card.tsx` (`data-scroll-cue-anchor` / `data-scroll-cue-copy` hooks), `src/views/home/showreel-stage.tsx` (comment)
+
 ## 2026-11-08 — "Scroll down to continue" cue on the homepage hero (ADR-0046)
 
 - **Change:** a big centred glass capsule tells visitors to scroll. It has a rolling mouse wheel, cascading chevrons and a green halo. A click nudges the page into the hero's turn. It shows on every visit, on desktop and tablet only, and fades on the first scroll.

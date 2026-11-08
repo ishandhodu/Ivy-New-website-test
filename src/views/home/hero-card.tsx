@@ -180,10 +180,10 @@ export const HeroCard = memo(({ p, lines, templatesTitle, images, bottomBlock, g
           style={{ opacity: p.to(heroContentFade) }}
         >
           <div className="flex flex-col gap-6 max-sm:gap-4 max-w-md pointer-events-auto">
-            <p className="opacity-90 leading-relaxed text-[16px] max-sm:text-[14px]">
+            <p data-scroll-cue-copy className="opacity-90 leading-relaxed text-[16px] max-sm:text-[14px]">
               {bottomBlock.leftText}
             </p>
-            <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
+            <div data-scroll-cue-anchor className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
               {bottomBlock.links.map((link) => (
                 <PillLink
                   key={link.href}
