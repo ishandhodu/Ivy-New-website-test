@@ -8,6 +8,11 @@ updated: 2026-11-07
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-11-07 — Website card lists the kinds of site (ADR-0045)
+
+- **Change:** the poster's first card is "Websites that get noticed" with bullets for 3D websites, multi-page sites and landing pages, then "You name it, we build it." This replaces the "3D" + globe visual.
+- **Changed:** `design/share-card/share-card.html`, `src/app/opengraph-image.jpg`, `src/app/twitter-image.jpg`
+
 ## 2026-11-07 — Link-preview poster copy update (ADR-0045)
 
 - **Change:** the poster's subtitle now reads "AI-native agency" (was "AI-native studio · Boston"), and the first card reads "Websites that get noticed" with a large "3D" next to the globe (was "3D Websites").

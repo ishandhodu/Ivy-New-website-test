@@ -42,8 +42,11 @@ body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
 .card h2{font-size:41px;line-height:1.02;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:12px}
 .card h2::before{content:"";flex:none;width:13px;height:13px;border-radius:50%;background:var(--neon);box-shadow:0 0 14px var(--neon)}
 .vis{flex:1;display:flex;align-items:center;justify-content:center;margin-top:12px}
-.tl h2{align-items:flex-start}.tl h2::before{margin-top:15px}
-.tag3d{gap:22px;margin-top:6px}.tag3d b{font-size:58px;font-weight:700;letter-spacing:-.04em;color:var(--neon);text-shadow:0 0 24px rgba(125,255,156,.6)}
+.tl{height:282px}.tl h2{font-size:36px;align-items:flex-start}.tl h2::before{margin-top:13px}
+.list{list-style:none;margin-top:12px;display:grid;gap:4px}
+.list li{font-size:25px;font-weight:500;color:rgba(245,241,236,.92);display:flex;align-items:center;gap:12px}
+.list li::before{content:"";width:16px;height:2.5px;border-radius:2px;background:var(--neon);box-shadow:0 0 8px var(--neon)}
+.any{margin-top:8px;font-size:23px;font-weight:700;color:var(--neon);text-shadow:0 0 16px rgba(125,255,156,.45)}
 
 .tl{left:28px;top:30px;transform:perspective(1000px) rotateY(14deg) rotateZ(-2deg)}
 .tr{right:28px;top:30px;transform:perspective(1000px) rotateY(-14deg) rotateZ(2deg)}
@@ -78,9 +81,8 @@ body{font-family:Zen,system-ui,sans-serif;color:var(--paper);position:relative}
 <div class="brand"><h1>Ivy Devs</h1><p>AI-native agency</p></div>
 
 <div class="card tl"><h2>Websites that<br>get noticed</h2>
-  <div class="vis tag3d"><b>3D</b><svg width="98" height="98" viewBox="-50 -50 100 100" fill="none" stroke="#7dff9c" stroke-width="1.6" style="filter:drop-shadow(0 0 8px #7dff9c)">
-    <circle r="44"/><ellipse rx="44" ry="15"/><ellipse rx="44" ry="31"/><ellipse rx="15" ry="44"/><ellipse rx="31" ry="44"/><line x1="0" y1="-44" x2="0" y2="44"/><line x1="-44" y1="0" x2="44" y2="0"/>
-  </svg></div></div>
+  <ul class="list"><li>3D websites</li><li>Multi-page sites</li><li>Landing pages</li></ul>
+  <p class="any">You name it, we build it.</p></div>
 
 <div class="card tr"><h2>AI Integrations</h2>
   <div class="vis"><div class="bubble">3 calls booked ✓</div></div></div>
