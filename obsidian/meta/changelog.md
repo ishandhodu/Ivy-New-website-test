@@ -1,12 +1,18 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-07
+updated: 2026-11-08
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-11-08 — "Scroll down to continue" cue on the homepage hero (ADR-0046)
+
+- **Change:** a big centred glass capsule tells visitors to scroll. It has a rolling mouse wheel, cascading chevrons and a green halo. A click nudges the page into the hero's turn. It shows on every visit, on desktop and tablet only, and fades on the first scroll.
+- **Added:** `src/views/home/scroll-cue.tsx`
+- **Changed:** `src/views/home/showreel-stage.tsx` (mount), `src/utils/showreel/timeline.ts` (`scrollCueFade`), `src/data/content/home.ts` (`tour.cue`)
 
 ## 2026-11-07 — Website card lists the kinds of site (ADR-0045)
 

@@ -125,6 +125,10 @@ export const heroSliderMask = (p: number) => {
  *  shows through behind it. */
 export const tourHelloFade = (p: number) => Math.max(0, 1 - phase1(p) * 3.8);
 
+/** Scroll cue capsule — the first thing to go: it's centred over the stage,
+ *  so it clears within the click nudge (~23 % of phase 1). */
+export const scrollCueFade = (p: number) => Math.max(0, 1 - phase1(p) * 6);
+
 // ── Side cards (2/3/4) ───────────────────────────────────────────────────
 export const sideCardVisible = (p: number) => phase2(p) > 0;
 export const sideCardTransform = (p: number, baseRotateY: number) => {

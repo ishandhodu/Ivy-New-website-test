@@ -56,7 +56,7 @@ The [[home-page]] Showreel's scroll choreography — a pure port of the original
 `p` (0→1) returning a CSS value (transform/size/opacity string or number), e.g.
 `carouselTransform(p)`, `card1Width(p)`, `starMaskSize(p)`, `cameraRigTransform(p)`,
 `portfolioTransform(p)`, `gridOpacity(p)`, plus the `heroLetterStyle` /
-`blockLetterStyle` letter selectors and the `GRID_ITEMS` table. Tour helpers (ADR-0030): `tourHandoff(p)` (boolean, p7 >= 0.9, final block reached) and `tourHelloFade(p)` (hello note opacity, twice as fast as `heroContentFade`). `heroSliderMask(p)` (ADR-0035) returns the hero leaf card's feathered-edge `mask-image` (two intersected linear gradients, 22 % / 16 % per edge at rest, shrinking with `heroContentFade`, `none` once the copy is gone); the robot view uses `heroSliderMask(0)`. A few take a live
+`blockLetterStyle` letter selectors and the `GRID_ITEMS` table. Tour helpers (ADR-0030): `tourHandoff(p)` (boolean, p7 >= 0.9, final block reached) and `tourHelloFade(p)` (hello note opacity, twice as fast as `heroContentFade`). `scrollCueFade(p)` (ADR-0046) is the hero scroll cue's opacity, at 6x phase 1, so it is gone within the 25 vh click nudge. `heroSliderMask(p)` (ADR-0035) returns the hero leaf card's feathered-edge `mask-image` (two intersected linear gradients, 22 % / 16 % per edge at rest, shrinking with `heroContentFade`, `none` once the copy is gone); the robot view uses `heroSliderMask(0)`. A few take a live
 `vmin` (px) where a CSS `calc` can't stay unit-only (the sphere counter-scales) —
 those also take an optional `geo` (default `DESKTOP_GEO`). The pure-string builders
 emit `var(--sr-*)` for the per-layout card geometry. Consumed via `p.to(selector)`.

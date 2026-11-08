@@ -110,6 +110,9 @@ export interface ShowreelContent {
   tour: {
     /** Beat 1, on arrival — first visit only. */
     hello: TourNote;
+    /** The centred "scroll down" capsule on the hero — every visit, desktop
+     *  and tablet only (`views/home/scroll-cue.tsx`). */
+    cue: { label: string };
     /** Beat 2, at the final block — arrows up to the nav links (or, on a
      *  phone, to the menu button that hides them). */
     handoff: { desktop: TourNote; phone: TourNote };
@@ -229,6 +232,7 @@ export const homeContent: ShowreelContent = {
   },
   tour: {
     hello: { lead: "hi! welcome to Ivy Devs", follow: "scroll through, we'll show you around" },
+    cue: { label: "Scroll down to continue" },
     handoff: {
       desktop: { lead: "that was the tour!", follow: "now go see Work, Services & Contact" },
       phone: { lead: "that was the tour!", follow: "tap here for Work, Services & Contact" },

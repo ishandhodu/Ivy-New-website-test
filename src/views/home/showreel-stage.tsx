@@ -16,6 +16,7 @@ import { Marquee } from "@/views/home/marquee";
 import { Portfolio } from "@/views/home/portfolio";
 import { CtaBlock } from "@/views/home/cta-block";
 import { TourHello } from "@/views/home/tour-hello";
+import { ScrollCue } from "@/views/home/scroll-cue";
 import { TourHandoff } from "@/views/home/tour-handoff";
 import { updateTourHandoff } from "@/hooks/use-tour";
 import type { ShowreelContent } from "@/data/content/home";
@@ -387,6 +388,9 @@ export const ShowreelStage = ({ content }: ShowreelStageProps) => {
           the final block. Fixed overlays at the root — outside the 3D-transformed
           stage, so `fixed` is relative to the viewport. */}
       <TourHello p={p} note={content.tour.hello} />
+      {/* "Scroll down to continue" capsule, centred on the hero — every visit,
+          not on phones. A click nudges the page into the hero's turn. */}
+      <ScrollCue p={p} copy={content.tour.cue} />
       <TourHandoff copy={content.tour.handoff} />
 
       {/* Single scroll driver. `frameInterval={0}` updates progress EVERY frame

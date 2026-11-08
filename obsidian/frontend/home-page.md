@@ -62,6 +62,7 @@ site and never find Work / Services / Contact. Two handwritten beats (Caveat,
 |------|-----------|------|
 | Hello | `views/home/tour-hello.tsx` | First visit only (`localStorage` `ivy-tour-hello-seen`; `?tour` forces it). ~1.1 s after the loader has lifted, only if the page is at the top. Fades via `tourHelloFade` (2x faster than `heroContentFade`) so it clears before the card turns. |
 | Handoff | `views/home/tour-handoff.tsx` | Every visit. `useTour().handoff` flips at `tourHandoff` (p7 >= 0.9); after 500 ms the note appears and `ScribbleArrow`s draw to each `[data-tour-target]` in the header (the three nav links, at every width). Scrolling up fades and unmounts it, so it redraws next time. |
+| Scroll cue | `views/home/scroll-cue.tsx` | Every visit, **not on phones** (`useMediaQuery(PHONE_QUERY)` + `max-sm:hidden`). 400 ms after the loader has lifted. A centred glass capsule: mouse with a rolling wheel dot, "Scroll down to continue" (`homeContent.tour.cue`), cascading chevrons, a breathing `--neon-glow` halo, a sheen, a magnetic hover lean. Click (or Enter) nudges the page 25 vh through Lenis, so the hero starts its turn. Fades via `scrollCueFade` (6x phase 1) and stops taking pointer events once faded; returns at the top. Below `xl` it sits at 45 % so it clears the hello note. Added 2026-11-08, ADR-0046. |
 
 Robots never see it (the robot form renders `RobotHome`). Fades are drawn with
 `fadeMask`; landmarks are `aside`s named "Welcome note" / "Where to next".
