@@ -10,10 +10,14 @@ export interface NavLink {
 }
 
 export interface Founder {
+  /** Anchor on `/about` and the post `author` key. */
+  slug: "viraj" | "ishan";
   name: string;
   role: string;
   focus: string;
   email: string;
+  /** Two or three sentences for `/about` and post bylines. */
+  bio: string;
   /** Looping portrait clip + its poster frame. */
   video: string;
   poster: string;
@@ -45,21 +49,35 @@ export const contactLinks = {
 
 export const founders: Founder[] = [
   {
+    slug: "viraj",
     name: "Viraj Shah",
     role: "Co-founder",
     focus: "Strategy, design and front-end",
     email: "viraj@ivy-dev.com",
+    bio: "Viraj runs strategy, design and the front-end at Ivy Devs and is the first call for every new client. A Babson College entrepreneurship student, Viraj starts every build from what will win the business customers, not just what looks good.",
     video: "/assets/founders/viraj.mp4",
     poster: "/assets/founders/viraj.jpg",
   },
   {
+    slug: "ishan",
     name: "Ishan Dhodapkar",
     role: "Co-founder",
     focus: "Back-end, AI and automations",
     email: "ishan@ivy-dev.com",
+    bio: "Ishan builds the back-end, the AI agents and the automations at Ivy Devs — the systems that keep running after launch. A Babson College student, Ishan owns every integration from the first API call to the hand-off docs.",
     video: "/assets/founders/ishan.mp4",
     poster: "/assets/founders/ishan.jpg",
   },
+];
+
+/**
+ * Content pages linked from the footer but kept out of the header (ADR-0048):
+ * the header is shared with the home showreel, whose layout stays fixed.
+ */
+export const companyLinks: NavLink[] = [
+  { label: "Blog", href: "/blog" },
+  { label: "About", href: "/about" },
+  { label: "Boston studio", href: "/boston" },
 ];
 
 export const footerLinks: NavLink[] = [

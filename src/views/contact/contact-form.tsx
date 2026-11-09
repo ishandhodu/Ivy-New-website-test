@@ -4,7 +4,7 @@ import { animated, useSpring, useTransition } from "@react-spring/web";
 import { useId, useState, type FormEvent } from "react";
 
 import { Hover } from "@/components/animation/springs/hover";
-import { MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, contactContent, type ProjectType } from "@/data/content/contact";
+import { LEAD_SOURCES, MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, contactContent, type ProjectType } from "@/data/content/contact";
 import { useMotionOff } from "@/hooks/animation/use-motion-off";
 import { apiFetch } from "@/lib/api-client";
 
@@ -42,6 +42,7 @@ export const ContactForm = () => {
           name: String(data.get("name") ?? ""),
           email,
           message,
+          source: String(data.get("source") ?? ""),
           company: String(data.get("company") ?? ""),
         }),
       });
@@ -131,6 +132,16 @@ export const ContactForm = () => {
                 <label htmlFor={`${ids}-email`} className={label}>{copy.emailLabel}</label>
                 <input id={`${ids}-email`} name="email" type="email" required maxLength={180} autoComplete="email" placeholder={copy.emailPlaceholder} className={field} />
               </div>
+            </div>
+
+            <div className="flex flex-col gap-[0.5rem]">
+              <label htmlFor={`${ids}-source`} className={label}>{copy.sourceLabel}</label>
+              <select id={`${ids}-source`} name="source" defaultValue="" className={field}>
+                <option value="">{copy.sourcePlaceholder}</option>
+                {LEAD_SOURCES.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
             </div>
 
             <div className="flex flex-col gap-[0.5rem]">

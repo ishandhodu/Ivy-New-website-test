@@ -2,7 +2,8 @@
  * Services view (`/services`). Hero over the GetLayers "Spiral Network" scene
  * (composition `negantropy-void`), the six disciplines as a pinned showcase
  * (one live visual per service, mounted one at a time), the process on "Cards
- * Almanac", the automations index, then the footer slab. Server Component;
+ * Almanac", the automations index, links to each service's detail page
+ * (ADR-0048), then the footer slab. Server Component;
  * motion lives in the client leaves.
  */
 import type { Metadata } from "next";
@@ -15,11 +16,13 @@ import {
   services,
   servicesIntro,
 } from "@/data/content/services";
+import { servicePageByServiceId, servicePages, servicePagesIntro } from "@/data/content/service-pages";
 import { SubPageLayout } from "@/layouts/sub-page-layout";
 import { generateMetadata } from "@/utils/seo/generate-page-metadata";
 import { siteConfig } from "@/lib/site";
 import { AutomationCatalog } from "@/views/services/automation-catalog";
 import { ProcessStack } from "@/views/services/process-stack";
+import { ServiceIndex } from "@/views/services/service-index";
 import { ServiceShowcase } from "@/views/services/service-showcase";
 import { ServicesHero } from "@/views/services/services-hero";
 
@@ -40,8 +43,9 @@ const servicesJsonLd = {
       "@type": "Service",
       name: s.title,
       description: s.lead,
+      url: `${siteConfig.url}/services/${servicePageByServiceId(s.id)?.slug ?? ""}`,
       provider: { "@id": `${siteConfig.url}/#organization` },
-      areaServed: "Worldwide",
+      areaServed: siteConfig.areaServed,
     },
   })),
 };
@@ -65,5 +69,6 @@ export const ServicesView = () => (
       headingFaded={processIntro.headingFaded}
     />
     <AutomationCatalog eyebrow={automationsIntro.eyebrow} heading={automationsIntro.heading} groups={automationGroups} />
+    <ServiceIndex eyebrow={servicePagesIntro.indexEyebrow} heading={servicePagesIntro.indexHeading} pages={servicePages} services={services} />
   </SubPageLayout>
 );

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-10-28
+updated: 2026-11-09
 ---
 
 # Tech Stack
@@ -94,7 +94,20 @@ slowly, so fewer draws look identical). Per-frame three.js mutation means
 | `lenis` | `^1.3.19` | Smooth scrolling |
 | `zustand` | `^5.0.12` | Lightweight global state (scroll store) |
 | `resize-observer-polyfill` | `^1.5.1` | ResizeObserver fallback for animation hooks |
-| `zod` | `^4.4.3` | Schema validation — env (`src/env.ts`) + API payloads. See [[api-architecture]] |
+| `zod` | `^4.4.3` | Schema validation — env (`src/env.ts`), API payloads, blog post `meta`. See [[api-architecture]] |
+
+## Content & analytics (ADR-0047)
+
+| Package | Version | Role |
+|---------|---------|------|
+| `@next/mdx` | `16.2.0` (pinned to `next`) | Compiles the blog's `.mdx` posts; config in `next.config.ts` |
+| `@mdx-js/loader` / `@mdx-js/react` | `^3.1.1` | MDX compiler + provider used by `@next/mdx` |
+| `@types/mdx` | `^2.0.14` | Types for `*.mdx` imports and `mdx-components.tsx` (dev) |
+| `remark-gfm` | `^4.0.1` | Tables, task lists, autolinks in posts |
+| `rehype-slug` | `^6.0.0` | `id`s on post headings (table of contents anchors) |
+| `github-slugger` | `2.0.0` | Same slugger as `rehype-slug` — builds the TOC ids in `lib/content/posts.ts` |
+| `@vercel/analytics` | `^2.0.1` | Cookieless page-view analytics (`<Analytics />`) |
+| `@vercel/speed-insights` | `^2.1.0` | Real-user Core Web Vitals (`<SpeedInsights />`) |
 
 See [[smooth-scroll]] and [[data-flow]].
 

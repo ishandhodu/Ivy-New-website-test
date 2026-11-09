@@ -39,6 +39,14 @@ see [[component-conventions]] hard rule #6.
 | `/services` | `src/app/services/page.tsx` | `views/services.tsx` → `ServicesView` ([[services-page]]) |
 | `/contact` | `src/app/contact/page.tsx` | `views/contact.tsx` → `ContactView` ([[contact-page]]) |
 | `/privacy-policy` | `src/app/privacy-policy/page.tsx` | `views/legal` → `PrivacyPolicyView` |
+| `/services/[slug]` | `src/app/services/[slug]/page.tsx` | `views/service-detail.tsx` → `ServiceDetailView` — 6 static pages ([[content-pages]]) |
+| `/work/[slug]` | `src/app/work/[slug]/page.tsx` | `views/case-study.tsx` → `CaseStudyView` — 4 client case studies |
+| `/blog` | `src/app/blog/page.tsx` | `views/blog.tsx` → `BlogView` |
+| `/blog/[slug]` | `src/app/blog/[slug]/page.tsx` | `views/blog-post.tsx` → `BlogPostView` (+ `opengraph-image.tsx` per post) |
+| `/blog/feed.xml` | `src/app/blog/feed.xml/route.ts` | Route Handler — RSS |
+| `/llms.txt` | `src/app/llms.txt/route.ts` | Route Handler — LLM site map |
+| `/about` | `src/app/about/page.tsx` | `views/about.tsx` → `AboutView` |
+| `/boston` | `src/app/boston/page.tsx` | `views/boston.tsx` → `BostonView` |
 | `/welcome` | `src/app/welcome/page.tsx` | `views/welcome.tsx` → `WelcomeView` — the phone welcome screen; `noindex`, unlinked ([[welcome-page]]) |
 | `POST /api/contact` | `src/app/api/contact/route.ts` | Route Handler — contact form → Supabase + Discord ([[api-architecture]]) |
 

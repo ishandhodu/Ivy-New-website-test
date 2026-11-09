@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PillLink } from "@/components/ui/pill-link";
-import { contactLinks, footerLinks, founders, type NavLink } from "@/data/content/site-links";
+import { servicePages } from "@/data/content/service-pages";
+import { services } from "@/data/content/services";
+import { companyLinks, contactLinks, footerLinks, founders, type NavLink } from "@/data/content/site-links";
 import { NEON_MARK } from "@/lib/brand";
 import { siteConfig } from "@/lib/site";
 
@@ -16,15 +18,20 @@ export interface SiteFooterProps {
 /**
  * Sub-page footer — GetLayers composition `lumora-footer`: an inverted slab
  * (paper on the black page) with rounded top corners in three ruled tiers — a
- * baseline-aligned CTA row, a four-column bank (brand + tagline, pages, contact,
- * elsewhere), a legal bar — over an enormous IVY DEVS wordmark cropped by the
+ * baseline-aligned CTA row, a five-column bank (brand + tagline, pages,
+ * services, contact, elsewhere), a legal bar — over an enormous IVY DEVS wordmark cropped by the
  * bottom edge, bookending the page. Server-rendered; the only client leaf is
  * the CTA's spring hover.
  */
 export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
   const year = new Date().getFullYear();
   const columns: { title: string; links: (NavLink & { external?: boolean })[] }[] = [
-    { title: "Pages", links: [{ label: "Home", href: "/" }, ...footerLinks.slice(0, 3)] },
+    { title: "Pages", links: [{ label: "Home", href: "/" }, ...footerLinks.filter((l) => l.href !== "/privacy-policy"), ...companyLinks] },
+    {
+      // Every service detail page, linked from every sub-page (ADR-0048).
+      title: "Services",
+      links: servicePages.map((p) => ({ label: services.find((s) => s.id === p.serviceId)?.title ?? p.heading, href: `/services/${p.slug}` })),
+    },
     {
       title: "Talk to us",
       links: [
@@ -55,7 +62,7 @@ export const SiteFooter = ({ heading, headingFaded, cta }: SiteFooterProps) => {
         </div>
 
         {/* Tier 2 — brand + three link columns. */}
-        <div className="grid grid-cols-4 gap-[2rem] border-b border-black/10 py-[3rem] max-md:grid-cols-2 max-sm:gap-x-[1rem] max-sm:gap-y-[1.75rem] max-sm:py-[2.25rem]">
+        <div className="grid grid-cols-5 gap-[2rem] border-b border-black/10 py-[3rem] max-lg:grid-cols-3 max-md:grid-cols-2 max-sm:gap-x-[1rem] max-sm:gap-y-[1.75rem] max-sm:py-[2.25rem]">
           <div className="flex flex-col gap-[1rem] max-sm:col-span-2 max-sm:gap-[0.75rem]">
             <Link href="/" className="flex items-center gap-[0.75rem] text-[1.25rem] font-medium">
               <span aria-hidden="true" className="flex size-[2.25rem] items-center justify-center rounded-btn bg-nav-cta">

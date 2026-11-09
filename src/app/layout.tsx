@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
@@ -72,6 +74,11 @@ export default function RootLayout({
           <LazyCookie />
           {children}
         </ScrollLayout>
+        {/* Cookieless page-view + Core Web Vitals beacons (Vercel Web Analytics
+            / Speed Insights) — no consent needed, ~1 KB each, loaded after
+            hydration so they never touch the LCP. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

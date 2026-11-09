@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import { fileURLToPath } from "node:url";
 
@@ -37,4 +38,16 @@ const nextConfig: NextConfig = {
   // reactCompiler: true,
 };
 
-export default nextConfig;
+// Blog posts are MDX files in `src/content/blog/`, imported by the blog routes
+// (never MDX *pages*, so `pageExtensions` stays default). Plugins are named by
+// string — Turbopack can't take JS functions (ADR-0047). `remark-gfm` adds
+// tables/task lists; `rehype-slug` gives every heading the id the post's table
+// of contents links to (same github-slugger as `lib/content/posts.ts`).
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-gfm"],
+    rehypePlugins: ["rehype-slug"],
+  },
+});
+
+export default withMDX(nextConfig);

@@ -1,12 +1,62 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-08
+updated: 2026-11-09
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0049 — Blog posts are drafted weekly by a Claude routine, merged by a founder
+
+- **Status:** Proposed (routine not yet scheduled; the owner sets it up with `/schedule`)
+- **Date:** 2026-11-09
+- **Context:** The owner has about 5 hours a week for marketing and asked whether a CMS like Sanity could be connected "via API" so posts get produced automatically. The site's posts are MDX in the repo (ADR-0047).
+- **Decision:** No CMS. A scheduled Claude Code cloud routine (Mondays) takes the next `queued` topic from `obsidian/marketing/content-calendar.md`, researches it, writes the MDX post by `blog-playbook.md`, runs lint and build, and opens a PR with LinkedIn/X drafts. Git is the API. A founder fact-checks, adds one real story and merges; Vercel publishes. The routine never merges. Prompt: [[marketing/presence-plan#Weekly drafting routine]].
+- **Consequences:** No new service, cost or editor UI. Publishing needs a GitHub review, which is the quality gate against Google's scaled-content policy. If non-developers ever need to publish, swap `lib/content/posts.ts` for a CMS reader (ADR-0047's seam).
+
+---
+
+## ADR-0048 — Search-facing detail pages: services, case studies, about, Boston
+
+- **Status:** Accepted
+- **Date:** 2026-11-09
+- **Context:** The site had five indexable pages. `/services` and `/work` are immersive single pages, so no URL targeted a buyer's search ("AI automation agency", "AI chatbot development", "Boston web agency"), there were no case studies and no page about the founders (E-E-A-T).
+- **Decision:** Add static Server Component pages with no WebGL, generated from typed data:
+  - `/services/[slug]` × 6 (`service-pages.ts`): answer-first intro, who it's for, deliverables, timeline, the shared process, related work, FAQs (`FAQPage`), reading list, `Service` + `BreadcrumbList` JSON-LD.
+  - `/work/[slug]` × 4, **client builds only** (`case-studies.ts`): problem → build → result, the client's confirmed testimonial as a `Review`.
+  - `/about`: story, founders (`Person` nodes with `@id`s that blog bylines point at), principles.
+  - `/boston`: the single local landing page, no per-city pages.
+  - The site JSON-LD becomes `ProfessionalService` with `areaServed`; `siteConfig` gains `sameAs`, `address`, `areaServed`.
+  - Linking: a footer Services column and `companyLinks` (Blog, About, Boston), a `ServiceIndex` under the `/services` showcase, and "Read the case study" in the `/work` sheet. The header is unchanged, because it is shared with the home showreel.
+  - Owner rules: **no prices** on the site (2026-11-09), timelines only. No invented results.
+- **Consequences:** 13 new indexable URLs. Copy lives in data files; facts must stay true to the playbook and testimonials ([[marketing/blog-playbook#Facts we may use]]). The showreel, `/services` showcase and `/work` board are untouched apart from the added links.
+
+---
+
+## ADR-0047 — Blog on MDX in the repo, behind one content loader
+
+- **Status:** Accepted
+- **Date:** 2026-11-09
+- **Context:** The owner wants to build presence and SEO themselves with a blog, authored as files in the repo (owner's choice over a headless CMS), with room to automate drafting.
+- **Decision:**
+  - `@next/mdx` (pinned to `next`'s version) with `remark-gfm` + `rehype-slug` named by string (Turbopack can't take plugin functions).
+  - Posts are `src/content/blog/<slug>.mdx`, each exporting `meta`, validated by zod at build (`lib/content/schema.ts`).
+  - `lib/content/posts.ts` is the only module that knows the storage, which is the seam for a CMS later. Drafts build in dev only.
+  - Routes `/blog`, `/blog/[slug]` (+ per-post `opengraph-image` via `next/og`), `/blog/feed.xml` (RSS) and `/llms.txt`, all static.
+  - The post template is answer-first (key takeaways), with a table of contents, a service CTA, FAQs and an author box.
+  - The sitemap is now generated from data.
+  - Also fixed in the metadata helper: sub-pages had no `og:image`, because a page's `openGraph` replaces the root's, and share titles had no brand suffix.
+  - Added `@vercel/analytics` + `@vercel/speed-insights`, which are cookieless.
+- **Consequences:**
+  - New dependencies: [[tech-stack]].
+  - A malformed post fails the build with its file name.
+  - The analytics scripts 404 off Vercel, which is expected.
+  - Prose styles are hand-mapped in `components/blog/mdx-elements.tsx` with no typography plugin.
+  - Re-measure Lighthouse on the new pages ([[optimization-history]]).
 
 ---
 

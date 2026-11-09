@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, PROJECT_TYPE_VALUES } from "@/data/content/contact";
+import { LEAD_SOURCES, LEAD_SOURCE_VALUES, MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, PROJECT_TYPE_VALUES } from "@/data/content/contact";
 import { getServerEnv } from "@/env";
 import { ApiError, handle } from "@/lib/api";
 
@@ -23,6 +23,8 @@ const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.email().max(180),
   message: z.string().trim().min(MESSAGE_MIN).max(MESSAGE_MAX),
+  /** Optional lead source; an empty select arrives as "". */
+  source: z.union([z.enum(LEAD_SOURCE_VALUES), z.literal("")]).optional(),
   /** Honeypot — hidden from people, filled in by naive bots. */
   company: z.string().max(200).optional(),
 });
@@ -89,6 +91,7 @@ const notifyDiscord = async (input: ContactInput, ref: string): Promise<Delivery
               { name: "Name", value: input.name.slice(0, 120), inline: true },
               { name: "Email", value: input.email, inline: true },
               { name: "Project type", value: label, inline: true },
+              { name: "Heard about us", value: LEAD_SOURCES.find((s) => s.value === input.source)?.label ?? "—", inline: true },
               { name: "Ref", value: ref, inline: true },
             ],
             footer: { text: "ivy-dev.com · contact form" },

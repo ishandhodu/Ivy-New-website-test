@@ -1,0 +1,119 @@
+export const meta = {
+  title: "Do 3D Websites Hurt SEO and Speed? What We Learned Building Ours",
+  description:
+    "3D websites can tank page speed and rankings, or score 100 on Lighthouse SEO. Here's what actually slows them down, with the real numbers from our own site.",
+  publishedAt: "2026-11-09",
+  author: "viraj",
+  pillar: "websites",
+  tags: ["3d websites", "seo", "core web vitals", "page speed", "three.js"],
+  targetKeyword: "do 3d websites hurt seo",
+  relatedService: "3d-websites",
+  takeaways: [
+    "A 3D website doesn't hurt SEO by itself. Slow loading, hidden text and heavy files do, and all of them are fixable.",
+    "Our own 3D homepage went from a 24-second mobile load to a Lighthouse SEO score of 100 by fixing fonts, images and when the 3D loads, not by removing the 3D.",
+    "Give search engines the same words people see, in plain HTML, and load the 3D after the content.",
+    "If an agency can't show you Lighthouse numbers for their own 3D site, ask why.",
+  ],
+  faqs: [
+    {
+      question: "Does Google penalise 3D or WebGL websites?",
+      answer:
+        "No. Google ranks the content and the page experience, not the technology. A 3D site is only penalised indirectly, when it loads slowly or hides its text inside a canvas where crawlers can't read it.",
+    },
+    {
+      question: "Can Google read text inside a 3D scene?",
+      answer:
+        "Not reliably. Text drawn inside a WebGL canvas is pixels, not text. Every important word (headings, service descriptions, contact details) should also exist as real HTML on the page.",
+    },
+    {
+      question: "What Lighthouse score should a 3D website get?",
+      answer:
+        "Aim for 90 or more on performance and 100 on accessibility, best practices and SEO. Our own 3D homepage scores 98 on desktop and 94 on mobile for performance, and 100 on the rest.",
+    },
+    {
+      question: "Are 3D websites worth it for a small business?",
+      answer:
+        "When standing out is the job, for a premium brand, a launch or a crowded market, yes. A fast, clean site often converts better for a plumber or a clinic. Most of our clients get a fast site with 3D used in one or two places, not everywhere.",
+    },
+  ],
+};
+
+We build 3D websites, so we hear this question on almost every sales call: *won't all that 3D wreck our Google rankings?*
+
+The honest answer is that it can, and our own site proved it. The first version of the ivy-dev.com homepage took **24 seconds** to show its main content on a phone. Google would have buried it.
+
+Today the same homepage, with the same 3D scenes, scores 100 for SEO, accessibility and best practices on Lighthouse, with performance at 98 on desktop and 94 on mobile. We didn't remove the 3D. We changed how it loads.
+
+Here's what actually slows a 3D site down, and what we did about each one.
+
+## Why 3D websites get a bad reputation for SEO
+
+Search engines don't care whether your site uses Three.js, WebGL or plain HTML. They care about two things a 3D site often gets wrong:
+
+1. **Can the crawler read the content?** If your headline, services and contact details only exist inside a 3D canvas, they're pixels, not text. Google can't index what it can't read.
+2. **Is the page fast and stable?** Google's Core Web Vitals measure how quickly the main content appears (LCP), how fast the page responds to a tap (INP) and how much the layout jumps around (CLS). Big 3D bundles hurt all three when they load at the wrong time.
+
+Neither of those is a 3D problem. They're loading-order problems, and loading order is fixable.
+
+## What was slowing our site down
+
+When we first measured our homepage, the culprits weren't the 3D models. They were the things around them.
+
+| Problem | Before | After |
+|---|---|---|
+| Fonts downloaded per visit | 2.8 MB (about 240 files) | about 39 KB (3 files) |
+| Image grid weight | 11.4 MB | 0.8 MB |
+| Mobile LCP (main content visible) | 24.4 s | about 2 s |
+| Desktop performance score | 70 | 98 |
+
+### Fonts were the single biggest problem
+
+Our typeface is a Japanese family that also covers Latin letters. Loaded the default way, the browser fetched around 240 slices of it, **2.8 MB of fonts on every visit**, before it could show a single word. We only use Latin characters, so we switched to three self-hosted Latin-only files of about 13 KB each.
+
+That one change took the mobile load time for the main content from 15.8 seconds to 2.2.
+
+### Images were full-size everywhere
+
+A grid of project screenshots was shipping desktop-sized images to phones. Sending each device a properly sized WebP or AVIF dropped that section from 11.4 MB to 0.8 MB.
+
+### Every 3D scene started at once
+
+The homepage has several 3D scenes. Originally they all started compiling the moment the page loaded, and the browser froze while they did. Now each scene is its own lazily loaded chunk, and they start one at a time, 160 milliseconds apart, *after* the content is on screen. Desktop performance went from 70 to 98.
+
+## How to keep a 3D site readable for Google
+
+Speed is half of it. The other half is making sure search engines (and AI tools like ChatGPT and Perplexity) can read the page.
+
+### Serve crawlers the same content, without the canvas
+
+Our site detects search engine and AI crawlers and serves them a static version of the homepage: the **same words, the same links, the same structure**, with still images in place of the live 3D scenes. People get the full experience. Crawlers get a fast page that's easy to read.
+
+The important part is *same content*. Showing crawlers different text from what people see is called cloaking, and Google penalises it. A static rendering of the same page is fine.
+
+### Keep every important word in real HTML
+
+Headings, service descriptions, prices, locations and contact details should all be real HTML text, even when a 3D scene sits behind them. Use one `h1` per page, a clean heading outline, descriptive alt text and structured data (JSON-LD) that says who you are and what you offer.
+
+### Load the 3D last
+
+The order matters:
+
+1. HTML and text first, so the content is readable straight away.
+2. The hero image, preloaded, so the main content paints fast.
+3. 3D scenes, lazily, one at a time, after the page is usable.
+
+If the 3D arrives a second after the text, nobody notices. If the text waits for the 3D, Google does.
+
+## When 3D is worth it (and when it isn't)
+
+3D earns its place when standing out is the job: a product launch, a premium brand, a startup that needs to look ahead of its market, or a portfolio that has to be remembered.
+
+For a local service business, the job is usually to be found, look trustworthy and get the phone to ring. A clean, fast site does that better, and 3D in one moment (a hero, a product view) adds polish without adding weight.
+
+Either way, the questions to ask any agency, us included, are the same:
+
+- What does your own site score on Lighthouse, on mobile?
+- What do search engines see when they crawl the 3D pages?
+- What loads first?
+
+If they can't answer, the 3D is probably costing more than it's worth.

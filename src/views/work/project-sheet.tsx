@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, type MouseEvent, type SyntheticE
 
 import { IconArrow } from "@/components/ui/icon-arrow";
 import { PillLink } from "@/components/ui/pill-link";
+import { caseStudyBySlug } from "@/data/content/case-studies";
 import { categoryLabels, type Project } from "@/data/content/projects";
 import { useScroll } from "@/hooks/smooth-scroll/use-scroll";
 import { fadeMask } from "@/utils/animation/fade-mask";
@@ -137,6 +138,11 @@ export const ProjectSheet = ({ project, index, count, onClose }: ProjectSheetPro
                     <IconArrow className="size-[1em]" />
                     <span className="sr-only"> (opens in a new tab)</span>
                   </span>
+                </PillLink>
+              )}
+              {caseStudyBySlug(project.slug) && (
+                <PillLink href={`/work/${project.slug}`} variant="ghost" className="px-[1.5rem] py-[0.9rem] text-[0.9375rem] font-medium">
+                  Read the case study
                 </PillLink>
               )}
             </div>

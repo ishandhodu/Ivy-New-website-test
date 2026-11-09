@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-05-21
+updated: 2026-11-09
 ---
 
 # Folder Structure
@@ -117,6 +117,7 @@ public/
 | A pure helper | `utils/<domain>/` |
 | A shared type | `types/` |
 | Real site content (copy, links, projects, services, testimonials, contact) | `src/data/content/<topic>.ts` (ADR-0028) |
+| Blog posts | `src/content/blog/<slug>.mdx`, read only through `src/lib/content/posts.ts` (ADR-0047) |
 | Mock/placeholder data | `src/data/mocks/<page-name>.ts` (create folder as needed) |
 | GetLayers build state | `getlayers.json` (repo root — committed Style, compositions, scenes, tints; ADR-0026) |
 | A third-party client init | `lib/` |

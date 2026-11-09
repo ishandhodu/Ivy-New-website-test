@@ -1,12 +1,43 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-08
+updated: 2026-11-09
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-11-09 — SEO & presence: service pages, case studies, blog, about, Boston (ADR-0047–0049)
+
+- **Fixed:** `/work`, `/services` and `/contact` had no `og:image` (a page's `openGraph` replaced the root poster), and their share titles were bare ("Work"). Every page now names its share image, and sub-page share titles end in "— Ivy Devs".
+- **Added pages:**
+  - `/services/[slug]` × 6
+  - `/work/[slug]` × 4 (client builds only)
+  - `/blog` + `/blog/[slug]`, starting with two posts: "Do 3D Websites Hurt SEO…" and "AI Agent vs. Chatbot vs. Zapier"
+  - `/about`
+  - `/boston`
+- **Added feeds and structured data:**
+  - Per-post share cards, `/blog/feed.xml` (RSS) and `/llms.txt`
+  - JSON-LD: `ProfessionalService` with founders as `Person`, plus `Service`, `CreativeWork` + `Review`, `BlogPosting`, `BreadcrumbList` and `FAQPage`
+- **Added analytics:** Vercel Web Analytics + Speed Insights.
+- **Added to the contact form:** an optional "How did you hear about us?" select (shown in Discord only).
+- **Changed:**
+  - The sitemap is generated from data.
+  - The footer gained a Services column plus Blog, About and Boston.
+  - `/services` ends with an index linking each detail page.
+  - The `/work` sheet links to case studies.
+  - `siteConfig` gained `sameAs`, `address` and `areaServed`.
+  - Founders gained `slug` + `bio`.
+- **New files:**
+  - Content: `src/content/blog/*.mdx`, `src/lib/content/{posts,schema,format}.ts`
+  - Components: `src/components/content/*`, `src/components/blog/mdx-elements.tsx`, `src/components/common/json-ld.tsx`, `src/mdx-components.tsx`, `src/views/services/service-index.tsx`
+  - Views: `src/views/{service-detail,case-study,blog,blog-post,about,boston}.tsx`
+  - Data: `src/data/content/{service-pages,case-studies,blog,about,boston}.ts`
+- **Dependencies:** `@next/mdx`, `@mdx-js/loader`, `@mdx-js/react`, `@types/mdx`, `remark-gfm`, `rehype-slug`, `github-slugger`, `@vercel/analytics`, `@vercel/speed-insights` ([[tech-stack]]).
+- **Vault:**
+  - New: [[content-pages]], [[marketing/presence-plan]], [[marketing/blog-playbook]], [[marketing/content-calendar]]
+  - [[seo-metadata]] rewritten (it still described Superconscious)
 
 ## 2026-11-08 — Scroll cue: smaller, placed by the hero, on phones too (ADR-0046)
 

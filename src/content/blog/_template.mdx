@@ -1,0 +1,39 @@
+{/*
+  Post template — copy to `<slug>.mdx` (the slug is the file name). Files
+  starting with `_` are never published. Rules: obsidian/marketing/blog-playbook.md.
+  `meta` is validated at build (src/lib/content/schema.ts).
+*/}
+
+export const meta = {
+  title: "The Question the Post Answers, in Title Case",
+  description: "One or two sentences, 70–200 characters: the answer in brief. Used as the meta description and the lede.",
+  publishedAt: "2026-01-01",
+  // updatedAt: "2026-01-01",
+  author: "viraj",
+  pillar: "automation",
+  tags: ["tag one", "tag two"],
+  targetKeyword: "the search phrase",
+  relatedService: "ai-automation",
+  takeaways: [
+    "The direct answer, in one sentence.",
+    "The most useful supporting point.",
+  ],
+  faqs: [
+    { question: "A question people actually ask?", answer: "A short, direct answer." },
+  ],
+  draft: true,
+};
+
+Open with the reader's situation in two or three sentences, then say what this post will answer.
+
+## First section heading
+
+Body copy. Link to [the related service](/services/ai-automation) where it helps.
+
+{/* FOUNDER: add a real story or opinion here before merging. */}
+
+## Second section heading
+
+<Callout title="The short version">
+A highlighted aside.
+</Callout>

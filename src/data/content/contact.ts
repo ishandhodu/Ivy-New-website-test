@@ -18,6 +18,25 @@ export type ProjectType = (typeof PROJECT_TYPES)[number]["value"];
 
 export const PROJECT_TYPE_VALUES = PROJECT_TYPES.map((t) => t.value) as [ProjectType, ...ProjectType[]];
 
+/**
+ * "How did you hear about us?" — optional, so we can see which channels bring
+ * leads (organic search, LinkedIn, referrals…). Validated server-side; goes to
+ * the Discord inbox only (the Supabase table has no column for it).
+ */
+export const LEAD_SOURCES = [
+  { value: "google", label: "Google / search" },
+  { value: "ai", label: "ChatGPT / AI assistant" },
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "referral", label: "Referral / word of mouth" },
+  { value: "blog", label: "Your blog" },
+  { value: "directory", label: "Clutch / a directory" },
+  { value: "other", label: "Somewhere else" },
+] as const;
+
+export type LeadSource = (typeof LEAD_SOURCES)[number]["value"];
+
+export const LEAD_SOURCE_VALUES = LEAD_SOURCES.map((s) => s.value) as [LeadSource, ...LeadSource[]];
+
 /** Message length bounds — shared by the form counter and the API schema. */
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 600;
@@ -34,6 +53,8 @@ export const contactContent = {
     namePlaceholder: "Alex Morgan",
     emailLabel: "Email",
     emailPlaceholder: "you@company.com",
+    sourceLabel: "How did you hear about us? (optional)",
+    sourcePlaceholder: "Choose one",
     messageLabel: "Your message",
     messagePlaceholder: "Tell us what you need — website, automation, or both. What's the goal, and when do you need it live?",
     tips: ["Links, Figmas, Notion docs — paste away", "No NDA needed for the first reply"],

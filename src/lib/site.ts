@@ -30,6 +30,16 @@ export const siteConfig = {
     (vercelProduction ? `https://${vercelProduction}` : "https://ivy-dev.com"),
   /** No X/Twitter account yet — the twitter card omits `site`/`creator`. */
   twitterHandle: undefined as string | undefined,
+  /**
+   * Public profiles beyond LinkedIn (`contactLinks.linkedin`) — the JSON-LD
+   * `sameAs` list that ties the brand's entity together for search engines and
+   * LLMs. Add Clutch, Google Business Profile, Instagram, X etc. as they go live.
+   */
+  sameAs: [] as readonly string[],
+  /** Studio location — locality only (a service-area business, no street). */
+  address: { locality: "Boston", region: "MA", country: "US" },
+  /** Where we take clients, most local first — `areaServed` in the JSON-LD. */
+  areaServed: ["Boston, MA", "Massachusetts", "United States"] as readonly string[],
   author: "Ivy Devs",
   /** Browser theme-color (address bar / PWA) — matches the page backdrop. */
   themeColor: "#000000",

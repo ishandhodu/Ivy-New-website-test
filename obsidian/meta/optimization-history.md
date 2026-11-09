@@ -1,6 +1,6 @@
 ---
 tags: [meta, optimization]
-updated: 2026-10-28
+updated: 2026-11-09
 ---
 
 # Optimization history — AI Studio (Superconscious)
@@ -26,6 +26,23 @@ pipeline's decisions log. Last updated 2026-10-06.
   (1.11 %, max 42.2 ms), mobile **janky** (5.85 %, max 125.4 ms). Short of the
   ideal bar — see Open items.
 - Last optimization commit on `main`: `bd5c069`.
+
+## 2026-11-09 — SEO content pages (not a pipeline pass)
+
+ADR-0047/0048 added 13+ static pages (service detail, case studies, blog, about,
+Boston). None mounts WebGL, and the homepage, `/services` showcase, `/work` board,
+`/welcome` redirect, fonts and robot form are untouched. What touches the
+numbers, so **re-measure** them:
+
+- `@vercel/analytics` + `@vercel/speed-insights` in the root layout. Two small
+  deferred scripts on every page, the homepage included. If home performance drops,
+  this is the first suspect.
+- The footer (all sub-pages) has a fifth link column, and `/services` ends with a
+  plain link index.
+- The SEO fixes: every page now has `og:image`, the sitemap is data-driven, and
+  `/llms.txt` + RSS were added. None of them affects load.
+- Don't undo: every sub-page names its share image in `generateMetadata`. A
+  page's `openGraph` replaces the root's, so leaving it out drops `og:image`.
 
 ## 2026-10-25 — Ivy Devs rebrand (not a pipeline pass)
 

@@ -1,6 +1,6 @@
 ---
 tags: [moc, home]
-updated: 2026-10-28
+updated: 2026-11-09
 ---
 
 # 🧠 Ivy Devs site — Project Brain
@@ -46,12 +46,18 @@ humans and AI agents (Claude Code, Cursor).
 - [[contact-page]] — `/contact`: Pixel Glass plate, the contact form, founders
 - [[welcome-page]] — `/welcome`: the phone welcome screen a fresh open of `/` passes through (ADR-0042)
 - [[html-semantics]] — semantic, accessible, SEO-correct markup rules
-- [[seo-metadata]] — metadata generation & bot detection
+- [[seo-metadata]] — metadata, structured data, sitemap/RSS/llms.txt, analytics, bot detection
+- [[content-pages]] — the search-facing pages: service detail, case studies, blog, about, Boston
 - [[components/animation-springs|Spring components catalog]]
 - [[components/common|Common components catalog]]
 - [[components/ui|UI primitives catalog]]
 - [[hooks]] — custom hooks catalog
 - [[utils]] — utility functions catalog
+
+### 02b — Marketing
+- [[marketing/presence-plan]] — SEO + content + off-site plan, weekly rhythm, the drafting routine
+- [[marketing/blog-playbook]] — how every blog post is written
+- [[marketing/content-calendar]] — the topic queue
 
 ### 03 — Backend
 - [[backend/README|Backend overview]] — API layer; no DB/auth yet
