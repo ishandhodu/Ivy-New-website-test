@@ -45,6 +45,9 @@ on `ishandhodu/Ivy-New-website-test`. Its prompt:
 
 The founder review before merge is the quality gate. Never auto-merge.
 
+> [!warning] Not scheduled yet (2026-11-09)
+> Creating it failed with `repo_access_denied`: the Claude GitHub app isn't installed on `ishandhodu/Ivy-New-website-test`. Install it (via claude.ai/code → connect GitHub), then re-run `/schedule`.
+
 ## Backlinks & authority
 
 - "Built by Ivy Devs" credit in client site footers (ask; link to the case study).

@@ -12,7 +12,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0049 — Blog posts are drafted weekly by a Claude routine, merged by a founder
 
-- **Status:** Proposed (routine not yet scheduled; the owner sets it up with `/schedule`)
+- **Status:** Approved by the owner 2026-11-09. Blocked: creating the routine returned 403 `repo_access_denied`. The Claude GitHub app must be installed on `ishandhodu/Ivy-New-website-test` (owner: Ishan) first; then create it with `/schedule` (Mondays `0 14 * * 1` UTC = 9:00 ET in winter, Sonnet 5.5, Default env).
 - **Date:** 2026-11-09
 - **Context:** The owner has about 5 hours a week for marketing and asked whether a CMS like Sanity could be connected "via API" so posts get produced automatically. The site's posts are MDX in the repo (ADR-0047).
 - **Decision:** No CMS. A scheduled Claude Code cloud routine (Mondays) takes the next `queued` topic from `obsidian/marketing/content-calendar.md`, researches it, writes the MDX post by `blog-playbook.md`, runs lint and build, and opens a PR with LinkedIn/X drafts. Git is the API. A founder fact-checks, adds one real story and merges; Vercel publishes. The routine never merges. Prompt: [[marketing/presence-plan#Weekly drafting routine]].
