@@ -12,7 +12,7 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ## ADR-0050 — Ivy Desk: an in-house CRM at `/admin` on Neon, with passkeys, push, Resend and cron
 
-- **Status:** Accepted by the owner 2026-12-02 (plan `~/.claude/plans/you-know-how-we-agile-hamster.md`).
+- **Status:** Accepted by the owner 2026-12-02 (plan `~/.claude/plans/you-know-how-we-agile-hamster.md`). Merged to `main` and deployed the same day (`/admin` live on www.ivy-dev.com); the desk stays in "not set up" until Neon and the `ADMIN_*` / `VAPID_*` / `CRON_SECRET` env vars are added in Vercel.
 - **Date:** 2026-12-02
 - **Context:** Leads only reached a Discord channel — the Supabase project behind ADR-0027/0044 no longer resolves. Nothing was searchable, there were no follow-ups and nothing reminded anyone. Goldiam's House Desk (another Ivy Devs build) had proven the pattern. The owner wanted a better one, **Vercel-only (no Supabase)**, one shared login, push + e-mail alerts, a pipeline kanban, two-way e-mail, tasks and ⌘K; no AI copilot; start with no imported history.
 - **Decision:**
