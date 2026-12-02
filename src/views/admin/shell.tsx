@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AlertsPrompt } from "@/components/admin/alerts-prompt";
 import { DeskBackdrop } from "@/components/admin/desk-backdrop";
 import { DeskSideNav, DeskTabBar } from "@/components/admin/desk-nav";
 import { DeskOverlays, DeskQuickActions } from "@/components/admin/desk-overlays";
@@ -9,6 +10,7 @@ import { FOCUS } from "@/components/admin/styles";
 import { requireAdmin } from "@/lib/admin/auth";
 import { DESK_NAME, adminPaths } from "@/lib/admin/paths";
 import { getDeskDb } from "@/lib/desk/db/client";
+import { getPushConfig } from "@/lib/desk/push";
 import { unreadCount } from "@/lib/desk/queries";
 
 const Brand = () => (
@@ -24,12 +26,21 @@ const Brand = () => (
 
 /**
  * The desk's frame (ADR-0050): a glass sidebar on desktop, a top bar and a
- * bottom tab bar on phones, the ⌘K palette and the new-lead form mounted once.
+ * bottom tab bar on phones, the ⌘K palette and the new-lead form mounted once,
+ * and the alerts prompt above every page (ADR-0052).
  *
  * `data-desk` hides the site's consent banner (`desk.css`); `data-lenis-prevent`
  * keeps the site's smooth-scroll out of the desk's own scroll areas.
  */
-export const DeskShell = ({ unread, children }: { unread: number; children: ReactNode }) => (
+export const DeskShell = ({
+  unread,
+  pushKey,
+  children,
+}: {
+  unread: number;
+  pushKey: string | null;
+  children: ReactNode;
+}) => (
   <div data-desk data-lenis-prevent className="relative isolate min-h-svh overflow-x-clip text-desk-ink">
     <DeskBackdrop />
     <aside
@@ -44,7 +55,7 @@ export const DeskShell = ({ unread, children }: { unread: number; children: Reac
       <SignOutButton />
     </aside>
 
-    <header className="sticky top-0 z-20 flex items-center gap-[0.75rem] border-b border-desk-line bg-desk-panel px-[1rem] py-[0.65rem] backdrop-blur-desk lg:hidden">
+    <header className="sticky top-0 z-20 flex items-center gap-[0.75rem] border-b border-desk-line bg-desk-panel px-[1rem] pt-[max(0.65rem,env(safe-area-inset-top))] pb-[0.65rem] backdrop-blur-desk lg:hidden">
       <Brand />
       <div className="ml-auto min-w-0 max-w-[13rem] flex-1">
         <DeskQuickActions />
@@ -55,6 +66,7 @@ export const DeskShell = ({ unread, children }: { unread: number; children: Reac
       id="desk-main"
       className="relative mx-auto w-full min-w-0 max-w-[96rem] flex-1 px-[1rem] pt-[1.25rem] pb-[7rem] lg:pl-[17.25rem] lg:pr-[2.25rem] lg:pt-[2rem] lg:pb-[3rem]"
     >
+      <AlertsPrompt publicKey={pushKey} />
       {children}
     </main>
 
@@ -73,5 +85,9 @@ export const DeskFrame = async ({ children }: { children: ReactNode }) => {
   await requireAdmin();
   const db = getDeskDb();
   const unread = db ? await unreadCount(db).catch(() => 0) : 0;
-  return <DeskShell unread={unread}>{children}</DeskShell>;
+  return (
+    <DeskShell unread={unread} pushKey={getPushConfig()?.publicKey ?? null}>
+      {children}
+    </DeskShell>
+  );
 };

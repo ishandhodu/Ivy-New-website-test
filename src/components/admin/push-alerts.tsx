@@ -65,7 +65,8 @@ const COPY: Record<Exclude<DeviceState, "off" | "on">, string> = {
   denied: "Alerts are blocked for this site. Allow notifications in the browser's (or iPhone's) settings, then reload.",
 };
 
-export const PushAlerts = ({ publicKey }: { publicKey: string | null }) => {
+/** This device's alert state and the actions on it — shared by Settings and the desk-wide prompt. */
+export const usePushAlerts = (publicKey: string | null) => {
   const [state, setState] = useState<DeviceState>("checking");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -129,6 +130,12 @@ export const PushAlerts = ({ publicKey }: { publicKey: string | null }) => {
       const r = await apiFetch<{ sent: number; failed: number }>("/api/admin/push/test", { method: "POST" });
       return `Test sent to ${r.sent} device${r.sent === 1 ? "" : "s"}${r.failed ? ` (${r.failed} failed)` : ""}.`;
     });
+
+  return { state, busy, message, turnOn, turnOff, test };
+};
+
+export const PushAlerts = ({ publicKey }: { publicKey: string | null }) => {
+  const { state, busy, message, turnOn, turnOff, test } = usePushAlerts(publicKey);
 
   if (!publicKey) {
     return <p className="text-[0.875rem] text-desk-muted">Alerts need the VAPID keys in Vercel (see the checklist below).</p>;

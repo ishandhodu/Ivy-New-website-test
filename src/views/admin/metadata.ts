@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { DESK_NAME, adminManifest } from "@/lib/admin/paths";
 
@@ -16,3 +16,9 @@ export const deskMetadata: Metadata = {
   twitter: null,
   alternates: null,
 };
+
+/**
+ * The Home Screen app draws under the iPhone status bar (`black-translucent`), so the desk
+ * opts into `viewport-fit=cover` and pads its bars with the safe-area insets (ADR-0052).
+ */
+export const deskViewport: Viewport = { viewportFit: "cover" };

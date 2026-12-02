@@ -8,6 +8,11 @@ updated: 2026-12-02
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-12-02 — Alerts prompt on every desk page (ADR-0052)
+
+- **Added:** `AlertsPrompt` — iPhone Safari shows "Add to Home Screen", and the Home Screen app or a desktop browser shows **Turn on alerts**, at the top of every desk page. Settings → Alerts is unchanged.
+- **Changed:** `/admin` uses `viewport-fit=cover`; the phone header clears the iPhone status bar.
+
 ## 2026-12-02 — Ivy Desk goes live on Neon (ADR-0051)
 
 - **Changed:** production builds now apply the desk migrations (`vercel-build` → `scripts/migrate-desk.ts`), because the Marketplace's `DATABASE_URL` can't be pulled locally.

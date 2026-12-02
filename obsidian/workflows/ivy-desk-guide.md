@@ -16,9 +16,9 @@ The founders' guide to the CRM at **ivy-dev.com/admin**. How it's built: [[backe
 
 ## 2. Turn on alerts (do this once per device)
 
-**Settings → Alerts → Turn on alerts on this device**, then allow notifications. A test alert confirms it.
+A panel at the top of the desk walks you through it: tap **Turn on alerts**, then **Allow**. A first alert confirms it. (The same switch, plus **Send a test**, is in **Settings → Alerts**.)
 
-- **iPhone:** in Safari, open the desk, tap **Share → Add to Home Screen**, open **Ivy Desk** from the Home Screen, sign in there and then turn on alerts. iPhones only allow alerts from the Home Screen app.
+- **iPhone:** in Safari, open the desk, tap **Share → Add to Home Screen** (keep *Open as Web App* on), then open **Ivy Desk** from the Home Screen and sign in there. The panel then shows **Turn on alerts**. iPhones only allow alerts from the Home Screen app, so Safari only shows the how-to.
 - **Mac/PC:** do it in the browser you keep open.
 
 **What alerts you get:**

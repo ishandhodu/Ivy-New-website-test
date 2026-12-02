@@ -10,6 +10,28 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0052 — The alerts prompt sits on every desk page, not only in Settings
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+
+**Context.** On iPhone, push only works from the Home Screen app, and the only switch
+was under Settings → Alerts. Founders opened the desk on a phone, saw no way to turn
+alerts on, and got none.
+
+**Decision.** `AlertsPrompt` (in `DeskShell`, above each page) shows the one next step for
+this device. On iPhone Safari it explains how to add the Home Screen app. In the Home Screen
+app, or a browser with alerts off, it shows a **Turn on alerts** button (permission needs a
+tap, so it can't be automatic). When alerts are blocked, it says where to allow them. It
+hides once alerts are on, and "Not now" snoozes it for 7 days. The logic is shared with
+Settings through `usePushAlerts`. `/admin` sets `viewport-fit=cover` (`deskViewport`), and
+the phone header pads by `safe-area-inset-top`, so the Home Screen app's bar clears the
+status bar.
+
+**Consequences.** Each new device is asked once. The public site's viewport is unchanged.
+
+---
+
 ## ADR-0051 — Desk migrations run in the Vercel production build
 
 - **Status:** Accepted
