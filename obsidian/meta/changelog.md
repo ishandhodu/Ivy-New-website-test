@@ -15,6 +15,7 @@ This is a human-curated log — not a mirror of `git log`.
 - **Removed:** Supabase (env vars, `supabase/` migration, REST insert) — the project is Vercel-only.
 - **Privacy policy:** processors updated to Neon (via Vercel) and Resend.
 - **Design:** 3D sign-in (Cynosure + GlassLeaf), living desk backdrop, glass panels, spring motion throughout; reuses in-repo GetLayers scenes. See [[desk-pages]].
+- **Docs:** founders' how-to guide [[ivy-desk-guide]] (sign-in, alerts, daily loop, pipeline, go-live).
 - **Sign-in:** a username (`ADMIN_USERNAME`, `ivydevs`) instead of an e-mail, plus password or passkey.
 - **Fixed:** `handle()` now passes any `Response` through (CSV downloads were JSON-wrapped).
 
