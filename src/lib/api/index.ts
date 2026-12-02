@@ -28,7 +28,8 @@ type RouteContext = { params: Promise<Record<string, string>> };
 
 /**
  * Wraps an `app/api` route handler. The handler returns its payload (wrapped
- * as `{ data }`, 200) or a `NextResponse` (passed through). Thrown errors are
+ * as `{ data }`, 200) or a `Response` / `NextResponse` (passed through — e.g.
+ * a CSV download). Thrown errors are
  * mapped to the error envelope:
  * - `ZodError` / malformed JSON → 400
  * - `ApiError` → its own status/code
@@ -37,10 +38,10 @@ type RouteContext = { params: Promise<Record<string, string>> };
 export function handle<C extends RouteContext = RouteContext>(
   handler: (req: NextRequest, ctx: C) => Promise<unknown>,
 ) {
-  return async (req: NextRequest, ctx: C): Promise<NextResponse> => {
+  return async (req: NextRequest, ctx: C): Promise<Response> => {
     try {
       const result = await handler(req, ctx);
-      if (result instanceof NextResponse) return result;
+      if (result instanceof Response) return result;
       return NextResponse.json({ data: result }, { status: 200 });
     } catch (error) {
       if (error instanceof ZodError) {

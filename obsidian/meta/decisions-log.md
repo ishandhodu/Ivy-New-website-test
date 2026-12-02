@@ -1,12 +1,29 @@
 ---
 tags: [meta, decision]
-updated: 2026-11-09
+updated: 2026-12-02
 ---
 
 # Decisions Log (ADRs)
 
 Architecture Decision Records. Each entry captures a choice, its context, and its
 consequences. Use [[templates/adr-note]] for new entries. Newest first.
+
+---
+
+## ADR-0050 — Ivy Desk: an in-house CRM at `/admin` on Neon, with passkeys, push, Resend and cron
+
+- **Status:** Accepted by the owner 2026-12-02 (plan `~/.claude/plans/you-know-how-we-agile-hamster.md`).
+- **Date:** 2026-12-02
+- **Context:** Leads only reached a Discord channel — the Supabase project behind ADR-0027/0044 no longer resolves. Nothing was searchable, there were no follow-ups and nothing reminded anyone. Goldiam's House Desk (another Ivy Devs build) had proven the pattern. The owner wanted a better one, **Vercel-only (no Supabase)**, one shared login, push + e-mail alerts, a pipeline kanban, two-way e-mail, tasks and ⌘K; no AI copilot; start with no imported history.
+- **Decision:**
+  - Neon Postgres via the Vercel Marketplace with drizzle (HTTP driver); every inquiry is stored before any alert goes out.
+  - Auth: env-based shared account — a username (`ADMIN_USERNAME`, not an e-mail, per the owner) + scrypt password + HMAC cookie, ported from Goldiam — plus WebAuthn passkeys (SimpleWebAuthn), chosen over Clerk because Clerk's free plan has no MFA and needs DNS for production.
+  - Alerts: Web Push (VAPID) and Resend; Discord kept only as an optional extra.
+  - E-mail threads via a per-lead `Reply-To` plus-address and Resend's inbound webhook.
+  - Vercel Cron every 15 min for reminders and a daily digest, deduped in Postgres.
+  - BotID Basic on the contact form and sign-in.
+  - Supabase code, env and migration removed.
+- **Consequences:** New deps (see [[tech-stack]]); vitest + PGlite tests; the privacy policy now names Neon/Vercel and Resend. Owner must provision Neon and Resend DNS. Full detail: [[backend/crm]].
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, config, stable]
-updated: 2026-10-25
+updated: 2026-12-02
 ---
 
 # Environment Variables
@@ -21,9 +21,15 @@ Rules for handling configuration and secrets.
 |------|-------|---------|
 | `NEXT_PUBLIC_SITE_URL` | public | Site origin (no trailing slash). Drives canonical URLs, OG/Twitter tags, `robots.txt`, `sitemap.xml`, JSON-LD. Falls back to `http://localhost:3000` when unset — **set it in production**. See [[seo-metadata]]. |
 | `VERCEL_PROJECT_PRODUCTION_URL` | server-only (Vercel system) | Fallback origin when `NEXT_PUBLIC_SITE_URL` is unset; final fallback `https://ivy-dev.com`. |
-| `SUPABASE_URL` | server-only | Optional Supabase project the contact form also writes to (table `ivdevs_contact_inquiries`). ADR-0027, ADR-0044. |
-| `SUPABASE_ANON_KEY` | server-only | The project's anon key (RLS allows anon INSERT only). Kept server-side even though it is "public" by Supabase's design — the browser never calls Supabase. |
-| `DISCORD_WEBHOOK_URL` | server-only | Discord incoming webhook — the contact inbox, one embed per inquiry. Set this and/or Supabase; with neither, dev logs the submission and production returns 503 (ADR-0044). |
+| `DISCORD_WEBHOOK_URL` | server-only | Optional: also post each new lead to Discord (ADR-0044, ADR-0050). |
+| `DATABASE_URL` | server-only | Neon Postgres (Vercel Marketplace) — Ivy Desk's database. Unset: leads go only to alert channels. |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` / `ADMIN_SESSION_SECRET` | server-only | The shared `/admin` sign-in. Hash via `yarn admin:hash-password`; secret 32+ chars. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | server-only | Web Push alerts. The public key is served to the desk by `/api/admin/push`. |
+| `RESEND_API_KEY` / `RESEND_WEBHOOK_SECRET` | server-only | Resend send + inbound webhook verification. |
+| `DESK_FROM_EMAIL` / `DESK_REPLY_DOMAIN` / `DESK_ALERT_EMAILS` | server-only | Sender, inbound reply domain, founder inboxes (comma-separated). |
+| `CRON_SECRET` | server-only | Vercel Cron bearer for `/api/cron/reminders` (32+ chars). |
+
+With no database **and** no alert channel, dev logs the submission and production returns 503. Full setup: [[backend/crm]].
 
 `CONTACT_ENDPOINT` was removed in the rebrand (ADR-0027). An empty `KEY=` in a
 copied `.env.example` is treated as unset (an empty URL would fail the build).

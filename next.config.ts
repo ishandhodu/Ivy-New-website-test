@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { withBotId } from "botid/next/config";
 import type { NextConfig } from "next";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +10,10 @@ const nextConfig: NextConfig = {
   // Pin the workspace root to this project. A stray `package-lock.json` in a
   // parent folder makes Next/Turbopack infer the wrong root (and emit a build
   // warning); this anchors it to the app directory.
+  // The dev-only local database (`DATABASE_URL=pglite:…`, ADR-0050) loads its
+  // WASM files from node_modules at runtime — never bundle it.
+  serverExternalPackages: ["@electric-sql/pglite"],
+
   turbopack: {
     root: fileURLToPath(new URL(".", import.meta.url)),
   },
@@ -50,4 +55,7 @@ const withMDX = createMDX({
   },
 });
 
-export default withMDX(nextConfig);
+// Vercel BotID (ADR-0050): serves the challenge script from this origin so
+// `next start` and previews work too. Adds only rewrites/headers under its
+// own opaque path — nothing a page or `src/proxy.ts` matches.
+export default withBotId(withMDX(nextConfig));

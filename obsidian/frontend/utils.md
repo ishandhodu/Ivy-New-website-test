@@ -97,6 +97,15 @@ wall (320 → ~640 px).
 Keep utilities **pure** and side-effect-free (server-only ones like `isBot` are the
 exception — note it clearly). Group by domain under `utils/<domain>/`.
 
+## Ivy Desk server modules (ADR-0050)
+
+Server-only, not under `utils/`: `src/lib/admin/*` (auth, password, session,
+throttle, passkeys, paths) and `src/lib/desk/*` (db, queries, mutations,
+save-lead, alerts, push, mail, stages, csv). Pure helpers worth reusing:
+`stages.ts` (`STAGES`, `stageLabel`, `STAGE_WEIGHT`), `csv.ts` (`toCsv`,
+formula-injection guard), `mutations.ts` `fillTemplate`, `save-lead.ts`
+`deviceFrom`. Catalogue: [[backend/crm]].
+
 ## Related
 
 [[hooks]] · [[seo-metadata]] · [[smooth-scroll]]

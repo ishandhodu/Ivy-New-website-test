@@ -1,7 +1,7 @@
 /**
  * Contact page + form copy, and the project types the form offers. The type
- * values are the ones stored in Supabase `ivdevs_contact_inquiries.project_type`
- * (shared with the old ivy-dev.com form), so they're validated server-side.
+ * values are stored on each Ivy Desk lead (`leads.project_type`, ADR-0050), so
+ * they're validated server-side.
  */
 
 export const PROJECT_TYPES = [
@@ -21,7 +21,7 @@ export const PROJECT_TYPE_VALUES = PROJECT_TYPES.map((t) => t.value) as [Project
 /**
  * "How did you hear about us?" — optional, so we can see which channels bring
  * leads (organic search, LinkedIn, referrals…). Validated server-side; goes to
- * the Discord inbox only (the Supabase table has no column for it).
+ * the lead in Ivy Desk (`leads.source`, ADR-0050) and its source insights.
  */
 export const LEAD_SOURCES = [
   { value: "google", label: "Google / search" },

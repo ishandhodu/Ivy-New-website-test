@@ -1,6 +1,6 @@
 ---
 tags: [architecture, stable]
-updated: 2026-11-09
+updated: 2026-12-02
 ---
 
 # Tech Stack
@@ -110,6 +110,19 @@ slowly, so fewer draws look identical). Per-frame three.js mutation means
 | `@vercel/speed-insights` | `^2.1.0` | Real-user Core Web Vitals (`<SpeedInsights />`) |
 
 See [[smooth-scroll]] and [[data-flow]].
+
+## Ivy Desk — CRM backend (ADR-0050)
+
+| Package | Version | Role |
+|---|---|---|
+| `drizzle-orm` | `0.45.4` | Typed SQL over Neon; schema in `src/lib/desk/db/schema.ts` |
+| `@neondatabase/serverless` | `1.2.0` | Neon HTTP driver (no pool — right for Fluid Compute) |
+| `web-push` | `3.6.7` | VAPID Web Push alerts |
+| `botid` | `1.5.13` | Vercel BotID Basic on the contact form + sign-in |
+| `resend` | `^6.41.0` | E-mail send, inbound receiving, webhook verification |
+| `@simplewebauthn/server` / `@simplewebauthn/browser` | `^14` | Passkey sign-in |
+| `@use-gesture/react` | `^10.3.1` | Kanban drag (motion still via react-spring) |
+| dev: `drizzle-kit` `0.31.11`, `@electric-sql/pglite` `0.5.15`, `vitest` `^5.1.0`, `vite` `^8`, `tsx` `4.23.15`, `@types/web-push` | | Migrations, in-memory Postgres tests, password-hash script |
 
 ## Misc
 

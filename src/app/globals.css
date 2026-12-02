@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../style/desk.css"; /* Ivy Desk (/admin) tokens — ADR-0050 */
 
 /* ──────────────────────────────────────────────────────────────────────────
    Design tokens — Ivy Devs (on the GetLayers "AI Studio" showreel look).

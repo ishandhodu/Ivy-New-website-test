@@ -1,12 +1,22 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-09
+updated: 2026-12-02
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
+
+## 2026-12-02 — Ivy Desk CRM at `/admin` (ADR-0050)
+
+- **Added:** Ivy Desk — leads, contacts, pipeline kanban, tasks, calendar, insights, e-mail threads, ⌘K, settings (alerts, passkeys, templates, CSV import/export). See [[backend/crm]].
+- **Changed:** `/api/contact` now stores each inquiry in Neon (with source, page, referrer, UTM, device) and then alerts by push, e-mail and optional Discord; BotID Basic guards it. The form sends an idempotency key.
+- **Removed:** Supabase (env vars, `supabase/` migration, REST insert) — the project is Vercel-only.
+- **Privacy policy:** processors updated to Neon (via Vercel) and Resend.
+- **Design:** 3D sign-in (Cynosure + GlassLeaf), living desk backdrop, glass panels, spring motion throughout; reuses in-repo GetLayers scenes. See [[desk-pages]].
+- **Sign-in:** a username (`ADMIN_USERNAME`, `ivydevs`) instead of an e-mail, plus password or passkey.
+- **Fixed:** `handle()` now passes any `Response` through (CSV downloads were JSON-wrapped).
 
 ## 2026-11-09 — SEO & presence: service pages, case studies, blog, about, Boston (ADR-0047–0049)
 

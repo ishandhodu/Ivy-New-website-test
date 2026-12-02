@@ -1,12 +1,13 @@
 "use client";
 
 import { animated, useSpring, useTransition } from "@react-spring/web";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { Hover } from "@/components/animation/springs/hover";
 import { LEAD_SOURCES, MESSAGE_MAX, MESSAGE_MIN, PROJECT_TYPES, contactContent, type ProjectType } from "@/data/content/contact";
 import { useMotionOff } from "@/hooks/animation/use-motion-off";
 import { apiFetch } from "@/lib/api-client";
+import { ensureBotId } from "@/lib/botid/client";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; ref: string; email: string } | { kind: "error"; message: string };
 
@@ -17,7 +18,7 @@ const label = "text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-ink
 
 /**
  * The contact form. Posts to same-origin `/api/contact` (validated again
- * server-side; Supabase + Discord happen there — no secret reaches the
+ * server-side; Ivy Desk stores it and alerts the founders (ADR-0050) — no secret reaches the
  * browser). Native controls throughout: a radio group for the project type,
  * labelled inputs, a live character count, a hidden honeypot. The success
  * receipt swaps in with a spring cross-fade (no CSS transitions).
@@ -28,12 +29,19 @@ export const ContactForm = () => {
   const [projectType, setProjectType] = useState<ProjectType>(PROJECT_TYPES[0].value);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // One key per message: a retried send is stored once (ADR-0050).
+  const sendKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    void ensureBotId();
+  }, []);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const email = String(data.get("email") ?? "");
     setStatus({ kind: "sending" });
+    sendKey.current ??= crypto.randomUUID();
     try {
       const { ref } = await apiFetch<{ ref: string }>("/api/contact", {
         method: "POST",
@@ -44,6 +52,9 @@ export const ContactForm = () => {
           message,
           source: String(data.get("source") ?? ""),
           company: String(data.get("company") ?? ""),
+          key: sendKey.current,
+          page: window.location.pathname + window.location.search,
+          referrer: document.referrer.slice(0, 500),
         }),
       });
       setStatus({ kind: "sent", ref, email });
@@ -53,6 +64,7 @@ export const ContactForm = () => {
   };
 
   const reset = () => {
+    sendKey.current = null;
     setMessage("");
     setStatus({ kind: "idle" });
   };

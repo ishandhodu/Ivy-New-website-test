@@ -1,6 +1,6 @@
 ---
 tags: [backend, api, stable]
-updated: 2026-10-25
+updated: 2026-12-02
 ---
 
 # API Architecture
@@ -86,6 +86,10 @@ Server Components instead (no client request at all).
 `app/api/contact/route.ts` — a contact/lead endpoint. Runs out of the box
 (logs server-side); set `CONTACT_ENDPOINT` to forward leads upstream.
 
+> [!note] `handle()` passes any `Response` through (2026-12-02, ADR-0050)
+> Previously only a `NextResponse` was passed through; a plain `Response` (e.g. a
+> CSV download) was JSON-wrapped to `{ data: {} }`.
+
 ## Related
 
 [[backend/README]] · [[environment-variables]] · [[routing]] · [[data-flow]] · [[tech-stack]]
@@ -94,15 +98,13 @@ Server Components instead (no client request at all).
 
 | Endpoint | Does | Secrets |
 |----------|------|---------|
-| `POST /api/contact` | Validates the contact form (zod: `projectType` enum from `data/content/contact.ts`, `name`, `email`, `message` 10–600, honeypot `company`), delivers in parallel to every configured destination — a Discord webhook embed and/or Supabase `ivdevs_contact_inquiries` over REST — and succeeds if any one accepts it (502 only if all configured ones fail, 503 in production if none is configured). Returns `{ data: { ref } }` (`NOC-XXXXXX`). A filled honeypot gets the same success reply and is dropped. | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DISCORD_WEBHOOK_URL` |
+| `POST /api/contact` | BotID Basic → honeypot (`company`) → zod (`projectType`, `name`, `email`, `message` 10–600, `source`, `key`, `page`, `referrer`) → `saveLead()` into Neon (idempotent on `key`) → `after()`: push + Resend e-mail + optional Discord. Returns `{ data: { ref } }` (`NOC-XXXXXX`). With no DB and no alert channel: dev logs, production 503. | `DATABASE_URL`, `VAPID_*`, `RESEND_*`, `DESK_*`, `DISCORD_WEBHOOK_URL` |
+| `/api/admin/*` | Ivy Desk — every handler calls `assertAdmin()` (401) then `src/lib/desk/mutations.ts`. Sign-in: `/api/admin/session` (+ `/passkey`). Full list: [[backend/crm]]. | `ADMIN_*`, `DATABASE_URL` |
+| `POST /api/webhooks/resend` · `GET /api/cron/reminders` | Inbound e-mail (Resend-signed) and the 15-minute reminder cron (`Bearer CRON_SECRET`). | `RESEND_WEBHOOK_SECRET`, `CRON_SECRET` |
 
 The client side is `views/contact/contact-form.tsx`, calling it through
-`apiFetch` (`src/lib/api-client.ts`). ADRs: [[decisions-log]] ADR-0027, ADR-0044.
+`apiFetch` (`src/lib/api-client.ts`). ADRs: [[decisions-log]] ADR-0027, ADR-0044, ADR-0050.
 
-> [!note] Supabase is optional (2026-11-07, ADR-0044)
-> The old Supabase project no longer resolves (NXDOMAIN, 2026-10-25), so Discord
-> is the inbox. To add a Supabase copy again, create a project, run
-> `supabase/migrations/0001_ivdevs_contact_inquiries.sql` (table + check
-> constraints + anon-INSERT-only RLS), then set `SUPABASE_URL` /
-> `SUPABASE_ANON_KEY`. A Supabase failure no longer fails the request while
-> Discord accepts the message.
+> [!note] Vercel-only since ADR-0050 (2026-12-02)
+> Supabase is gone (its project stopped resolving in October). Leads live in
+> Neon Postgres via the Vercel Marketplace; see [[backend/crm]].

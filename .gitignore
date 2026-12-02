@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Ivy Desk local dev database (ADR-0050)
+/.desk-db

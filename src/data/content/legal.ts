@@ -8,7 +8,7 @@
  */
 import type { LegalSection } from "@/views/legal/legal-document";
 
-export const LEGAL_UPDATED = "Last updated 25 October 2026";
+export const LEGAL_UPDATED = "Last updated 2 December 2026";
 
 export const privacyPolicy: {
   title: string;
@@ -29,7 +29,7 @@ export const privacyPolicy: {
     {
       heading: "Who processes it",
       body: [
-        "Contact form messages are stored in our database hosted by Supabase and a copy is posted to a private Discord channel so we can reply quickly. The site is hosted on Vercel. These providers process data on our behalf and only as needed to run these services.",
+        "Contact form messages are stored in our private customer database (Neon Postgres, provisioned through Vercel), and we use Resend to send and receive e-mail about your inquiry. The site is hosted on Vercel. These providers process data on our behalf and only as needed to run these services.",
       ],
     },
     {

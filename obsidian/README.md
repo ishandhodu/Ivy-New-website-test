@@ -14,8 +14,8 @@ humans and AI agents (Claude Code, Cursor).
 > The website of **Ivy Devs** (Ivy Dev, LLC — ivy-dev.com), an AI-native studio in
 > Boston: a scroll-driven WebGL showreel home plus `/work`, `/services` and
 > `/contact`, built on Textura's Next.js 16 starter and the GetLayers library.
-> Every motion is spring-based. The only backend is `/api/contact` (Supabase +
-> Discord). Rebrand ADRs: [[decisions-log]] ADR-0025 → ADR-0028.
+> Every motion is spring-based. The backend is `/api/contact` feeding **Ivy Desk**,
+> the CRM at `/admin` (Neon on Vercel; [[backend/crm]], ADR-0050). Rebrand ADRs: [[decisions-log]] ADR-0025 → ADR-0028.
 
 ## 🗺️ Map of Content
 
@@ -47,6 +47,7 @@ humans and AI agents (Claude Code, Cursor).
 - [[welcome-page]] — `/welcome`: the phone welcome screen a fresh open of `/` passes through (ADR-0042)
 - [[html-semantics]] — semantic, accessible, SEO-correct markup rules
 - [[seo-metadata]] — metadata, structured data, sitemap/RSS/llms.txt, analytics, bot detection
+- [[desk-pages]] — `/admin`: the Ivy Desk CRM screens (ADR-0050)
 - [[content-pages]] — the search-facing pages: service detail, case studies, blog, about, Boston
 - [[components/animation-springs|Spring components catalog]]
 - [[components/common|Common components catalog]]
@@ -60,12 +61,14 @@ humans and AI agents (Claude Code, Cursor).
 - [[marketing/content-calendar]] — the topic queue
 
 ### 03 — Backend
-- [[backend/README|Backend overview]] — API layer; no DB/auth yet
+- [[backend/README|Backend overview]] — API layer + Ivy Desk
+- [[backend/crm]] — Ivy Desk CRM: data model, flows, owner setup
 - [[api-architecture]] — `app/api` route-handler convention & secret handling
 
 ### 04 — Workflows
 - [[new-page]] — playbook for implementing a new page/section
 - [[generic-layout-prompt]] — fill-in prompt template for a new page/section
+- [[ivy-desk-guide]] — how the founders use the Ivy Desk CRM day to day
 - [[ai-agent-guide]] — rules of engagement for AI agents working in this repo
 
 ### Templates

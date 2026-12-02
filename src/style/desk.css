@@ -1,0 +1,157 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Ivy Desk tokens (ADR-0050) — the CRM at /admin. "Ivy mission control":
+   near-black glass, hairlines, and the ivy-green → ocean-blue gradient kept
+   for glows, focus, the active nav and the primary action only.
+   Imported by globals.css; only /admin uses these utilities.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --desk-bg: #040507; /* page behind the glass */
+  --desk-panel: rgba(14, 17, 20, 0.72); /* frosted panel */
+  --desk-panel-solid: #0b0d10; /* dialogs, menus */
+  --desk-raised: rgba(255, 255, 255, 0.035); /* row / card on a panel */
+  --desk-raised-hover: rgba(255, 255, 255, 0.07);
+  --desk-line: rgba(255, 255, 255, 0.08); /* hairlines */
+  --desk-line-strong: rgba(255, 255, 255, 0.16);
+  --desk-ink: #eef3f0; /* primary text */
+  --desk-muted: rgba(238, 243, 240, 0.64);
+  --desk-subtle: rgba(238, 243, 240, 0.4);
+  --desk-ivy: #5fd6a4; /* brand green — accents */
+  --desk-ivy-soft: rgba(95, 214, 164, 0.14);
+  --desk-ocean: #1c6fa6; /* brand ocean — gradient partner */
+  --desk-ocean-soft: rgba(28, 111, 166, 0.2);
+  --desk-glow: rgba(95, 214, 164, 0.32);
+  --desk-on-accent: #03140d; /* text on the gradient button */
+  --desk-danger: #ff8a80;
+  --desk-danger-soft: rgba(255, 138, 128, 0.14);
+  --desk-warn: #ffc46b;
+  --desk-warn-soft: rgba(255, 196, 107, 0.14);
+  --desk-scrim: rgba(2, 3, 5, 0.78); /* behind dialogs (no blur: see desk-dialog.tsx) */
+
+  /* Pipeline stage hues (pill dot + kanban column rule). */
+  --desk-stage-new: #5fd6a4;
+  --desk-stage-contacted: #7cc7ff;
+  --desk-stage-discovery: #b49cff;
+  --desk-stage-proposal: #ffc46b;
+  --desk-stage-won: #7dff9c;
+  --desk-stage-lost: rgba(238, 243, 240, 0.34);
+
+  --desk-gradient: linear-gradient(135deg, #7ff0bf 0%, #5fd6a4 38%, #1c6fa6 100%);
+  --desk-rule: linear-gradient(90deg, transparent, rgba(95, 214, 164, 0.55), rgba(28, 111, 166, 0.45), transparent);
+  --desk-aura:
+    radial-gradient(60% 50% at 12% 0%, rgba(95, 214, 164, 0.12), transparent 70%),
+    radial-gradient(50% 45% at 100% 10%, rgba(28, 111, 166, 0.16), transparent 70%);
+
+  /* ── Glasshouse (design pass) ───────────────────────────────────────── */
+  /* The poster behind every page: what shows before / instead of WebGL. */
+  --desk-poster:
+    radial-gradient(48% 38% at 8% -4%, rgba(95, 214, 164, 0.2), transparent 72%),
+    radial-gradient(42% 40% at 96% 4%, rgba(28, 111, 166, 0.26), transparent 70%),
+    radial-gradient(60% 50% at 60% 110%, rgba(28, 111, 166, 0.14), transparent 70%),
+    radial-gradient(30% 26% at 40% 40%, rgba(95, 214, 164, 0.05), transparent 70%);
+  /* Darkens the live shader so text keeps AA contrast on top of it. */
+  --desk-veil: linear-gradient(180deg, rgba(4, 5, 7, 0.55), rgba(4, 5, 7, 0.82) 60%, rgba(4, 5, 7, 0.92));
+  /* Panel edge: an ivy → ocean hairline, brighter at the top-left. */
+  --desk-edge: linear-gradient(140deg, rgba(127, 240, 191, 0.32), rgba(255, 255, 255, 0.07) 32%, rgba(255, 255, 255, 0.05) 68%, rgba(28, 111, 166, 0.3));
+  --desk-edge-hero: linear-gradient(140deg, rgba(127, 240, 191, 0.6), rgba(255, 255, 255, 0.1) 35%, rgba(28, 111, 166, 0.55));
+  --desk-glass-fill: linear-gradient(180deg, rgba(20, 25, 29, 0.78), rgba(10, 13, 16, 0.72));
+  /* The dialog surface: opaque (a colour can't be a non-final background layer). */
+  --desk-solid-fill: linear-gradient(180deg, #11151a, #0b0d10);
+  --desk-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --desk-elevate: 0 1.75rem 3.5rem -1.75rem rgba(0, 0, 0, 0.85);
+  --desk-elevate-hero: 0 2.5rem 5rem -2rem rgba(0, 0, 0, 0.9), 0 0 3rem -1rem rgba(95, 214, 164, 0.22);
+  /* Film grain, as an SVG turbulence tile — a few hundred bytes, no request. */
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --desk-gradient-text: linear-gradient(100deg, #f2fff8 0%, #9ff5cf 40%, #5fd6a4 62%, #4aa6db 100%);
+  --desk-ring: conic-gradient(from 210deg, #7ff0bf, #1c6fa6, #b49cff, #7ff0bf);
+  --desk-rail: linear-gradient(180deg, rgba(95, 214, 164, 0.7), rgba(28, 111, 166, 0.35) 55%, transparent);
+  --desk-unread-bar: linear-gradient(180deg, #7ff0bf, #1c6fa6);
+  --desk-fade-x: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 2.5rem), transparent);
+  --desk-tab-pill: rgba(95, 214, 164, 0.16);
+  /* Feathers an opaque WebGL canvas (the glass leaf) into a glow. */
+  --desk-feather: radial-gradient(closest-side, #000 38%, rgba(0, 0, 0, 0.6) 62%, transparent 100%);
+}
+
+@theme inline {
+  --color-desk-bg: var(--desk-bg);
+  --color-desk-panel: var(--desk-panel);
+  --color-desk-panel-solid: var(--desk-panel-solid);
+  --color-desk-raised: var(--desk-raised);
+  --color-desk-raised-hover: var(--desk-raised-hover);
+  --color-desk-line: var(--desk-line);
+  --color-desk-line-strong: var(--desk-line-strong);
+  --color-desk-ink: var(--desk-ink);
+  --color-desk-muted: var(--desk-muted);
+  --color-desk-subtle: var(--desk-subtle);
+  --color-desk-ivy: var(--desk-ivy);
+  --color-desk-ivy-soft: var(--desk-ivy-soft);
+  --color-desk-ocean: var(--desk-ocean);
+  --color-desk-ocean-soft: var(--desk-ocean-soft);
+  --color-desk-on-accent: var(--desk-on-accent);
+  --color-desk-danger: var(--desk-danger);
+  --color-desk-danger-soft: var(--desk-danger-soft);
+  --color-desk-warn: var(--desk-warn);
+  --color-desk-warn-soft: var(--desk-warn-soft);
+  --color-desk-scrim: var(--desk-scrim);
+  --color-desk-stage-new: var(--desk-stage-new);
+  --color-desk-stage-contacted: var(--desk-stage-contacted);
+  --color-desk-stage-discovery: var(--desk-stage-discovery);
+  --color-desk-stage-proposal: var(--desk-stage-proposal);
+  --color-desk-stage-won: var(--desk-stage-won);
+  --color-desk-stage-lost: var(--desk-stage-lost);
+
+  --blur-desk: 1.25rem; /* backdrop-blur-desk: frosted panels */
+  --radius-desk: 1rem; /* panels */
+  --radius-desk-sm: 0.625rem; /* fields, buttons, cards */
+  --shadow-desk: 0 0 0 1px var(--desk-line), 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.8);
+  --shadow-desk-glow: 0 0 0 1px var(--desk-ivy-soft), 0 0 1.5rem -0.25rem var(--desk-glow);
+  --width-desk-nav: 15rem; /* desktop sidebar */
+  --color-desk-tab-pill: var(--desk-tab-pill);
+}
+
+/*
+ * Glass panel: a gradient hairline drawn with the padding-box / border-box
+ * trick (keeps the radius), a top inner highlight and a grain overlay.
+ * `desk-glass-hero` is the deeper, glowing one — one per page at most.
+ */
+@utility desk-glass {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    var(--desk-glass-fill) padding-box,
+    var(--desk-edge) border-box;
+  box-shadow: var(--desk-highlight), var(--desk-elevate);
+  backdrop-filter: blur(var(--blur-desk)) saturate(1.2);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--desk-grain);
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+@utility desk-glass-hero {
+  background:
+    var(--desk-glass-fill) padding-box,
+    var(--desk-edge-hero) border-box;
+  box-shadow: var(--desk-highlight), var(--desk-elevate-hero);
+}
+
+/* Kanban / scrollers: fade the edges so a cut-off column reads as "more". */
+@utility desk-fade-x {
+  mask-image: var(--desk-fade-x);
+}
+
+/* The site's consent banner never shows on the desk. */
+html:has([data-desk]) [data-cookie-banner] {
+  display: none;
+}
+
+/* The dialog's own backdrop (the scrim): set here, utilities can't reach ::backdrop. */
+[data-desk-dialog]::backdrop {
+  background: var(--desk-scrim);
+}

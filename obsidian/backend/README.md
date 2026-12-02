@@ -1,13 +1,13 @@
 ---
 tags: [backend, stable]
-updated: 2026-05-22
+updated: 2026-12-02
 ---
 
 # Backend
 
 `next16-claude-starter` is frontend-first, but it now has a server **API
-layer**: Next.js Route Handlers under `src/app/api/`. There is still no
-database or authentication.
+layer**: Next.js Route Handlers under `src/app/api/`, plus **Ivy Desk** — a
+Neon Postgres database and a signed-in CRM at `/admin` ([[backend/crm]], ADR-0050).
 
 ## What exists
 
@@ -19,8 +19,7 @@ database or authentication.
 
 ## What does not exist yet
 
-- Database & ORM
-- Authentication
+- Multi-user accounts / roles (the desk has one shared login + passkeys)
 - Server Actions (the project default for mutations is still TBD — currently
   everything goes through `app/api`)
 
