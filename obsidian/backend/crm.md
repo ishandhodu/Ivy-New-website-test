@@ -28,7 +28,7 @@ handled/seen) ← `activities` (timeline), `emails` (thread), `tasks`. Plumbing:
 `admin_login_attempts`, `desk_notifications` (reminder dedupe).
 Stages live in `src/lib/desk/stages.ts`: new → contacted → discovery → proposal → won / lost.
 
-Migrations: `yarn db:generate` (writes `drizzle/`), `yarn db:migrate` (needs `DATABASE_URL`). Keep them additive.
+Migrations: `yarn db:generate` (writes `drizzle/`). Production applies them on every deploy (`vercel-build` → `scripts/migrate-desk.ts`, ADR-0051). `yarn db:migrate` works only where `DATABASE_URL` is readable; the Marketplace marks it sensitive. Keep them additive.
 
 ## Flows
 
@@ -55,7 +55,8 @@ Migrations: `yarn db:generate` (writes `drizzle/`), `yarn db:migrate` (needs `DA
 
 1. `vercel link` this repo to the ivy-dev.com project, then **you** run
    `vercel integration add neon` (an agent can't accept Marketplace terms).
-   Run `yarn db:migrate`. For local work, create a Neon branch.
+   Migrations then run on the next production deploy (ADR-0051). For local work, use `yarn db:local`.
+   ✅ Done 2026-12-02: project `ivy-new-website-test`, team `ishandh8-8391s-projects`.
 2. Username is `ivydevs` (owner, 2026-12-02). `yarn admin:hash-password` → set `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
    `ADMIN_SESSION_SECRET` in Vercel (Production).
 3. `npx web-push generate-vapid-keys` → `VAPID_*`. `CRON_SECRET` (32+ chars).

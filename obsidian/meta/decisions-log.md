@@ -10,6 +10,26 @@ consequences. Use [[templates/adr-note]] for new entries. Newest first.
 
 ---
 
+## ADR-0051 — Desk migrations run in the Vercel production build
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+
+**Context.** The Neon Marketplace integration stores `DATABASE_URL` as a *sensitive*
+env var: `vercel env pull` returns it empty, so `yarn db:migrate` can't run from a laptop.
+
+**Decision.** `package.json` gets a `vercel-build` script (Vercel prefers it over `build`):
+`tsx scripts/migrate-desk.ts && next build`. The script applies `drizzle/` with the
+neon-http migrator, preferring `DATABASE_URL_UNPOOLED`, and **only when
+`VERCEL_ENV=production`**. Previews and local builds skip it, so a branch's
+migration never reaches live data before merge.
+
+**Consequences.** Merging a migration to `main` applies it on deploy, so keep migrations
+additive ([[backend/crm]]). A failed migration fails the build, and the previous deploy
+stays live. `yarn db:migrate` still works where `DATABASE_URL` is readable.
+
+---
+
 ## ADR-0050 — Ivy Desk: an in-house CRM at `/admin` on Neon, with passkeys, push, Resend and cron
 
 - **Status:** Accepted by the owner 2026-12-02 (plan `~/.claude/plans/you-know-how-we-agile-hamster.md`). Merged to `main` and deployed the same day (`/admin` live on www.ivy-dev.com); the desk stays in "not set up" until Neon and the `ADMIN_*` / `VAPID_*` / `CRON_SECRET` env vars are added in Vercel.

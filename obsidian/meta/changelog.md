@@ -8,6 +8,11 @@ updated: 2026-12-02
 Chronological log of notable changes to the project. Newest first.
 This is a human-curated log — not a mirror of `git log`.
 
+## 2026-12-02 — Ivy Desk goes live on Neon (ADR-0051)
+
+- **Changed:** production builds now apply the desk migrations (`vercel-build` → `scripts/migrate-desk.ts`), because the Marketplace's `DATABASE_URL` can't be pulled locally.
+- **Ops:** Neon connected to `ivy-new-website-test` (team `ishandh8-8391s-projects`). Sign-in, VAPID and `CRON_SECRET` env vars set for Production.
+
 ## 2026-12-02 — Ivy Desk CRM at `/admin` (ADR-0050)
 
 - **Added:** Ivy Desk — leads, contacts, pipeline kanban, tasks, calendar, insights, e-mail threads, ⌘K, settings (alerts, passkeys, templates, CSV import/export). See [[backend/crm]].
